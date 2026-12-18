@@ -1,0 +1,163 @@
+import * as T from './vendor/three.module.min.js'
+
+// Coordinates in kilometres from the NW corner of the regional map.
+export function origin(mesh){
+  if(!mesh.userData.coords)return [0,0]
+  return mesh.userData.coords[0]<59?[8.9,13.6]:[32.4,9.3]
+}
+
+// Multiscale surface variation in metres. The coastal colour ramp depicts
+// distance from shore, not measured depths.
+export const surfaceGLSL=`
+uniform sampler2D habitat,exposure;
+uniform vec2 offsetKm;
+uniform vec2 extent;
+float field(vec2 p){return texture2D(grain,p/256.).r-.5;}
+vec3 landscape(vec3 base,vec3 p,float water,vec2 uv,float up){
+  vec2 pos=(offsetKm+vec2(uv.x,1.-uv.y)*extent)*1000.;
+  vec3 cover=texture2D(habitat,vec2(pos.x/45000.,1.-pos.y/36000.)).rgb;
+  float forest=cover.r*smoothstep(.28,.8,up);
+  float stone=max(cover.g,1.-smoothstep(.35,.87,up));
+  float broad=field(pos/34.);
+  vec2 face=vec2(pos.x+.53*pos.y,pos.y*.7-pos.x*.31+p.y*1030.);
+  float layers=field(face/vec2(7.,1.1)+broad*2.);
+  float cracks=field(face/vec2(2.6,.48)+layers*.6);
+  float canopy=field(pos/4.1)+.5*field(pos/1.4);
+  float value=dot(base,vec3(.2126,.7152,.0722));
+  vec3 land=max(vec3(.005),mix(vec3(value),base,1.24));
+  land*=vec3(1.045,1.055,1.025);
+  land=mix(land,land*vec3(.92,1.24,.79)+vec3(.009,.018,.003),forest);
+  land*=clamp(1.+.20*broad+.23*field(face/1.3)+.20*field(face/.26)
+    +stone*(.54*layers+.36*cracks)+forest*.72*canopy,.44,1.64);
+  // Sample the exposed rock in vertical planes. Projecting a photo down
+  // onto a near-vertical wall would stretch a single pixel across the face.
+  vec3 n=normalize(cross(dFdx(p),dFdy(p)));
+  if(n.y<0.)n=-n;
+  float cliff=1.-smoothstep(.35,.86,up);
+  vec2 wall=vec2(mix(pos.y,pos.x,step(abs(n.x),abs(n.z))),p.y*1000.);
+  float fold=field(wall/vec2(54.,31.));
+  float bedding=wall.y+.13*pos.x-.06*pos.y+fold*10.+2.*layers;
+  float strata=field(vec2(wall.x/12.,bedding/2.4));
+  float fissure=field(vec2((wall.x+wall.y*.22)/2.3,wall.y/16.)+fold);
+  float shade=.82+.36*dot(n,normalize(vec3(.5,1.,.65)));
+  vec3 granite=mix(vec3(.163,.169,.182),vec3(.415,.366,.303),clamp(.52+fold+strata*.4,0.,1.));
+  granite*=shade*clamp(.92+.50*strata+.41*fissure+.29*cracks+.12*field(wall/.35),.35,1.5);
+  float localLight=texture2D(exposure,uv).r;
+  granite*=clamp(1.+(localLight-.5)*1.65,.33,1.65);
+  land=mix(land,granite,cliff*.98);
+  vec2 wave=mat2(.88,.475,-.475,.88)*pos;
+  float wind=field(wave/vec2(260.,65.))+.55*field(wave/vec2(110.,22.));
+  float ripple=field(wave/vec2(18.,2.5)+wind)+.72*field(wave/vec2(5.,.72));
+  float depthTone=clamp(cover.b+.13*wind+.09*broad,0.,1.);
+  vec3 sea=mix(vec3(.042,.218,.229),vec3(.011,.056,.116),sqrt(depthTone));
+  sea*=1.+.32*wind+.23*ripple;
+  sea+=vec3(.17,.24,.26)*smoothstep(.38,.82,ripple+.13*wind);
+  return mix(land,sea,water);
+}
+`
+
+// Low-poly models with baked face lighting, drawn as three instanced batches.
+function model(type){
+  const vertices=[],colors=[]
+  function add(g,c){
+    if(g.index)g=g.toNonIndexed()
+    const a=g.attributes.position
+    const v=i=>new T.Vector3().fromBufferAttribute(a,i)
+    for(let i=0;i<a.count;i+=3){
+      const normal=T.Triangle.getNormal(v(i),v(i+1),v(i+2),new T.Vector3())
+      const light=.77+.33*normal.y-.16*normal.x-.1*normal.z
+      const color=new T.Color(c).multiplyScalar(light)
+      for(let j=0;j<3;j++){
+        vertices.push(...v(i+j).toArray())
+        colors.push(...color.toArray())
+      }
+    }
+  }
+  if(type===2)add(new T.DodecahedronGeometry(1).scale(1,.74,.89).translate(0,.15,0),0xaaa69c)
+  else{
+    add(new T.CylinderGeometry(.014,.025,.75,4).translate(0,.25,0),type?0x755944:0xe2dccc)
+    if(type){
+      for(let j=0;j<3;j++)add(new T.ConeGeometry(.235-j*.045,.51,6).translate(0,.39+j*.16,0),[0x234c39,0x30583d,0x406849][j])
+    }else{
+      add(new T.IcosahedronGeometry(.29).scale(1,1.12,.9).translate(.04,.56,0),0x648441)
+      add(new T.IcosahedronGeometry(.22).scale(.95,1.17,1).translate(-.06,.75,.03),0x86a44c)
+    }
+  }
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  return geo
+}
+
+export function scenery(scene,camera,image){
+  const canvas=document.createElement('canvas')
+  canvas.width=image.width
+  canvas.height=image.height
+  const ctx=canvas.getContext('2d')
+  ctx.drawImage(image,0,0)
+  const pixels=ctx.getImageData(0,0,image.width,image.height).data
+  const batches=[0,1,2].map(type=>{
+    const mesh=new T.InstancedMesh(model(type),new T.MeshBasicMaterial({vertexColors:true}),8500)
+    mesh.frustumCulled=false
+    scene.add(mesh)
+    return mesh
+  })
+  const obj=new T.Object3D(),point=new T.Vector3(),tint=new T.Color()
+  let previous=''
+  return (mesh,on,trees)=>{
+    const close=!!mesh.userData.coords
+    const span=(camera.right-camera.left)/camera.zoom
+    const show=on&&(close||span<7)
+    batches.forEach((b,i)=>b.visible=show&&(trees||i===2))
+    if(!show)return
+    const {width,height,widthSegments:n,heightSegments:m}=mesh.geometry.parameters
+    const pos=mesh.geometry.attributes.position.array
+    const scale=mesh.scale.y
+    const [left,top]=origin(mesh)
+    const cells=[]
+    camera.updateMatrixWorld()
+    const margin=1.3+scale*1.3
+    for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+      point.set(x+.5-width/2,.6*scale,y+.5-height/2).project(camera)
+      if(close||(Math.abs(point.x)<1+1.5/span&&Math.abs(point.y)<1+margin*camera.zoom/(camera.top-camera.bottom)))cells.push(y*width+x)
+    }
+    const key=[mesh.id,scale,trees,mesh.material.vertexColors,mesh.geometry.attributes.color?.version,...cells].join('/')
+    if(previous===key)return
+    previous=key
+    for(const b of batches)b.count=0
+    for(const cell of cells){
+      let seed=(cell+1)*165667
+      const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+      for(let i=0;i<(close?14500:800);i++){
+        const x=cell%width+rand(),y=Math.floor(cell/width)+rand()
+        const index=(Math.floor((top+y)*50)*2250+Math.floor((left+x)*50))*4
+        const u=x*n/width,v=y*m/height,a=Math.floor(u),b=Math.floor(v)
+        const k=3*(b*(n+1)+a),row=3*(n+1)
+        const h=pos[k+1],dx=pos[k+4]-h,dz=pos[k+row+1]-h
+        const fx=u-a,fy=v-b
+        const z=h+fx*dx+fy*dz+Math.max(0,fx+fy-1)*(pos[k+row+4]-h-dx-dz)
+        const slope=Math.hypot(dx,dz)*n/width
+        if(z<.002||pixels[index+2]>1||slope>1.2)continue
+        const forest=pixels[index]>rand()*255
+        const type=forest?(rand()<.32?1:0):2
+
+        if(type===2&&rand()>.035+.28*pixels[index+1]/255+.11*slope)continue
+        const batch=batches[type]
+        if(batch.count>=8500)continue
+        const size=type===2?(.38+2.1*rand()**3)*(close?1:2.6):(5+rand()*7)*(close?1:1.7)
+        obj.position.set(x-width/2,z*scale,y-height/2)
+        obj.rotation.set(0,rand()*6.28,0)
+        obj.scale.setScalar(size*.001)
+        obj.updateMatrix()
+        batch.setMatrixAt(batch.count,obj.matrix)
+        if(mesh.material.vertexColors)tint.fromBufferAttribute(mesh.geometry.attributes.color,k/3)
+        else tint.setRGB(1,1,1)
+        batch.setColorAt(batch.count++,tint.multiplyScalar(.68+.59*rand()))
+      }
+    }
+    for(const batch of batches){
+      batch.instanceMatrix.needsUpdate=true
+      if(batch.instanceColor)batch.instanceColor.needsUpdate=true
+    }
+  }
+}

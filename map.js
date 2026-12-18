@@ -1,3 +1,5 @@
+import {labels,paths} from './layers.js'
+import {surfaceGLSL,scenery,origin} from './landscape.js'
 import {contours} from './contours.js'
 import {sunlight} from './sunlight.js'
 import {keyboard} from './navigation.js'
@@ -10,8 +12,10 @@ function translate(nb){
     lang:['Norsk','English'], settings:['View controls','Visning'], info:['Map data','Kartdata'],
     contourLabel:['Contours','Høydekurver'],
     plainLabel:['No Enhancement','Uten forbedring'],
-    tip:['Check to disable shoreline smoothing, shading from 10 m terrain and simulated surface grain. The grain is illustrative. Heights stay unchanged.',
-      'Kryss av for å slå av utjevning av strandlinjen, skyggelegging fra 10 m terreng og simulert tekstur. Høydene endres ikke.'],
+    placeLabel:['Place names','Stedsnavn'],trailLabel:['Walking paths','Turstier'],
+    treeLabel:['3D forest at close zoom','3D-skog ved nærvisning'],
+    tip:['Switch off enhanced surfaces, shore smoothing and 10 m relief shading. Trees, rocks and ripples are illustrative. Water colour does not measure depth.',
+      'Slå av detaljert tekstur, jevne strandlinjer og 10 m skyggerelieff. Trær, steiner og krusninger er illustrasjoner. Vannfargen viser ikke dybde.'],
     sunTitle:['Clear sky sunlight','Sollys ved klarvær'],dateTitle:['Date','Dato'],timeTitle:['Time in Norway','Norsk tid'],
     trueScale:['1× True scale','1× Naturlig'],relief:['2× Suggested','2× Anbefalt'],
     vertical:['Vertical exaggeration','Høydeoverdrivelse'],close:['Close','Lukk'],
@@ -74,6 +78,8 @@ async function start(){
   map.anisotropy=4
   shore.anisotropy=4
   shore.format=T.RedFormat
+  let patch,renderScenery
+  const habitat={value:shore}
   const enhanced={value:false}
   const fineRelief={value:shore}
   const smoothCoast={value:shore}
@@ -90,6 +96,9 @@ async function start(){
   grain.minFilter=T.LinearMipmapLinearFilter
   grain.magFilter=T.LinearFilter
   grain.needsUpdate=true
+  const drawLabels=labels(camera)
+  const applyPaths=paths(draw)
+  $('#labels').onchange=draw
   const applyContours=contours(draw)
   const material=new T.MeshBasicMaterial({map,side:T.DoubleSide})
   material.onBeforeCompile=shader=>{
@@ -120,7 +129,9 @@ async function start(){
       }
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.0185,.091,.150),water);
       `)
+    applyLandscape(shader,land,true)
     applyContours(shader,true)
+    applyPaths(shader,land)
   }
   const land=new T.Mesh(geo,material)
   scene.add(land)
@@ -192,7 +203,28 @@ async function start(){
       requestAnimationFrame(frame)
     })
   }
-  function draw(){renderer.render(scene,camera)}
+  function applyLandscape(shader,mesh,regional){
+    const {width,height}=mesh.geometry.parameters
+    Object.assign(shader.uniforms,{exposure:regional?fineRelief:{value:mesh.userData.exposure},habitat,enhanced,grain:{value:grain},extent:{value:new T.Vector2(width,height)},offsetKm:{value:new T.Vector2(...origin(mesh))}})
+    if(!regional){
+      shader.vertexShader='varying vec3 terrainPoint;\n'+shader.vertexShader.replace(
+        '#include <begin_vertex>', '#include <begin_vertex>\nterrainPoint=position;')
+      shader.fragmentShader='varying vec3 terrainPoint; uniform sampler2D grain; uniform bool enhanced;\n'+shader.fragmentShader
+    }
+    shader.fragmentShader=shader.fragmentShader.replace('void main() {',surfaceGLSL+'\nvoid main() {').replace(
+      '#include <color_fragment>', `
+      ${regional?'':`float water=1.-smoothstep(.00005,.0005,terrainPoint.y);
+        vec3 raw=cross(dFdx(terrainPoint),dFdy(terrainPoint));
+        float up=abs(raw.y)/max(length(raw),1e-18);`}
+      if(enhanced)diffuseColor.rgb=landscape(diffuseColor.rgb,terrainPoint,water,vMapUv,up);
+      #include <color_fragment>`)
+  }
+  function draw(){
+    renderScenery?.(patch||land,enhanced.value&&controls.enabled,$('#trees').checked)
+    renderer.render(scene,camera)
+    drawLabels(patch||land,controls.enabled&&$("#labels").checked)
+  }
+  $('#trees').onchange=draw
   function resize(){
     const {clientWidth,clientHeight}=document.documentElement
     const aspect=clientWidth/clientHeight
@@ -210,12 +242,14 @@ async function start(){
   addEventListener('resize',resize)
   resize()
   // Keep the base view usable while the optional layers stream in.
-  Promise.all(['relief.webp','smooth-shore.png'].map(async name=>{
+  Promise.all(['relief.webp','smooth-shore.png','habitat.png'].map(async name=>{
     const tex=await new T.TextureLoader().loadAsync('./'+name)
-    tex.format=T.RedFormat
+    if(name!=='habitat.png')tex.format=T.RedFormat
     tex.anisotropy=4
     return tex
-  })).then(([fine,coast])=>{
+  })).then(([fine,coast,cover])=>{
+    habitat.value=cover
+    renderScenery=scenery(scene,camera,cover.image)
     fineRelief.value=fine
     smoothCoast.value=coast
     enhanced.value=!$('#plain').checked
@@ -226,6 +260,7 @@ async function start(){
     console.warn(error)
   })
   $('#plain').onchange=e=>{
+    $('#trees').disabled=e.target.checked
     enhanced.value=!e.target.checked&&fineRelief.value!==shore
     draw()
   }
@@ -253,7 +288,6 @@ async function start(){
     draw()
   }
   // Close-ups use local kilometre coordinates, with one vertex per metre.
-  let patch
   keyboard(camera,controls)
   const light=sunlight(()=>patch||land,draw)
   const buttons=[...document.querySelectorAll('[data-site]')]
@@ -265,6 +299,7 @@ async function start(){
         face.material.dispose()
       })
       patch.geometry.dispose()
+      patch.userData.exposure.dispose()
       patch.material.map.dispose()
       patch.material.dispose()
       patch=null
@@ -274,7 +309,6 @@ async function start(){
       url.searchParams.delete('view')
       history.replaceState(null,'',url)
     }
-    $('#enhancement').hidden=false
     land.visible=true
     buttons.forEach(b=>b.hidden=false)
     $('#back').hidden=true
@@ -293,9 +327,10 @@ async function start(){
     button.textContent=label+' …'
     try{
       const path='./detail/'+button.dataset.site
-      const [bytes,texture]=await Promise.all([
+      const [bytes,texture,exposure]=await Promise.all([
         fetch(path+'.bin').then(r=>r.arrayBuffer()),
         new T.TextureLoader().loadAsync(path+'.webp?v=3'),
+        new T.TextureLoader().loadAsync(path+'-exposure.webp'),
         locate(button.dataset.site)
       ])
       const heights=new Uint16Array(bytes)
@@ -306,11 +341,15 @@ async function start(){
       texture.colorSpace=T.SRGBColorSpace
       texture.anisotropy=4
       patch=new T.Mesh(surface,new T.MeshBasicMaterial({map:texture,side:T.DoubleSide}))
-      patch.material.onBeforeCompile=shader=>applyContours(shader,false)
+      patch.material.onBeforeCompile=shader=>{
+        applyLandscape(shader,patch,false)
+        applyContours(shader,false)
+        applyPaths(shader,patch)
+      }
+      patch.userData.exposure=exposure
       patch.userData.coords=button.dataset.site==='preikestolen'?[58.986,6.188]:[59.034,6.594]
       solid(patch,-.06)
       scene.add(patch)
-      $('#enhancement').hidden=true
       land.visible=false
       buttons.forEach(b=>b.hidden=true)
       $('#back').textContent='← Lysefjord  /  '+label
@@ -334,6 +373,7 @@ async function start(){
     }finally{
       document.querySelector('.locator')?.remove()
       controls.enabled=true
+      draw()
       lock.forEach(el=>el.disabled=false)
       button.textContent=label
       buttons.forEach(b=>b.disabled=false)
