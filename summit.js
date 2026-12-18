@@ -135,6 +135,43 @@ function backdrop(g,land){
   return view
 }
 
+// Local axes follow the vertical granite face west of the boulder.
+function lunch(parent){
+  const g=group(parent,250,905,396)
+  g.rotation.y=-.52
+  const cloth=group(g)
+  const rope=0xf1cf79
+  for(const sign of [-1,1]){
+    const anchor=[sign*1.5,4.4,2.6]
+    rod(g,rope,anchor,[sign*1.18,.6,0],.022)
+    rod(g,0x283842,anchor,[sign*1.5,4.4,4.5],.035)
+    for(const edge of [-1,1])rod(cloth,rope,[sign*1.18,.6,0],[sign*.79,.23,edge*.4],.017)
+  }
+  const vertices=[]
+  function fabric(i,j){
+    const x=i/10,z=j/4
+    return [1.18*x,.58*x*x+.19*z*z*(1-x*x),.43*z*(1-x*x)]
+  }
+  for(let i=-10;i<10;i++)for(let j=-4;j<4;j++){
+    for(const [u,v] of [[0,0],[1,0],[0,1],[0,1],[1,0],[1,1]])vertices.push(...fabric(i+u,j+v))
+  }
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+  geo.computeVertexNormals()
+  const sling=part(cloth,0xff6025,0,0,0,1,1,1,geo)
+  sling.material.side=T.DoubleSide
+  const guest=visitor(cloth,0x22a1ac,'sit')
+  guest.root.position.set(.33,.09,0)
+  guest.root.rotation.y=-1.96
+  const arm=guest.arms[0]
+  for(const [y,color] of [[-.23,0xf1bd74],[-.26,0x68a533],[-.29,0xf1bd74]])
+    box(arm,color,.04,y,.37,.16,.028,.14)
+  return t=>{
+    cloth.rotation.x=.036*Math.sin(t*1.5)
+    arm.rotation.x=-.22-1.07*smooth(Math.sin(t*1.2),.12,.91)
+  }
+}
+
 function bolt(parent,sample,rug){
   const g=group(parent,475.7,982.12,406.75)
   g.rotation.y=1.065
@@ -740,6 +777,10 @@ export function summits(scene,land,camera,time,refresh,shore,trails){
       }
     }
     region.scale.set(.001,.001*land.scale.y,.001)
+    if(walking&&walking.patch!==patch){
+      scene.remove(walking.g)
+      walking=null
+    }
     if(walking){
       walking.g.visible=on&&patch===walking.patch
       if(walking.g.visible){
@@ -760,14 +801,14 @@ export function summits(scene,land,camera,time,refresh,shore,trails){
     const key=name+(wide?'Hike':'')
     if(!cache[key]){
       const g=group(scene,-.5,0,name==="kjerag"?-.1:-.5)
-      if(wide){g.position.x+=preik?1.3:-1.4;g.position.z+=preik?.3:.7}
-      const sample=wide?(x,z)=>patch.userData.sample(x+(preik?2600:400),z+(preik?600:1600)):sampler(patch)
+      if(wide){g.position.x+=preik?1.3:-1.4;g.position.z+=.3}
+      const sample=wide?(x,z)=>patch.userData.summitHeight(x+(preik?2600:400),z+(preik?600:1200)):sampler(patch)
       const update=[]
       if(name==='kjerag'){
         const distant=backdrop(g,land)
         update.push(()=>{distant.visible=2000*camera.right/camera.zoom<160})
         const blanket=picnic(g,sample,468,418,.3,0x833f37,false)
-        update.push(bolt(g,sample,blanket))
+        update.push(bolt(g,sample,blanket),lunch(g))
         picnic(g,sample,480,425,-.28,0x31565c)
         const photographer=visitor(g,0xcb9a32)
         photographer.root.position.set(484.2,sample(484.2,411.45),411.45)
@@ -794,6 +835,14 @@ export function summits(scene,land,camera,time,refresh,shore,trails){
         cliffVisitors(g,sample,update)
       }
       cache[key]={g,update}
+      patch.geometry.addEventListener('dispose',()=>{
+        scene.remove(g)
+        delete cache[key]
+        g.traverse(obj=>{
+          if(obj.geometry!==cube&&obj.geometry!==sphere)obj.geometry?.dispose()
+          if(obj.material?.isShaderMaterial)obj.material.dispose()
+        })
+      })
     }
     const {g,update}=cache[key]
     g.visible=true

@@ -1,6 +1,6 @@
 import {parking} from './basecamp.js'
 import * as T from './vendor/three.module.min.js'
-import {origin} from './landscape.js?v=15'
+import {origin} from './landscape.js?v=19'
 
 // A moving, metre-scaled road texture. Stroke each path as a whole so joins
 // and terrain subdivisions cannot leave end caps across the pavement.
@@ -42,6 +42,8 @@ export function pavement(camera,controls){
   function footprint(mesh){
     camera.updateMatrixWorld()
     const pos=mesh.geometry.attributes.position
+    const [west,north]=origin(mesh)
+    const {width,height,widthSegments:w,heightSegments:h}=mesh.geometry.parameters
     const direction=camera.getWorldDirection(new T.Vector3())
     const start=new T.Vector3()
     const limits=new T.Box2()
@@ -50,11 +52,11 @@ export function pavement(camera,controls){
       const end=-start.y/direction.y
       const begin=end+1.95*mesh.scale.y/direction.y
       for(let t=begin;t<=end+.026;t+=.025){
-        const u=start.x+direction.x*t+22.5,v=start.z+direction.z*t+18
-        if(u<0||v<0||u>45||v>36)continue
-        const h=pos.getY(Math.round(v*20)*901+Math.round(u*20))
-        if(start.y+direction.y*t<=h*mesh.scale.y){
-          limits.expandByPoint(new T.Vector2(u*1000,v*1000))
+        const u=start.x+direction.x*t+width/2,v=start.z+direction.z*t+height/2
+        if(u<0||v<0||u>width||v>height)continue
+        const ground=pos.getY(Math.round(v*h/height)*(w+1)+Math.round(u*w/width))
+        if(start.y+direction.y*t<=ground*mesh.scale.y){
+          limits.expandByPoint(new T.Vector2((west+u)*1000,(north+v)*1000))
           break
         }
       }

@@ -1,6 +1,6 @@
-import {landmarks} from './landmarks.js?v=4'
+import {landmarks} from './landmarks.js?v=5'
 import * as T from './vendor/three.module.min.js'
-import {origin} from './landscape.js?v=15'
+import {origin} from './landscape.js?v=19'
 
 // The data supplies plan dimensions. Roof forms, colours and heights are
 // illustrative unless the source explicitly records a roof type or floor count.
@@ -107,7 +107,7 @@ export function buildings(scene,draw,paint){
       special=null
     }
     if(height>1){
-      special=landmarks(data,custom,sample,width,height)
+      special=landmarks(data,custom,sample,width,height,west,north)
       scene.add(special)
     }
     for(const [index,entry] of data.entries()){

@@ -118,7 +118,12 @@ export function inspectMap(canvas,camera,controls,active,roads,shore,quay,places
       const ground=ray.intersectObjects(objects,false)[0]
       if(ground)elevation=ground.point.y*1000/mesh.scale.y
     }
-    const water=detail?elevation<.3||(Math.abs(hit.face.normal.y)>.994&&waterAt(shore,quay,x,y)):waterAt(shore,quay,x,y)
+    let water=detail?elevation<.3:waterAt(shore,quay,x,y)
+    if(mesh.userData.water){
+      const ctx=document.createElement('canvas').getContext('2d')
+      ctx.drawImage(mesh.userData.water.image,Math.floor(x-west*1000),Math.floor(y-north*1000),1,1,0,0,1,1)
+      water=ctx.getImageData(0,0,1,1).data[0]>=128
+    }
     const trail=nearest(roads.layers[1],point,camera,px,py,touch?11:6)
     if(!right&&!trail)return
     let road=right&&nearest(roads.layers[0],point,camera,px,py,7)
@@ -180,6 +185,14 @@ export function inspectMap(canvas,camera,controls,active,roads,shore,quay,places
     if(place)add('em',place)
     for(const row of rows)add('p',row)
     add('code',lat.toFixed(5)+'° N  '+lon.toFixed(5)+(nb?'° Ø':'° E'))
+    if(right){
+      const link=document.createElement('a')
+      link.href='https://www.google.com/maps/search/?api=1&query='+lat.toFixed(7)+','+lon.toFixed(7)
+      link.target='_blank'
+      link.rel='noopener noreferrer'
+      link.textContent=t('Open in Google Maps','Åpne i Google Maps')+' ↗'
+      content.append(link)
+    }
     pane.hidden=false
     pane.style.left=Math.max(8,Math.min(px+12,innerWidth-pane.offsetWidth-8))+'px'
     pane.style.top=Math.max(8,py+pane.offsetHeight+18>innerHeight?py-pane.offsetHeight-10:py+10)+'px'

@@ -1,6 +1,6 @@
-import {pavement} from './pavement.js?v=5'
+import {pavement} from './pavement.js?v=6'
 import * as T from './vendor/three.module.min.js'
-import {origin} from './landscape.js?v=18'
+import {origin} from './landscape.js?v=19'
 
 // Subdivide the source centrelines at every grid and triangle boundary.
 // Adjacent vertices then lie on one terrain plane, even on a steep incline.
@@ -91,7 +91,7 @@ function lineLayer(hiking,grain,enhanced,casing=false){
   const material=new T.ShaderMaterial({
     defines:{IS_TRAIL:hiking?1:0,CASING:casing?1:0},
     transparent:true,depthWrite:false,side:T.DoubleSide,
-    uniforms:{enhanced,grain:{value:grain},viewport:{value:new T.Vector2()},},
+    uniforms:{enhanced,grain:{value:grain},viewport:{value:new T.Vector2()},centre:{value:new T.Vector2()},},
     vertexShader:`
     uniform bool enhanced;
     attribute vec2 cap;
@@ -131,6 +131,7 @@ function lineLayer(hiking,grain,enhanced,casing=false){
 
     uniform sampler2D grain;
     uniform vec4 roadRegion;
+    uniform vec2 centre;
     uniform bool enhanced;
     varying vec4 style;
     varying vec3 sampleAt;
@@ -160,7 +161,7 @@ function lineLayer(hiking,grain,enhanced,casing=false){
         }
       #endif
       #if !IS_TRAIL
-        vec2 coord=(sampleAt.xy+roadVector*clamp(distancePx.x/max(.001,lengthPx),0.,1.)+vec2(22500.,18000.)-roadRegion.xy)/roadRegion.z-.5;
+        vec2 coord=(sampleAt.xy+roadVector*clamp(distancePx.x/max(.001,lengthPx),0.,1.)+centre-roadRegion.xy)/roadRegion.z-.5;
         alpha*=1.-roadRegion.w*(1.-smoothstep(.42,.49,max(abs(coord.x),abs(coord.y))));
       #endif
       gl_FragColor=vec4(ink,alpha);
@@ -222,7 +223,7 @@ export function roads(scene,draw,grain,enhanced,camera,controls){
       document.querySelector('#osm').hidden=!layers.some(l=>l.toggle.checked&&l.data&&(l.hiking||near))
       if(edge)edge.visible=line.visible&&enhanced.value
       if(!line.visible)continue
-      const useDeck=bridge&&!hiking
+      const useDeck=!hiking&&(bridge||mesh.userData.corner&&enhanced.value)
       const active=useDeck?modeled:hiking&&mesh.userData.fine?fineTrails:cache
       if(!active.has(mesh)){
         const lines=useDeck?data.flatMap((record,id)=>{
@@ -239,6 +240,11 @@ export function roads(scene,draw,grain,enhanced,camera,controls){
         mesh.geometry.addEventListener('dispose',()=>geometry.dispose())
       }
       if(useDeck)paint.update(mesh,true)
+      if(edge){
+        const [west,north]=origin(mesh)
+        const {width,height}=mesh.geometry.parameters
+        for(const item of [line,edge])item.material.uniforms.centre.value.set((west+width/2)*1000,(north+height/2)*1000)
+      }
       line.geometry=active.get(mesh)
       if(edge?.visible){
         edge.geometry=line.geometry

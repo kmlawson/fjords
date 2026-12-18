@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js'
-import {origin} from './landscape.js?v=18'
+import {origin} from './landscape.js?v=19'
 
 // Kartverket SSR representative points in metres from the regional NW corner.
 export const places={
@@ -11,10 +11,11 @@ export const places={
   Songesand:[17319,10934], Kjeragbolten:[32881,9702], Øygardsstølen:[36394,8501],
   Hatten:[5711,16932], Jenafjell:[39034,5772], Bratteli:[13861,10892],
   Håheller:[28372,8765], Oanes:[2442,22797], Høllesli:[3955,19449],
-  Fossmork:[12728,15359], Kallali:[21359,12104],mountain:[32096,11126]
+  Fossmork:[12728,15359], Kallali:[21359,12104],mountain:[32096,11126],Tau:[-5437,4665],Stavanger:[-16812,14698]
 }
 // View from the water or valley entrance. X east, Z south, span in km.
 const angles={
+  Tau:[1,.84,0,8],Stavanger:[1,.84,0,8],
   Lysefjord:[-1,.52,.19,14],
   Preikestolen:[.14, .53,1,3.1],Kjerag:[-.23,.55,-1,2.85,.15,-.12],mountain:[-.2,.62,-1,4.4,-.75,-.18],Lysebotn:[-1,.61,.28,2.3],
   Jørpeland:[-.95,.86,.34,3.6],Flørli:[-.2,.62,-1,2.4],Røssdalen:[-1,.84,.15,4],
@@ -40,7 +41,7 @@ export function labels(camera,minZoom,focus){
     }
     if(coords[0]<0){
       el.className='beyond'
-      el.textContent+=' · 1.3 km'
+      el.textContent+=' · '+(-coords[0]/1000).toFixed(1)+' km'
     }
     layer.append(el)
     return {el,coords,point,name}
@@ -64,7 +65,7 @@ export function labels(camera,minZoom,focus){
         if(camera.zoom<=12)continue
         el.textContent=document.documentElement.lang==='nb'?'Kjerag · fjell':'Kjerag · mountain'
       }
-      if(!mesh.userData.coords&&i>=(small?6:9)&&camera.zoom<(i<14?(small?1.65:1.2):2))continue
+      if(coords[0]>=0&&!mesh.userData.coords&&i>=(small?6:9)&&camera.zoom<(i<14?(small?1.65:1.2):2))continue
       const beyond=coords[0]<0
       const x=Math.max(0,coords[0])/1000-west,y=coords[1]/1000-north
       if(x<0||y<0||x>=width||y>=height)continue
@@ -83,15 +84,17 @@ export function labels(camera,minZoom,focus){
         angle=Math.atan2((1-point.y)*innerHeight/2-py,(1+point.x)*innerWidth/2-px)
       }
       const radius=el.textContent.length*(small?3.3:3.9)+(beyond?22:11)
-      if(px<radius||px>innerWidth-radius||py<35||py>innerHeight)continue
+      if(px<0||px>innerWidth||py<35||py>innerHeight)continue
+      const left=beyond?Math.max(radius,Math.min(innerWidth-radius,px)):px
+      if(left<radius||left>innerWidth-radius)continue
       for(const rise of small?[24,57,90,123,156]:[35,72,109]){
-        const r={left:px-radius,right:px+radius,top:py-rise-26,bottom:py-rise+4}
+        const r={left:left-radius,right:left+radius,top:py-rise-26,bottom:py-rise+4}
         // Reserve the leader and its anchor in both collision directions.
         const stem={left:px-6,right:px+6,top:py-rise,bottom:py+6}
         const overlaps=q=>occupied.some(b=>b.left<q.right&&b.right>q.left&&b.top<q.bottom&&b.bottom>q.top)
         if(r.top<4||overlaps(r)||overlaps(stem))continue
         occupied.push(r,stem)
-        el.style.cssText='left:'+px+'px;top:'+py+'px;--rise:'+rise+'px;--angle:'+angle+'rad'
+        el.style.cssText='--stem:'+(px-left)+'px;left:'+left+'px;top:'+py+'px;--rise:'+rise+'px;--angle:'+angle+'rad'
         el.hidden=false
         break
       }

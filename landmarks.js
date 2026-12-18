@@ -3,14 +3,15 @@ import lookout from './lookout.js'
 import * as T from './vendor/three.module.min.js'
 
 // One draw call. Work in the footprint's local metre frame until emitting vertices.
-export function landmarks(data,catalogue,sample,width,height){
+export function landmarks(data,catalogue,sample,width,height,west,north){
   const positions=[],colors=[],color=new T.Color()
   for(const [index,[id,[kind,wall,roof,h,rise,levels],ring]] of Object.entries(catalogue)){
     const [east,south,length,depth,angle]=data[index]
+    if(east/1000<west||south/1000<north||east/1000>west+width||south/1000>north+height)continue
     const c=Math.cos(angle),s=Math.sin(angle)
-    const X=(x,z)=>(east+c*x+s*z)/1000,Z=(x,z)=>(south-s*x+c*z)/1000
+    const X=(x,z)=>(east+c*x+s*z)/1000-west,Z=(x,z)=>(south-s*x+c*z)/1000-north
     const ground=ring.map(([x,z])=>1000*sample(X(x,z),Z(x,z)))
-    const base=ground.slice().sort((a,b)=>a-b)[Math.floor(ground.length*.65)]+(kind==='wharf'?1.3:0)
+    const base=kind==='lookout'&&west>0?Math.max(...ground):ground.slice().sort((a,b)=>a-b)[Math.floor(ground.length*.65)]+(kind==='wharf'?1.3:0)
     const radius=Math.max(...ring.map(p=>Math.abs(p[1])))
     const top=z=>h+rise*(1-Math.abs(z)/radius)
     function face(tint,light,...points){

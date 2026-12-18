@@ -14,6 +14,7 @@ export function hikeTerrain(mesh,heights,camera){
     const p=heights[k],q=heights[k+step],r=heights[k+row]
     return (p+(q-p)*a+(r-p)*b+Math.max(a+b-1,0)*(p-q-r+heights[k+row+step]))/20
   }
+  mesh.userData.summitHeight=(x,z)=>sample(x,z,1)
   let fine=false
   mesh.userData.sample=(x,z)=>sample(x,z,fine?1:2)
   function refine(tile){

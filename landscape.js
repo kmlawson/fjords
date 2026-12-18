@@ -176,7 +176,19 @@ vec3 landscape(vec3 base,vec3 p,float water,vec2 uv,float faceUp){
     land=mix(land,crop,smoothstep(.08,.87,crops.r));
   }
   vec3 result=mix(land,sea,water);
-  if(roadRegion.w>0. && extent.y>10.){
+  if(extent.y<10. && water<.5){
+    // Fine granite grain and joints in metre space, including vertical faces.
+    vec2 plane=vec2(p.x+.38*p.z,p.z-.35*p.x+p.y)*1000.;
+    float grit=field(plane/.075);
+    float mottling=field(plane/1.84)+.55*field(plane/.43);
+    float jointLine=abs(field(plane/vec2(9.,4.))+.047*mottling);
+    float dark=1.-smoothstep(.001,.009,jointLine);
+    float nearRock=1.-smoothstep(.06,.68,max(length(dFdx(plane)),length(dFdy(plane))));
+    vec3 grey=mix(vec3(.33,.31,.29),vec3(.46,.44,.413),mottling+.5);
+    result=mix(result,grey*(.73+.23*n.y+.13*n.z),nearRock*.49);
+    result*=1.+nearRock*(.64*grit+.39*mottling-.36*dark);
+  }
+  if(roadRegion.w>0.){
     vec2 q=(pos-roadRegion.xy)/roadRegion.z;
     float fade=1.-smoothstep(.42,.49,max(abs(q.x-.5),abs(q.y-.5)));
     vec4 road=texture2D(roadPaint,q);
@@ -189,18 +201,6 @@ vec3 landscape(vec3 base,vec3 p,float water,vec2 uv,float faceUp){
     vec3 paving=pow(road.rgb,vec3(2.2))*(1.+fleck)*clamp(.91+.17*n.x+.14*n.z,.65,1.12);
     float bank=1.-smoothstep(.18,.34,road.r);
     result=mix(result,paving,road.a*fade*roadRegion.w*(1.-bank*.48));
-  }
-  if(extent.y<10. && water<.5){
-    // Fine granite grain and joints in metre space, including vertical faces.
-    vec2 plane=vec2(p.x+.38*p.z,p.z-.35*p.x+p.y)*1000.;
-    float grit=field(plane/.075);
-    float mottling=field(plane/1.84)+.55*field(plane/.43);
-    float jointLine=abs(field(plane/vec2(9.,4.))+.047*mottling);
-    float dark=1.-smoothstep(.001,.009,jointLine);
-    float nearRock=1.-smoothstep(.06,.68,max(length(dFdx(plane)),length(dFdy(plane))));
-    vec3 grey=mix(vec3(.33,.31,.29),vec3(.46,.44,.413),mottling+.5);
-    result=mix(result,grey*(.73+.23*n.y+.13*n.z),nearRock*.49);
-    result*=1.+nearRock*(.64*grit+.39*mottling-.36*dark);
   }
   return result;
 }
