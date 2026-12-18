@@ -1,5 +1,5 @@
 import {labels,paths} from './layers.js'
-import {surfaceGLSL,scenery,origin} from './landscape.js'
+import {surfaceGLSL,scenery,origin} from './landscape.js?v=2'
 import {contours} from './contours.js'
 import {sunlight} from './sunlight.js'
 import {keyboard} from './navigation.js'
@@ -13,7 +13,7 @@ function translate(nb){
     contourLabel:['Contours','Høydekurver'],
     plainLabel:['No Enhancement','Uten forbedring'],
     placeLabel:['Place names','Stedsnavn'],trailLabel:['Walking paths','Turstier'],
-    treeLabel:['3D forest at close zoom','3D-skog ved nærvisning'],
+    treeLabel:['Forest canopy and trees','Skogdekke og trær'],
     tip:['Switch off enhanced surfaces, shore smoothing and 10 m relief shading. Trees, rocks and ripples are illustrative. Water colour does not measure depth.',
       'Slå av detaljert tekstur, jevne strandlinjer og 10 m skyggerelieff. Trær, steiner og krusninger er illustrasjoner. Vannfargen viser ikke dybde.'],
     sunTitle:['Clear sky sunlight','Sollys ved klarvær'],dateTitle:['Date','Dato'],timeTitle:['Time in Norway','Norsk tid'],
@@ -62,7 +62,7 @@ async function start(){
   controls.saveState()
   controls.maxPolarAngle=Math.PI*.48
   controls.minZoom=.6
-  controls.maxZoom=32
+  controls.maxZoom=160
   controls.zoomToCursor=true
   const [data,map,shore]=await Promise.all([
     fetch('./height.bin').then(r=>r.arrayBuffer()),
@@ -79,6 +79,8 @@ async function start(){
   shore.anisotropy=4
   shore.format=T.RedFormat
   let patch,renderScenery
+  const canopyMap={value:shore}
+  const wooded={value:true}
   const habitat={value:shore}
   const enhanced={value:false}
   const fineRelief={value:shore}
@@ -205,7 +207,7 @@ async function start(){
   }
   function applyLandscape(shader,mesh,regional){
     const {width,height}=mesh.geometry.parameters
-    Object.assign(shader.uniforms,{exposure:regional?fineRelief:{value:mesh.userData.exposure},habitat,enhanced,grain:{value:grain},extent:{value:new T.Vector2(width,height)},offsetKm:{value:new T.Vector2(...origin(mesh))}})
+    Object.assign(shader.uniforms,{canopyMap,wooded,exposure:regional?fineRelief:{value:mesh.userData.exposure},habitat,enhanced,grain:{value:grain},extent:{value:new T.Vector2(width,height)},offsetKm:{value:new T.Vector2(...origin(mesh))}})
     if(!regional){
       shader.vertexShader='varying vec3 terrainPoint;\n'+shader.vertexShader.replace(
         '#include <begin_vertex>', '#include <begin_vertex>\nterrainPoint=position;')
@@ -224,7 +226,7 @@ async function start(){
     renderer.render(scene,camera)
     drawLabels(patch||land,controls.enabled&&$("#labels").checked)
   }
-  $('#trees').onchange=draw
+  $('#trees').onchange=()=>{wooded.value=$('#trees').checked;draw()}
   function resize(){
     const {clientWidth,clientHeight}=document.documentElement
     const aspect=clientWidth/clientHeight
@@ -242,12 +244,16 @@ async function start(){
   addEventListener('resize',resize)
   resize()
   // Keep the base view usable while the optional layers stream in.
-  Promise.all(['relief.webp','smooth-shore.png','habitat.png'].map(async name=>{
+  Promise.all(['relief.webp','smooth-shore.png','habitat.png','canopy.webp'].map(async name=>{
     const tex=await new T.TextureLoader().loadAsync('./'+name)
-    if(name!=='habitat.png')tex.format=T.RedFormat
+    if(name==='canopy.webp'){
+      tex.colorSpace=T.SRGBColorSpace
+      tex.wrapS=tex.wrapT=T.RepeatWrapping
+    }else if(name!=='habitat.png')tex.format=T.RedFormat
     tex.anisotropy=4
     return tex
-  })).then(([fine,coast,cover])=>{
+  })).then(([fine,coast,cover,canopy])=>{
+    canopyMap.value=canopy
     habitat.value=cover
     renderScenery=scenery(scene,camera,cover.image)
     fineRelief.value=fine
@@ -312,7 +318,7 @@ async function start(){
     land.visible=true
     buttons.forEach(b=>b.hidden=false)
     $('#back').hidden=true
-    controls.maxZoom=32
+    controls.maxZoom=160
     controls.reset()
     light()
   }
@@ -361,7 +367,7 @@ async function start(){
       patch.scale.y=land.scale.y
       controls.target.set(0,(preik ? .34 : .53)*patch.scale.y,0)
       camera.position.copy(controls.target).add(preik?new T.Vector3(45,75,50):new T.Vector3(-45,85,-45))
-      controls.maxZoom=600
+      controls.maxZoom=1600
       camera.zoom=(camera.right-camera.left)/Math.max(1.65,(2.04+.65*(patch.scale.y-1))*innerWidth/innerHeight)
       camera.updateProjectionMatrix()
       controls.update()

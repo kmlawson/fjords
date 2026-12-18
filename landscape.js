@@ -9,7 +9,8 @@ export function origin(mesh){
 // Multiscale surface variation in metres. The coastal colour ramp depicts
 // distance from shore, not measured depths.
 export const surfaceGLSL=`
-uniform sampler2D habitat,exposure;
+uniform sampler2D habitat,exposure,canopyMap;
+uniform bool wooded;
 uniform vec2 offsetKm;
 uniform vec2 extent;
 float field(vec2 p){return texture2D(grain,p/256.).r-.5;}
@@ -45,6 +46,15 @@ vec3 landscape(vec3 base,vec3 p,float water,vec2 uv,float up){
   float localLight=texture2D(exposure,uv).r;
   granite*=clamp(1.+(localLight-.5)*1.65,.33,1.65);
   land=mix(land,granite,cliff*.98);
+  if(wooded){
+    vec2 canopyUV=pos/256.+vec2(broad,field(pos/69.))*.023;
+    vec3 crowns=texture2D(canopyMap,canopyUV).rgb;
+    float edge=smoothstep(.18,.82,forest+.26*canopy);
+    float angle=clamp(1.+.38*n.x+.32*n.z,.42,1.38);
+    float daylight=clamp(.62+value*3.1,.62,1.32);
+    vec3 bed=crowns*angle*daylight*vec3(1.04,1.06,1.);
+    land=mix(land,bed,edge*.95);
+  }
   vec2 wave=mat2(.88,.475,-.475,.88)*pos;
   float wind=field(wave/vec2(260.,65.))+.55*field(wave/vec2(110.,22.));
   float ripple=field(wave/vec2(18.,2.5)+wind)+.72*field(wave/vec2(5.,.72));
@@ -128,7 +138,7 @@ export function scenery(scene,camera,image){
     for(const cell of cells){
       let seed=(cell+1)*165667
       const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
-      for(let i=0;i<(close?14500:800);i++){
+      for(let i=0;i<(close?23500:1500);i++){
         const x=cell%width+rand(),y=Math.floor(cell/width)+rand()
         const index=(Math.floor((top+y)*50)*2250+Math.floor((left+x)*50))*4
         const u=x*n/width,v=y*m/height,a=Math.floor(u),b=Math.floor(v)
@@ -138,13 +148,17 @@ export function scenery(scene,camera,image){
         const z=h+fx*dx+fy*dz+Math.max(0,fx+fy-1)*(pos[k+row+4]-h-dx-dz)
         const slope=Math.hypot(dx,dz)*n/width
         if(z<.002||pixels[index+2]>1||slope>1.2)continue
-        const forest=pixels[index]>rand()*255
+        const cover=pixels[index]/255
+        const forest=cover>rand()
+        // Fill the interior with the canopy material. Concentrate silhouettes
+        // in transition cells where the mapped forest opens into clearings.
+        if(forest&&cover>.9&&rand()>.025)continue
         const type=forest?(rand()<.32?1:0):2
 
         if(type===2&&rand()>.035+.28*pixels[index+1]/255+.11*slope)continue
         const batch=batches[type]
         if(batch.count>=8500)continue
-        const size=type===2?(.38+2.1*rand()**3)*(close?1:2.6):(5+rand()*7)*(close?1:1.7)
+        const size=type===2?(.38+2.1*rand()**3)*(close?1:2.6):(5+rand()*7)*(close?1:1.18)
         obj.position.set(x-width/2,z*scale,y-height/2)
         obj.rotation.set(0,rand()*6.28,0)
         obj.scale.setScalar(size*.001)

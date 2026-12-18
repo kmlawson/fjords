@@ -57,6 +57,7 @@ section{max-height:calc(90dvh - 60px);overflow:auto}
 @media(max-width:600px){#contourLabel{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 #lang{padding:0 9px;font-size:12px}#contours{padding:0 9px}header{gap:4px}}
 @media(max-width:360px){h1{font-size:24px}}
+header>div:first-child{text-shadow:0 0 5px #fffef7,0 0 12px #fffef7,0 0 20px #fffef7}
 #tags{position:fixed;inset:0;pointer-events:none}
 #tags span{position:absolute;transform:translate(-50%,calc(-100% - var(--rise)));background:#133631ed;color:white;white-space:nowrap;border-radius:6px;padding:4px 8px;font:550 12px system-ui;box-shadow:0 1px 6px #142c2838}
 #tags span:before,#tags span:after{content:"";position:absolute;left:50%;transform:translateX(-50%);background:#fffbee;box-shadow:0 0 2px #132c28}
@@ -106,6 +107,6 @@ window.showFallback=function(){
   message.innerHTML='<button onclick="location.reload()">Retry 3D · Prøv igjen</button>'
 }
 setTimeout(window.showFallback,15000)
-import('./map.js?v=15').catch(function(error){console.error(error);window.showFallback()})
+import('./map.js?v=16').catch(function(error){console.error(error);window.showFallback()})
 </script>
 </html>
