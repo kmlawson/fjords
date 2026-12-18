@@ -1,6 +1,7 @@
+import {roads} from './roads.js'
 import {fleet} from './boats.js'
 import {labels,paths} from './layers.js'
-import {surfaceGLSL,scenery,origin} from './landscape.js?v=3'
+import {surfaceGLSL,scenery,origin} from './landscape.js?v=4'
 import {contours} from './contours.js'
 import {sunlight} from './sunlight.js'
 import {keyboard} from './navigation.js'
@@ -13,6 +14,7 @@ function translate(nb){
     lang:['Norsk','English'], settings:['View controls','Visning'], info:['Map data','Kartdata'],
     contourLabel:['Contours','Høydekurver'],
     plainLabel:['No Enhancement','Uten forbedring'],
+    roadLabel:['Roads','Veier'],
     placeLabel:['Place names','Stedsnavn'],trailLabel:['Walking paths','Turstier'],
     motionLabel:['Water motion and boats','Vannbevegelse og båter'],
     treeLabel:['Forest canopy and trees','Skogdekke og trær'],
@@ -107,6 +109,7 @@ async function start(){
   grain.minFilter=T.LinearMipmapLinearFilter
   grain.magFilter=T.LinearFilter
   grain.needsUpdate=true
+  const roadLayer=roads(camera,controls,draw)
   const drawLabels=labels(camera)
   const applyPaths=paths(draw)
   $('#labels').onchange=draw
@@ -141,6 +144,7 @@ async function start(){
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.0185,.091,.150),water);
       `)
     applyLandscape(shader,land,true)
+    roadLayer.apply(shader)
     applyContours(shader,true)
     applyPaths(shader,land)
   }
@@ -248,6 +252,7 @@ async function start(){
   requestAnimationFrame(animate)
   function draw(){
     boats(moving()&&!patch,0)
+    roadLayer.update(patch||land)
     renderScenery?.(patch||land,enhanced.value&&controls.enabled,$('#trees').checked)
     renderer.render(scene,camera)
     drawLabels(patch||land,controls.enabled&&$("#labels").checked)
@@ -271,7 +276,7 @@ async function start(){
   resize()
   // Keep the base view usable while the optional layers stream in.
   Promise.all(['relief.webp','smooth-shore.png','habitat.png','canopy.webp'].map(async name=>{
-    const tex=await new T.TextureLoader().loadAsync('./'+name)
+    const tex=await new T.TextureLoader().loadAsync('./'+name+(name==='canopy.webp'?'?v=2':''))
     if(name==='canopy.webp'){
       tex.colorSpace=T.SRGBColorSpace
       tex.wrapS=tex.wrapT=T.RepeatWrapping
@@ -375,6 +380,7 @@ async function start(){
       patch=new T.Mesh(surface,new T.MeshBasicMaterial({map:texture,side:T.DoubleSide}))
       patch.material.onBeforeCompile=shader=>{
         applyLandscape(shader,patch,false)
+        roadLayer.apply(shader)
         applyContours(shader,false)
         applyPaths(shader,patch)
       }

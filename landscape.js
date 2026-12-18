@@ -48,12 +48,19 @@ vec3 landscape(vec3 base,vec3 p,float water,vec2 uv,float up){
   granite*=clamp(1.+(localLight-.5)*1.65,.33,1.65);
   land=mix(land,granite,cliff*.98);
   if(wooded){
-    vec2 canopyUV=pos/256.+vec2(broad,field(pos/69.))*.023;
+    vec2 canopyUV=(pos+vec2(broad,field(pos/69.))*11.)/512.;
     vec3 crowns=texture2D(canopyMap,canopyUV).rgb;
+    vec2 turned=mat2(.8,-.6,.6,.8)*canopyUV;
+    vec3 stand=texture2D(canopyMap,turned*1.29+.47).rgb;
+    vec3 thicket=texture2D(canopyMap,turned.yx*.79+.31).rgb;
+    crowns=mix(crowns,stand,smoothstep(-.16,.12,field(pos/63.)));
+    crowns=mix(crowns,thicket,smoothstep(.04,.27,field(pos/113.)));
     float edge=smoothstep(.18,.82,forest+.26*canopy);
     float angle=clamp(1.+.38*n.x+.32*n.z,.42,1.38);
-    float daylight=clamp(.62+value*3.1,.62,1.32);
-    vec3 bed=crowns*angle*daylight*vec3(1.04,1.06,1.);
+    // Preserve the local satellite hue and brightness across stands.
+    vec3 palette=max(vec3(.012),mix(base,land,.35));
+    vec3 bed=palette*clamp(crowns/vec3(.105,.156,.073),vec3(.21),vec3(2.35));
+    bed*=angle*1.1;
     land=mix(land,bed,edge*.95);
   }
   vec2 wave=mat2(.88,.475,-.475,.88)*pos;
@@ -175,10 +182,10 @@ export function scenery(scene,camera,image){
         if(type===2&&rand()>.035+.28*pixels[index+1]/255+.11*slope)continue
         const batch=batches[type]
         if(batch.count>=8500)continue
-        const size=type===2?(.38+2.1*rand()**3)*(close?1:2.6):(5+rand()*7)*(close?1:1.18)
+        const size=type===2?(.38+2.1*rand()**3)*(close?1:2.6):(3+rand()*6)*(close?1:1.08)
         obj.position.set(x-width/2,z*scale,y-height/2)
         obj.rotation.set(0,rand()*6.28,0)
-        obj.scale.setScalar(size*.001)
+        obj.scale.set(.68+rand()*.54,1,.74+rand()*.49).multiplyScalar(size*.001)
         obj.updateMatrix()
         batch.setMatrixAt(batch.count,obj.matrix)
         if(mesh.material.vertexColors)tint.fromBufferAttribute(mesh.geometry.attributes.color,k/3)
