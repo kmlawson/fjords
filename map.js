@@ -1,4 +1,4 @@
-import {structures} from './structures.js?v=2'
+import {structures} from './structures.js?v=3'
 import {buildings} from './buildings.js?v=2'
 import {roads} from './roads.js?v=7'
 import {fleet} from './boats.js'
