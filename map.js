@@ -25,10 +25,15 @@ async function start(){
   document.body.append(renderer.domElement)
   const scene=new T.Scene()
   const camera=new T.OrthographicCamera(-1,1,1,-1,.1,250)
-  const portrait=innerWidth/innerHeight<.8
-  if(portrait) camera.position.set(-58,82,0)
-  else camera.position.set(0,65,76)
+  // From the east-northeast, looking down Lysefjorden toward its mouth.
+  camera.position.set(78,44,-44)
   const controls=new OrbitControls(camera,renderer.domElement)
+  // Leave space for the title and zoom buttons on wide displays.
+  const offset=T.MathUtils.smoothstep(innerWidth/innerHeight,1.2,1.9)
+  camera.translateX(3.55*offset)
+  camera.translateY(2.1*offset)
+  controls.target.copy(camera.position).sub(new T.Vector3(78,44,-44))
+  controls.saveState()
   controls.maxPolarAngle=Math.PI*.48
   controls.minZoom=.6
   controls.maxZoom=32
@@ -100,7 +105,8 @@ async function start(){
     const row=Math.round((centre.z+18)*20)
     const col=Math.round((centre.x+22.5)*20)
     centre.y=land.scale.y*h[row*901+col]/1000
-    const start=camera.position.clone()
+    const origin=controls.target.clone()
+    const start=camera.position.clone().sub(origin)
     const end=new T.Vector3(0,100,.001)
     const marker=document.createElement('div')
     marker.className='locator'
@@ -114,7 +120,7 @@ async function start(){
         if(!marker.isConnected)return resolve()
         const t=reduce?0:Math.min(1,Math.max(0,(now-begin-950)/1100))
         const ease=t*t*(3-2*t)
-        controls.target.copy(centre).multiplyScalar(ease)
+        controls.target.lerpVectors(origin,centre,ease)
         camera.position.copy(start).lerp(end,ease).add(controls.target)
         camera.zoom=Math.pow(9,ease)
         camera.updateProjectionMatrix()
@@ -133,7 +139,7 @@ async function start(){
   function draw(){renderer.render(scene,camera)}
   function resize(){
     const aspect=innerWidth/innerHeight
-    const width=portrait ? Math.max(40,65*aspect) : Math.max(54,39*aspect)
+    const width=Math.max(59,30*aspect)
     camera.left=-width/2
     camera.right=width/2
     camera.top=width/2/aspect
