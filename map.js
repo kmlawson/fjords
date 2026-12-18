@@ -1,6 +1,6 @@
-import {roads} from './roads.js'
+import {roads} from './roads.js?v=2'
 import {fleet} from './boats.js'
-import {labels,paths} from './layers.js'
+import {labels} from './layers.js?v=2'
 import {surfaceGLSL,scenery,origin} from './landscape.js?v=6'
 import {contours,contourLabels} from './contours.js?v=2'
 import {sunlight} from './sunlight.js'
@@ -111,10 +111,9 @@ async function start(){
   grain.minFilter=T.LinearMipmapLinearFilter
   grain.magFilter=T.LinearFilter
   grain.needsUpdate=true
-  const roadLayer=roads(camera,controls,draw)
+  const roadLayer=roads(scene,draw)
   const drawLabels=labels(camera)
   const drawHeights=contourLabels(camera)
-  const applyPaths=paths(draw)
   $('#labels').onchange=draw
   const applyContours=contours(draw)
   const material=new T.MeshBasicMaterial({map,side:T.DoubleSide})
@@ -147,9 +146,7 @@ async function start(){
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.0185,.091,.150),water);
       `)
     applyLandscape(shader,land,true)
-    roadLayer.apply(shader)
     applyContours(shader,true)
-    applyPaths(shader,land)
   }
   const land=new T.Mesh(geo,material)
   scene.add(land)
@@ -257,7 +254,7 @@ async function start(){
   requestAnimationFrame(animate)
   function draw(){
     boats(moving()&&!patch,0)
-    roadLayer.update(patch||land)
+    roadLayer.update(patch||land,enhanced.value)
     renderScenery?.(patch||land,enhanced.value&&controls.enabled,$('#trees').checked)
     renderer.render(scene,camera)
     drawLabels(patch||land,controls.enabled&&$("#labels").checked)
@@ -389,9 +386,7 @@ async function start(){
       patch=new T.Mesh(surface,new T.MeshBasicMaterial({map:texture,side:T.DoubleSide}))
       patch.material.onBeforeCompile=shader=>{
         applyLandscape(shader,patch,false)
-        roadLayer.apply(shader)
         applyContours(shader,false)
-        applyPaths(shader,patch)
       }
       patch.userData.exposure=exposure
       patch.userData.coords=button.dataset.site==='preikestolen'?[58.986,6.188]:[59.034,6.594]

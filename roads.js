@@ -1,87 +1,139 @@
 import * as T from './vendor/three.module.min.js'
+import {origin} from './landscape.js'
 
-// Rasterise mapped centrelines into a regional map and a moving high-resolution
-// window. The road layer follows the exact same triangles as the land.
-export function roads(camera,controls,draw){
-  const toggle=document.querySelector('#roads')
-  const credit=document.querySelector('#osm')
-  const uniforms={roadBase:{value:null},roadFine:{value:null},roadBox:{value:new T.Vector3()},roadsOn:{value:false}}
-  const paths=[]
-  let last=''
-  function raster(x,y,span,detail,texture){
-    const canvas=texture?.image||document.createElement('canvas')
-    canvas.width=canvas.height=2048
-    const ctx=canvas.getContext('2d')
-    const scale=2048/span
-    ctx.setTransform(scale,0,0,scale,-x*scale,-y*scale)
-    ctx.lineJoin=ctx.lineCap='round'
-    const lines=paths.filter(p=>p.right>x-15&&p.left<x+span+15&&p.top<y+span+15&&p.bottom>y-15)
-    for(const edge of [true,false])for(const p of lines){
-      ctx.lineWidth=Math.max(p.width,detail?3.2:p.width>5?35:17)+(edge?(detail?1.65:9):0)
-      ctx.strokeStyle=edge?'#584e40':p.color
-      ctx.stroke(p.path)
-    }
-    if(!texture){
-      texture=new T.CanvasTexture(canvas)
-      texture.colorSpace=T.SRGBColorSpace
-      texture.anisotropy=4
-    }
-    texture.needsUpdate=true
-    return texture
+// Subdivide the source centrelines at every grid and triangle boundary.
+// Adjacent vertices then lie on one terrain plane, even on a steep incline.
+function drape(mesh,lines,hiking){
+  const {width,height,widthSegments:w,heightSegments:h}=mesh.geometry.parameters
+  const [west,north]=origin(mesh)
+  const cell=width*1000/w
+  const heights=mesh.geometry.attributes.position
+  const starts=[],ends=[],styles=[]
+  function vertex(x,y){
+    const i=Math.max(0,Math.min(w-1,Math.floor(x))),j=Math.max(0,Math.min(h-1,Math.floor(y)))
+    const fx=x-i,fy=y-j,k=j*(w+1)+i
+    const a=heights.getY(k),b=heights.getY(k+1),c=heights.getY(k+w+1),d=heights.getY(k+w+2)
+    return [x*cell/1000-width/2,a+fx*(b-a)+fy*(c-a)+Math.max(0,fx+fy-1)*(a-b-c+d),y*cell/1000-height/2]
   }
-  toggle.onchange=()=>{
-    uniforms.roadsOn.value=toggle.checked&&paths.length>0
-    credit.hidden=!uniforms.roadsOn.value
-    draw()
-  }
-  fetch('./roads.json').then(r=>r.json()).then(data=>{
-    for(const [kind,surface,bridge,points] of data.lines){
-      const path=new Path2D()
-      let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity
-      for(let i=0;i<points.length;i+=2){
-        const x=points[i],y=points[i+1]
-        if(i===0)path.moveTo(x,y)
-        else path.lineTo(x,y)
-        left=Math.min(x,left);right=Math.max(x,right);top=Math.min(y,top);bottom=Math.max(y,bottom)
+  for(const record of lines){
+    const [kind,surface,,points]=hiking?['path','',false,record]:record
+    const stroke=hiking?1.05:({primary:1.65,secondary:1.5,tertiary:1.4,track:1.1,service:1.15})[kind]||1.3
+    const color=new T.Color(hiking?'#ffae48':/^(asphalt|concrete|paved)$/.test(surface)?'#bfbfb3':
+      /^(gravel|compacted|fine_gravel|dirt|ground|unpaved)$/.test(surface)?'#dfbf8c':'#d4c8ad')
+    for(let k=2;k<points.length;k+=2){
+      const x=(points[k-2]-west*1000)/cell,y=(points[k-1]-north*1000)/cell
+      const dx=(points[k]-points[k-2])/cell,dy=(points[k+1]-points[k-1])/cell
+      if((!dx&&!dy)||Math.min(x,x+dx)>w||Math.max(x,x+dx)<0||Math.min(y,y+dy)>h||Math.max(y,y+dy)<0)continue
+      const cuts=[0,1]
+      function split(a,b){
+        for(let n=Math.floor(Math.min(a,a+b))+1;n<Math.max(a,a+b);n++)cuts.push((n-a)/b)
       }
-      const width=({primary:7,secondary:6,tertiary:5.5,service:3.4,track:2.8})[kind]||4.5
-      const color=/^(asphalt|concrete|paved)$/.test(surface)?'#91928a':
-        /^(gravel|compacted|fine_gravel|dirt|ground|unpaved)$/.test(surface)?'#bcab88':'#aaa798'
-      paths.push({path,left,right,top,bottom,width,color,bridge})
-    }
-    paths.sort((a,b)=>Number(a.bridge)-Number(b.bridge)||a.width-b.width)
-    uniforms.roadBase.value=raster(0,0,45000,false)
-    toggle.onchange()
-  }).catch(error=>{console.warn(error);toggle.checked=false;toggle.disabled=true})
-  function update(mesh){
-    if(!uniforms.roadsOn.value)return
-    const span=(camera.right-camera.left)/camera.zoom
-    const patch=mesh.userData.coords
-    if(!patch&&span>8){uniforms.roadBox.value.z=0;last='';return}
-    const extent=patch?1200:span<.85?2400:span<2.4?5000:12000
-    const snap=extent/5
-    const x=patch?(patch[0]<59?8800:32300):Math.round((controls.target.x+22.5)*1000/snap)*snap-extent/2
-    const y=patch?(patch[0]<59?13500:9200):Math.round((controls.target.z+18)*1000/snap)*snap-extent/2
-    const key=[x,y,extent].join()
-    if(key===last)return
-    last=key
-    uniforms.roadBox.value.set(x,y,extent)
-    uniforms.roadFine.value=raster(x,y,extent,true,uniforms.roadFine.value)
-  }
-  function apply(shader){
-    Object.assign(shader.uniforms,uniforms)
-    shader.fragmentShader='uniform sampler2D roadBase,roadFine; uniform vec3 roadBox; uniform bool roadsOn;\n'+shader.fragmentShader.replace(
-      '#include <color_fragment>',`
-      if(roadsOn){
-        vec2 meters=1000.*(offsetKm+vec2(vMapUv.x,1.-vMapUv.y)*extent);
-        vec4 road=texture2D(roadBase,vec2(meters.x,45000.-meters.y)/45000.);
-        vec2 q=(meters-roadBox.xy)/max(1.,roadBox.z);
-        if(roadBox.z>0.&&all(greaterThan(q,vec2(0.)))&&all(lessThan(q,vec2(1.))))
-          road=texture2D(roadFine,vec2(q.x,1.-q.y));
-        vec3 pavement=road.rgb*(1.+.14*field(meters/1.2)+.11*field(meters/9.));
-        diffuseColor.rgb=mix(diffuseColor.rgb,enhanced?pavement:vec3(.83,.79,.67),smoothstep(.07,.78,road.a));
+      split(x,dx);split(y,dy);split(x+y,dx+dy)
+      cuts.sort((a,b)=>a-b)
+      for(let j=1;j<cuts.length;j++){
+        const t=cuts[j-1],u=cuts[j],mid=(t+u)/2
+        if(u-t<1e-7||x+dx*mid<0||x+dx*mid>w||y+dy*mid<0||y+dy*mid>h)continue
+        starts.push(...vertex(x+dx*t,y+dy*t))
+        ends.push(...vertex(x+dx*u,y+dy*u))
+        styles.push(color.r,color.g,color.b,stroke)
       }
-      #include <color_fragment>`)
+    }
   }
-  return {apply,update}
+  const geo=new T.InstancedBufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute([0,-1,0,1,-1,0,1,1,0,0,1,0],3))
+  geo.setIndex([0,1,2,0,2,3])
+  for(const [name,data,size] of [['startPoint',starts,3],['endPoint',ends,3],['styleInfo',styles,4]])
+    geo.setAttribute(name,new T.InstancedBufferAttribute(new Float32Array(data),size))
+  geo.instanceCount=starts.length/3
+  return geo
+}
+
+function lineLayer(hiking){
+  const material=new T.ShaderMaterial({
+    transparent:true,depthWrite:false,side:T.DoubleSide,
+    uniforms:{viewport:{value:new T.Vector2()},enhanced:{value:false},hiking:{value:hiking}},
+    vertexShader:`
+    attribute vec3 startPoint,endPoint;
+    attribute vec4 styleInfo;
+    uniform vec2 viewport;
+    varying vec4 style;
+    varying vec2 distancePx;
+    varying float lengthPx;
+    void main(){
+      vec4 a=projectionMatrix*modelViewMatrix*vec4(startPoint,1.);
+      vec4 b=projectionMatrix*modelViewMatrix*vec4(endPoint,1.);
+      vec2 dir=(b.xy-a.xy)*viewport*.5;
+      lengthPx=length(dir);
+      dir/=max(lengthPx,.00001);
+      float pad=styleInfo.w*.5+.7;
+      vec2 shift=vec2(position.x*2.-1.,position.y)*pad;
+      distancePx=vec2(lengthPx*position.x,0.)+shift;
+      gl_Position=mix(a,b,position.x);
+      gl_Position.xy+=(dir*shift.x+vec2(-dir.y,dir.x)*shift.y)*2./viewport;
+      gl_Position.z-=clamp(.9/(projectionMatrix[0][0]*viewport.x),.00006,.012)*.012;
+      style=styleInfo;
+    }`,
+    fragmentShader:`
+    uniform bool enhanced,hiking;
+    varying vec4 style;
+    varying vec2 distancePx;
+    varying float lengthPx;
+    void main(){
+      float d=length(vec2(distancePx.x-clamp(distancePx.x,0.,lengthPx),distancePx.y));
+      float alpha=1.-smoothstep(style.w*.5-.42,style.w*.5+.43,d);
+      if(alpha<.01)discard;
+      vec3 ink=hiking||enhanced?style.rgb:vec3(.84,.81,.73);
+      gl_FragColor=vec4(ink,alpha*.93);
+      #include <colorspace_fragment>
+    }`
+  })
+  material.forceSinglePass=true
+  const line=new T.Mesh(new T.InstancedBufferGeometry(),material)
+  line.frustumCulled=false
+  line.renderOrder=hiking?4:3
+  line.visible=false
+  return line
+}
+
+export function roads(scene,draw){
+  const layers=['roads','trails'].map(id=>{
+    const toggle=document.querySelector('#'+id),hiking=id==='trails'
+    const line=lineLayer(hiking)
+    scene.add(line)
+    const state={line,toggle,hiking,cache:new WeakMap()}
+    toggle.onchange=async()=>{
+      if(toggle.checked&&!state.data&&!state.pending){
+        state.pending=true
+        try{
+          const response=await fetch('./'+id+'.json')
+          if(!response.ok)throw Error(response.status)
+          const data=await response.json()
+          state.data=hiking?data:data.lines
+        }catch(err){
+          toggle.checked=false
+          console.error(err)
+          alert('Could not load layer · Kunne ikke laste kartlaget')
+        }finally{state.pending=false}
+      }
+      draw()
+    }
+    if(toggle.checked)queueMicrotask(toggle.onchange)
+    return state
+  })
+  return {update(mesh,enhanced){
+    for(const {line,toggle,hiking,data,cache} of layers){
+      line.visible=!!data&&toggle.checked
+      if(!hiking)document.querySelector('#osm').hidden=!line.visible
+      if(!line.visible)continue
+      if(!cache.has(mesh)){
+        const geometry=drape(mesh,data,hiking)
+        cache.set(mesh,geometry)
+        mesh.geometry.addEventListener('dispose',()=>geometry.dispose())
+      }
+      line.geometry=cache.get(mesh)
+      line.scale.y=mesh.scale.y
+      line.material.uniforms.viewport.value.set(innerWidth,innerHeight)
+      line.material.uniforms.enhanced.value=enhanced
+    }
+  }}
 }
