@@ -1,6 +1,6 @@
 # Buildings around Lysefjord
 
-The map uses 161 selected [OpenStreetMap](https://www.openstreetmap.org/copyright) outlines. The [catalogue](process/landmarks.py) groups the source way IDs by architectural style. Heights, roof pitches, window spacing and finishes are visual estimates. The links below lead to the original photographs. No photo textures are distributed with the map.
+The map uses 178 selected [OpenStreetMap](https://www.openstreetmap.org/copyright) outlines. The [catalogue](process/landmarks.py) groups the source way IDs by architectural style. Heights, roof pitches, window spacing and finishes are visual estimates. The links below lead to the original photographs. No photo textures are distributed with the map.
 
 ## Lysebotn
 
@@ -26,3 +26,5 @@ The map uses 161 selected [OpenStreetMap](https://www.openstreetmap.org/copyrigh
 * [Lysebotn village](https://kmlawson.github.io/fjords/?view=village) — the lodge, red accommodation wings and neighbourhood palette follow a westward view over the fjord. House-by-house colour assignments are approximate.
 * [Dirdal church](https://kmlawson.github.io/fjords/?view=dirdal) and [Dirdalstranda](https://kmlawson.github.io/fjords/?view=wharf) — the [Rogaland heritage inventory, page 13](https://www.rogfk.no/_f/p1/i81199030-479c-4604-a3ee-b34b4fb6bffc/gjesdal-kommune_kulturmiljo-av-regional-interesse.pdf#page=13) describes nine shore buildings. Facades and bell tower detail are based on supplied views.
 * [Frafjord marina](https://kmlawson.github.io/fjords/?view=marina) and [southern boathouses](https://kmlawson.github.io/fjords/?view=frafjord) — red tile roofs and coloured trim follow the marina photographs. The southern finishes and both quay edges are illustrative.
+* [Preikestolen basecamp](https://kmlawson.github.io/fjords/?view=basecamp) — the folded roof and entrance, [turf-roofed cabins](https://kmlawson.github.io/fjords/?view=hytte) and [parking](https://kmlawson.github.io/fjords/?view=parking) use supplied photographs and mapped building and road positions. Parking boundaries, spaces and occupancy are illustrative.
+* [Songesand](https://kmlawson.github.io/fjords/?view=songesand) — white houses, red timber, pale boathouse roof and outbuilding finishes estimated from the supplied fjord view.

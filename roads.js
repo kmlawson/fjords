@@ -1,4 +1,4 @@
-import {pavement} from './pavement.js?v=2'
+import {pavement} from './pavement.js?v=3'
 import * as T from './vendor/three.module.min.js'
 import {origin} from './landscape.js'
 
@@ -75,6 +75,9 @@ function clearance(lines){
             if((4*u+2-x)**2+(4*v+2-y)**2<=radius**2)cleared.add(u+v*12000)
       }
     }
+  }
+  for(let x=6420;x<6640;x+=4)for(let z=13268;z<13448;z+=4){
+    if((x<6480&&z>=13380)||(x>=6480&&z<=13380))cleared.add(x/4+12000*z/4)
   }
   return cleared
 }

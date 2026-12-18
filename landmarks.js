@@ -1,3 +1,4 @@
+import {basecamp} from './basecamp.js'
 import lookout from './lookout.js'
 import * as T from './vendor/three.module.min.js'
 
@@ -25,6 +26,19 @@ export function landmarks(data,catalogue,sample,width,height){
       const upper=[[x-a,y+b,z-r],[x+a,y+b,z-r],[x+a,y+b,z+r],[x-a,y+b,z+r]]
       lower.forEach((p,i)=>face(tint,[.55,.76,.91,.63][i],p,lower[(i+1)%4],upper[(i+1)%4],upper[i]))
       face(tint,1,...upper)
+    }
+    if(kind==='basecamp'){
+      basecamp(face,block)
+      // Picnic benches sit on the local terrain rather than the lodge floor.
+      for(const [x,z] of [[10,-10],[14,-9],[18,-8],[22,-7],[10,-14],[14,-13],[18,-12],[22,-11]]){
+        const y=1000*sample(X(x,z),Z(x,z))-base
+        block(x,y+.72,z,2,.12,.8,'9b7957')
+        for(const side of [-1,1]){
+          block(x,y+.39,z+side*.73,2,.1,.31,'a7855c')
+          block(x+side*.7,y-.24,z,.14,.97,1.2,'564837')
+        }
+      }
+      continue
     }
     if(kind==='lookout'){
       for(const triangle of lookout)face(...triangle)
@@ -148,7 +162,27 @@ export function landmarks(data,catalogue,sample,width,height){
       return [-1,1].every(u=>[-1,1].every(v=>triangles.some(t=>
         T.Triangle.containsPoint(new T.Vector3(x+u*w/2,z+v*d/2,0),...t.map(i=>new T.Vector3(...ring[i],0))))))
     }
-    if(kind==='dirdal'){
+    if(id===199822617){
+      // Raised sleeping wing behind the low lakeside dining room.
+      block(7,2.98,0,7.12,2.8,16.9,wall)
+      for(const sign of [-1,1]){
+        face(roof,sign>0?.76:1,[7,7.75,-8.8],[7,7.75,8.8],[7+sign*4,5.72,8.8],[7+sign*4,5.72,-8.8])
+        face(wall,.95,[3,5.72,sign*8.5],[11,5.72,sign*8.5],[7,7.75,sign*8.5])
+        for(const z of [-6,-2,2,6]){
+          block(7+sign*3.6,3.82,z,.15,1.35,1.65,trim)
+          block(7+sign*3.7,3.94,z,.1,1.11,1.38,'33434a')
+          block(7+sign*3.78,3.94,z,.09,1.11,.09,trim)
+        }
+      }
+      block(7,7.1,-4,.6,1.5,.72,'554d41')
+    }
+    if(kind==='turf'){
+      for(let j=0;j<160;j++){
+        const x=length*((j*.618)%1-.5),z=depth*((j*.437)%1-.5)
+        if(fits(x,z,.2,.2))block(x,top(z)-.08,z,.44,.12+(j%4)*.037,.34,['857545','6a6a38','928553'][j%3])
+      }
+      block(0,h+rise-.45,0,.68,1.35,.72,'524e42')
+    }else if(kind==='dirdal'){
       block(8,-1,0,5,12,6.35,wall)
       block(8,7.3,0,5.17,.2,6.53,'dfddd7')
       for(const z of [-.84,.84])block(10.54,8,z,.14,2,1.03,'252929')

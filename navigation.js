@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js'
 
-export function keyboard(camera,controls){
+export function keyboard(camera,controls,anchor){
   const held=new Set()
   const up=new T.Vector3(0,1,0)
   let last,frame,panTime=0
@@ -13,6 +13,7 @@ export function keyboard(camera,controls){
   for(const [id,sign] of [['leftTurn',1],['rightTurn',-1]]){
     document.getElementById(id).onclick=()=>{
       if(!enabled())return
+      anchor()
       camera.position.sub(controls.target).applyAxisAngle(up,sign*Math.PI/12).add(controls.target)
       controls.update()
     }
@@ -57,6 +58,7 @@ export function keyboard(camera,controls){
       !enabled()||event.target.closest('input,textarea,select,[contenteditable]'))return
     event.preventDefault()
     if(event.repeat)return
+    if(['q','e','arrowup','arrowdown'].includes(key))anchor()
     held.add(key)
     if(held.size===1){
       last=performance.now()-16

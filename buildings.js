@@ -1,4 +1,4 @@
-import {landmarks} from './landmarks.js?v=2'
+import {landmarks} from './landmarks.js?v=3'
 import * as T from './vendor/three.module.min.js'
 import {origin} from './landscape.js'
 
@@ -151,7 +151,7 @@ export function buildings(scene,draw,done,paint){
     }
   }
   toggle.onchange=draw
-  fetch('./buildings.json?v=5').then(r=>r.json()).then(json=>{
+  fetch('./buildings.json?v=6').then(r=>r.json()).then(json=>{
     data=json.buildings
     custom=json.landmarks||{}
     const cells=new Set()

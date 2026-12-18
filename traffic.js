@@ -1,3 +1,4 @@
+import {parkedCars} from './basecamp.js'
 import * as T from './vendor/three.module.min.js'
 
 // Follow the visible centreline only. Tunnel interiors and bridge decks
@@ -67,25 +68,7 @@ export function traffic(scene,land){
     batch.setMatrixAt(batch.count,world.multiplyMatrices(body.matrix,part.matrix))
     batch.setColorAt(batch.count++,color.set('#'+hex))
   }
-  let cars,seconds=0
-  return (lines,dt)=>{
-    seconds+=dt
-    batch.visible=!!lines
-    if(!lines)return
-    cars??=routes(lines)
-    batch.count=0
-    for(const {path,length,direction,offset,speed,seed} of cars){
-      const distance=(offset+seconds*speed)%length
-      const along=direction===1?distance:length-distance
-      const fade=T.MathUtils.smoothstep(Math.min(distance,length-distance),1,9)
-      if(!fade||batch.count+12>batch.instanceMatrix.count)continue
-      const a=path.getPoint(Math.max(0,along-2)/length)
-      const b=path.getPoint(Math.min(length,along+2)/length)
-      const tangent=b.sub(a).normalize().multiplyScalar(direction)
-      const centre=path.getPoint(along/length)
-      const dx=tangent.x,dz=tangent.y
-      const x=centre.x-1.43*dz,z=centre.y+1.43*dx
-      if(x<4||x>44996||z<4||z>35996)continue
+  function vehicle(x,z,dx,dz,seed,fade){
       const front=elevation(x+2*dx,z+2*dz),rear=elevation(x-2*dx,z-2*dz)
       body.position.set(x/1000-22.5,Math.max(elevation(x,z),(front+rear)/2)+.00009,z/1000-18)
       body.rotation.set(0,-Math.atan2(dz,dx),Math.atan2(front-rear,.004),'YXZ')
@@ -101,6 +84,28 @@ export function traffic(scene,land){
         box(2.2,.76,side*.61,.06,.21,.43,'fff6d6')
         box(-2.2,.77,side*.62,.06,.24,.4,'dc3824')
       }
+  }
+  let cars,seconds=0
+  return (lines,dt)=>{
+    seconds+=dt
+    batch.visible=!!lines
+    if(!lines)return
+    cars??=routes(lines)
+    batch.count=0
+    parkedCars((x,z,angle,seed)=>vehicle(x,z,Math.cos(angle),Math.sin(angle),seed,1))
+    for(const {path,length,direction,offset,speed,seed} of cars){
+      const distance=(offset+seconds*speed)%length
+      const along=direction===1?distance:length-distance
+      const fade=T.MathUtils.smoothstep(Math.min(distance,length-distance),1,9)
+      if(!fade||batch.count+12>batch.instanceMatrix.count)continue
+      const a=path.getPoint(Math.max(0,along-2)/length)
+      const b=path.getPoint(Math.min(length,along+2)/length)
+      const tangent=b.sub(a).normalize().multiplyScalar(direction)
+      const centre=path.getPoint(along/length)
+      const dx=tangent.x,dz=tangent.y
+      const x=centre.x-1.43*dz,z=centre.y+1.43*dx
+      if(x<4||x>44996||z<4||z>35996)continue
+      vehicle(x,z,dx,dz,seed,fade)
     }
     batch.instanceMatrix.needsUpdate=true
     if(batch.instanceColor)batch.instanceColor.needsUpdate=true

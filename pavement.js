@@ -1,3 +1,4 @@
+import {parking} from './basecamp.js'
 import * as T from './vendor/three.module.min.js'
 import {origin} from './landscape.js'
 
@@ -82,8 +83,10 @@ export function pavement(camera,controls){
     const scale=canvas.width/size
     ctx.setTransform(scale,0,0,scale,-x*scale,-z*scale)
     ctx.clearRect(x,z,size,size)
+    if(x<6650&&x+size>6400&&z<13560&&z+size>13250)parking(ctx)
     // Soft contact shade where the estimated walls meet the ground.
     if(show)for(const [a,b,l,w,angle] of buildings){
+      if(a===6527&&b===13429.6)continue
       if(a<x-l||a>x+size+l||b<z-l||b>z+size+l)continue
       ctx.save()
       ctx.translate(a,b)

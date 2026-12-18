@@ -1,13 +1,13 @@
-import {traffic} from './traffic.js'
+import {traffic} from './traffic.js?v=2'
 import {structures} from './structures.js?v=6'
-import {buildings} from './buildings.js?v=5'
-import {roads} from './roads.js?v=11'
+import {buildings} from './buildings.js?v=6'
+import {roads} from './roads.js?v=12'
 import {fleet} from './boats.js?v=3'
 import {labels} from './layers.js?v=5'
 import {surfaceGLSL,scenery,origin} from './landscape.js?v=13'
 import {contours,contourLabels} from './contours.js?v=3'
 import {sunlight} from './sunlight.js?v=2'
-import {keyboard} from './navigation.js?v=4'
+import {keyboard} from './navigation.js?v=5'
 import * as T from './vendor/three.module.min.js'
 import {OrbitControls} from './vendor/OrbitControls.js?v=2'
 const $=s=>document.querySelector(s)
@@ -394,12 +394,12 @@ async function start(){
   $('#preview').remove()
   $('#message').remove()
   function setScale(value){
-    $('input').value=value
-    $('input').dispatchEvent(new Event('input'))
+    $('#scale').value=value
+    $('#scale').dispatchEvent(new Event('input'))
   }
   $('#trueScale').onclick=()=>setScale(1)
   $('#relief').onclick=()=>setScale(2)
-  $('input').oninput=e=>{
+  $('#scale').oninput=e=>{
     land.scale.y=Number(e.target.value)
     if(patch){
       const delta=controls.target.y*(land.scale.y/patch.scale.y-1)
@@ -415,7 +415,20 @@ async function start(){
     draw()
   }
   // Close-ups use local kilometre coordinates, with one vertex per metre.
-  keyboard(camera,controls)
+  // Panning and cursor zoom may leave the target behind the visible terrain.
+  const raycaster=new T.Raycaster()
+  function anchor(){
+    const mesh=patch||land
+    camera.updateMatrixWorld()
+    mesh.updateMatrixWorld()
+    raycaster.setFromCamera(new T.Vector2(0,0),camera)
+    const hit=raycaster.intersectObject(mesh,false)[0]
+    if(hit)controls.target.copy(hit.point)
+  }
+  renderer.domElement.addEventListener('pointerdown',event=>{
+    if(controls.enabled&&event.button===0)anchor()
+  },true)
+  keyboard(camera,controls,anchor)
   const light=sunlight(()=>patch||land,draw)
   const buttons=[...document.querySelectorAll('[data-site]')]
   function overview(){
@@ -442,6 +455,7 @@ async function start(){
     $('#back').hidden=true
     controls.maxZoom=820
     controls.reset()
+    share()
     light()
   }
   $('#back').onclick=overview
@@ -460,7 +474,7 @@ async function start(){
         fetch(path+'.bin').then(r=>r.arrayBuffer()),
         new T.TextureLoader().loadAsync(path+'.webp?v=3'),
         new T.TextureLoader().loadAsync(path+'-exposure.webp'),
-        locate(button.dataset.site)
+        pending?null:locate(button.dataset.site)
       ])
       const heights=new Uint16Array(bytes)
       if(heights.length!==1001*1001)throw Error('Invalid 1 m tile')
@@ -502,6 +516,9 @@ async function start(){
     }finally{
       document.querySelector('.locator')?.remove()
       controls.enabled=true
+      if(patch)restore()
+      else pending=false
+      share()
       draw()
       lock.forEach(el=>el.disabled=false)
       button.textContent=label
@@ -509,7 +526,39 @@ async function start(){
     }
   }
   const view=new URLSearchParams(location.search).get('view')
-  if(Object.hasOwn(boats.views,view)&&motion.checked){
+  const saved=location.hash.startsWith('#camera=')?location.hash.slice(8).split(',').map(Number):[]
+  const valid=saved.length===7&&saved.every(Number.isFinite)&&saved.slice(0,3).every(n=>Math.abs(n)<1000)&&
+    Math.abs(saved[3])<=Math.PI+.001&&saved[4]>=0&&saved[4]<=Math.PI/2&&saved[5]>0&&saved[6]>=1&&saved[6]<=5
+  let pending=valid
+  function restore(){
+    if(!pending)return
+    pending=false
+    const [x,y,z,theta,phi,zoom,scale]=saved
+    setScale(scale)
+    controls.target.set(x,y,z)
+    camera.position.setFromSphericalCoords(100,phi,theta).add(controls.target)
+    camera.zoom=T.MathUtils.clamp(zoom,controls.minZoom,controls.maxZoom)
+    camera.updateProjectionMatrix()
+    controls.update()
+    draw()
+  }
+  let ticket
+  function share(){
+    if(ticket||!controls.enabled||pending||following)return
+    ticket=setTimeout(()=>{
+      ticket=null
+      if(!controls.enabled||following)return
+      const arm=new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target))
+      const values=[...controls.target.toArray(),arm.theta,arm.phi,camera.zoom,land.scale.y]
+      const url=new URL(location.href)
+      url.hash='camera='+values.map(v=>Number(v.toFixed(7))).join(',')
+      if(url.href!==location.href)history.replaceState(null,'',url)
+    },125)
+  }
+  controls.addEventListener('change',share)
+  $('#scale').addEventListener('input',share)
+  addEventListener('pagehide',()=>clearTimeout(ticket))
+  if(!valid&&Object.hasOwn(boats.views,view)&&motion.checked){
     following=boats.views[view]
     controls.addEventListener('start',()=>{following=null})
     addEventListener('keydown',e=>{if(/^[wasd]$/i.test(e.key))following=null})
@@ -523,6 +572,7 @@ async function start(){
     draw()
   }
   const architecture={
+    songesand:[17303,10964,323],basecamp:[6527,13430,107],parking:[6531,13377,310],hytte:[6541,13525,110],
     lookout:[36302,8374,81],dirdal:[8786,31783,92],wharf:[8186,30812,132],
     frafjord:[14128,30510,210],marina:[14076,29876,115],village:[36148,7411,281],
     switchbacks:[36850,7820,980],schools:[535,9050,370],fjelltun:[463,9110,190],church:[1075,9247,110],
@@ -534,7 +584,7 @@ async function start(){
     const u=x/50,v=z/50,k=Math.floor(v)*901+Math.floor(u),a=u%1,b=v%1
     const y=(h[k]+a*(h[k+1]-h[k])+b*(h[k+901]-h[k])+Math.max(0,a+b-1)*(h[k]-h[k+1]-h[k+901]+h[k+902]))/1000
     controls.target.set(x/1000-22.5,y+.005,z/1000-18)
-    const angles={switchbacks:[16,75,-80],lookout:[-24,47,-90],dirdal:[-12,54,-90],wharf:[-36,31,-93],frafjord:[-89,90,-15],marina:[95,43,-23],village:[94,52,-23]}
+    const angles={songesand:[-12,37,93],basecamp:[54,39,83],parking:[10,125,37],hytte:[58,43,87],switchbacks:[16,75,-80],lookout:[-24,47,-90],dirdal:[-12,54,-90],wharf:[-36,31,-93],frafjord:[-89,90,-15],marina:[95,43,-23],village:[94,52,-23]}
     camera.position.copy(controls.target).add(new T.Vector3(...(angles[view]||[-46,58,80])))
     camera.zoom=Math.min(controls.maxZoom,camera.right*2000/Math.max(span,span*.61*innerWidth/innerHeight))
     camera.updateProjectionMatrix()
@@ -549,7 +599,9 @@ async function start(){
     controls.update()
     draw()
   }
-  buttons.find(button=>button.dataset.site===view)?.click()
+  const detail=buttons.find(button=>button.dataset.site===view)
+  if(detail)detail.click()
+  else restore()
   for(const [id,factor] of [['plus',1.5],['minus',1/1.5]]){
     $('#'+id).onclick=()=>{
       camera.zoom=T.MathUtils.clamp(camera.zoom*factor,controls.minZoom,controls.maxZoom)
