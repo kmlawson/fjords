@@ -6,7 +6,7 @@ import {labels} from './layers.js?v=4'
 import {surfaceGLSL,scenery,origin} from './landscape.js?v=7'
 import {contours,contourLabels} from './contours.js?v=3'
 import {sunlight} from './sunlight.js'
-import {keyboard} from './navigation.js?v=2'
+import {keyboard} from './navigation.js?v=3'
 import * as T from './vendor/three.module.min.js'
 import {OrbitControls} from './vendor/OrbitControls.js?v=2'
 const $=s=>document.querySelector(s)

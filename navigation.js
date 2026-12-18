@@ -31,7 +31,7 @@ export function keyboard(camera,controls){
     const right=forward.clone().cross(up)
     const delta=forward.multiplyScalar(axis('w','s')).addScaledVector(right,axis('d','a'))
     const span=Math.min(camera.right-camera.left,camera.top-camera.bottom)/camera.zoom
-    controls.target.addScaledVector(delta.normalize(),dt*span*.56)
+    controls.target.addScaledVector(delta.normalize(),dt*span*.645)
     camera.position.copy(controls.target).add(arm)
     const zoom=T.MathUtils.clamp(camera.zoom*Math.exp(axis('+','-')*dt*1.35),controls.minZoom,controls.maxZoom)
     const changed=zoom!==camera.zoom
