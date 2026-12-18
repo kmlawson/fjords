@@ -45,6 +45,9 @@ section{max-height:calc(90dvh - 60px);overflow:auto}
 #sunFields input{margin:4px 0 10px;font:inherit;color:inherit;min-height:28px}
 #sunStatus{display:block;margin-bottom:10px;font-weight:600}
 #help{font-size:13px}
+#plain{width:18px;height:18px;margin:0}
+#tip{display:none;background:#193e39;color:white;border-radius:12px;padding:10px;font-size:13px}
+#enhancement:hover #tip,#enhancement:focus-within #tip{display:block}
 </style>
 <header><div><small>Rogaland · 59° N</small><h1>Lysefjorden</h1></div><button id="lang">Norsk</button></header>
 <div id="places"><button data-site="preikestolen">Preikestolen · 1 m</button> <button data-site="kjerag">Kjerag · 1 m</button><button id="back" hidden>← Lysefjorden</button></div>
@@ -55,6 +58,7 @@ section{max-height:calc(90dvh - 60px);overflow:auto}
 <details><summary id="settings" data-scale="1×"></summary><section>
 <label><span id="vertical"></span> <output>1×</output><input type=range min=1 max=5 step=.25 value=1></label>
 <div class="presets"><button id="trueScale" aria-pressed="true"></button><button id="relief" aria-pressed="false"></button></div>
+<div id="enhancement"><label class="sunrow"><input id="plain" type="checkbox" aria-describedby="tip"><span id="plainLabel"></span></label><div role="tooltip" id="tip"></div></div>
 <label class="sunrow"><input type="checkbox" id="sun"><b id="sunTitle"></b></label>
 <div id="sunFields" hidden>
 <label><span id="dateTitle"></span><input type="date" id="day"></label>
@@ -78,6 +82,6 @@ window.showFallback=function(){
   message.innerHTML='<button onclick="location.reload()">Retry 3D · Prøv igjen</button>'
 }
 setTimeout(window.showFallback,15000)
-import('./map.js?v=11').catch(function(error){console.error(error);window.showFallback()})
+import('./map.js?v=12').catch(function(error){console.error(error);window.showFallback()})
 </script>
 </html>

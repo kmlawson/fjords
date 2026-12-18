@@ -7,6 +7,9 @@ function translate(nb){
   document.documentElement.lang=nb?'nb':'en'
   const strings={
     lang:['Norsk','English'], settings:['View controls','Visning'], info:['Map data','Kartdata'],
+    plainLabel:['No Enhancement','Uten forbedring'],
+    tip:['Check to disable shoreline smoothing, shading from 10 m terrain and simulated surface grain. The grain is illustrative. Heights stay unchanged.',
+      'Kryss av for å slå av utjevning av strandlinjen, skyggelegging fra 10 m terreng og simulert tekstur. Høydene endres ikke.'],
     sunTitle:['Clear sky sunlight','Sollys ved klarvær'],dateTitle:['Date','Dato'],timeTitle:['Time in Norway','Norsk tid'],
     trueScale:['1× True scale','1× Naturlig'],relief:['2× Suggested','2× Anbefalt'],
     vertical:['Vertical exaggeration','Høydeoverdrivelse'],close:['Close','Lukk'],
@@ -56,24 +59,49 @@ async function start(){
   map.anisotropy=4
   shore.anisotropy=4
   shore.format=T.RedFormat
+  const enhanced={value:false}
+  const fineRelief={value:shore}
+  const smoothCoast={value:shore}
+  // Seamless, mipmapped grain in world coordinates stays fixed while orbiting.
+  const noise=new Uint8Array(256*256)
+  let seed=19
+  for(let i=0;i<noise.length;i++){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0
+    noise[i]=seed>>>24
+  }
+  const grain=new T.DataTexture(noise,256,256,T.RedFormat)
+  grain.wrapS=grain.wrapT=T.RepeatWrapping
+  grain.generateMipmaps=true
+  grain.minFilter=T.LinearMipmapLinearFilter
+  grain.magFilter=T.LinearFilter
+  grain.needsUpdate=true
   const material=new T.MeshBasicMaterial({map,side:T.DoubleSide})
   material.onBeforeCompile=shader=>{
-    shader.uniforms.shore={value:shore}
+    Object.assign(shader.uniforms,{shore:{value:shore},enhanced,fineRelief,smoothCoast,grain:{value:grain}})
     // Test the actual rendered triangle before exaggeration. Coarse triangles
     // can cross the shoreline even after filtering the finer water mask.
     shader.vertexShader='varying vec3 terrainPoint;\n'+shader.vertexShader.replace(
       '#include <begin_vertex>', '#include <begin_vertex>\nterrainPoint=position;')
-    shader.fragmentShader='varying vec3 terrainPoint; uniform sampler2D shore;\n'+shader.fragmentShader.replace(
+    shader.fragmentShader='varying vec3 terrainPoint; uniform sampler2D shore, fineRelief, smoothCoast, grain; uniform bool enhanced;\n'+shader.fragmentShader.replace(
       '#include <map_fragment>', `
       #include <map_fragment>
       vec2 size=vec2(textureSize(shore,0));
       vec2 uvShore=(vMapUv*(size-1.)+.5)/size;
-      float coverage=texture2D(shore,uvShore).r;
+      float coverage=enhanced?texture2D(smoothCoast,uvShore).r:texture2D(shore,uvShore).r;
       float feather=clamp(fwidth(coverage)*.7,.055,.5);
       float water=smoothstep(.5-feather,.5+feather,coverage);
       vec3 normalRaw=cross(dFdx(terrainPoint),dFdy(terrainPoint));
       float up=abs(normalRaw.y)/max(length(normalRaw),1e-15);
-      water*=smoothstep(.985,.999,up);
+      if(enhanced){
+        vec2 m=terrainPoint.xz*1000.;
+        float relief=texture2D(fineRelief,vMapUv).r-.502;
+        vec2 rock=vec2(m.x+.57*m.y,m.y+terrainPoint.y*1000.);
+        float textureDetail=(texture2D(grain,rock/1220.).r-.5)*.26
+                          +(texture2D(grain,rock/355.).r-.5)*.34;
+        diffuseColor.rgb*=clamp(1.+relief*1.05+textureDetail,.42,1.65);
+      }else{
+        water*=smoothstep(.985,.999,up);
+      }
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.0185,.091,.150),water);
       `)
   }
@@ -164,6 +192,26 @@ async function start(){
   controls.addEventListener('change',draw)
   addEventListener('resize',resize)
   resize()
+  // Keep the base view usable while the optional layers stream in.
+  Promise.all(['relief.webp','smooth-shore.png'].map(async name=>{
+    const tex=await new T.TextureLoader().loadAsync('./'+name)
+    tex.format=T.RedFormat
+    tex.anisotropy=4
+    return tex
+  })).then(([fine,coast])=>{
+    fineRelief.value=fine
+    smoothCoast.value=coast
+    enhanced.value=!$('#plain').checked
+    draw()
+  }).catch(error=>{
+    $('#plain').checked=true
+    $('#plain').disabled=true
+    console.warn(error)
+  })
+  $('#plain').onchange=e=>{
+    enhanced.value=!e.target.checked&&fineRelief.value!==shore
+    draw()
+  }
   $('#preview').remove()
   $('#message').remove()
   function setScale(value){
@@ -209,6 +257,7 @@ async function start(){
       url.searchParams.delete('view')
       history.replaceState(null,'',url)
     }
+    $('#enhancement').hidden=false
     land.visible=true
     buttons.forEach(b=>b.hidden=false)
     $('#back').hidden=true
@@ -243,6 +292,7 @@ async function start(){
       patch.userData.coords=button.dataset.site==='preikestolen'?[58.986,6.188]:[59.034,6.594]
       solid(patch,-.06)
       scene.add(patch)
+      $('#enhancement').hidden=true
       land.visible=false
       buttons.forEach(b=>b.hidden=true)
       $('#back').textContent='← Lysefjorden  /  '+label
