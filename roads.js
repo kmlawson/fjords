@@ -16,11 +16,11 @@ function drape(mesh,lines,hiking){
     return [x*cell/1000-width/2,a+fx*(b-a)+fy*(c-a)+Math.max(0,fx+fy-1)*(a-b-c+d),y*cell/1000-height/2]
   }
   for(const record of lines){
-    const [kind,surface,,points,rgb]=hiking?['path','',false,record]:record
+    const [kind,surface,,points]=hiking?['path','',false,record]:record
     const finish=hiking?0:({asphalt:1,paved:1,concrete:2,'concrete:plates':2,gravel:3,fine_gravel:3,
       compacted:3,pebblestone:3,unpaved:4,sand:4,ground:4,grass:4,bare_rock:4,wood:4})[surface]||(kind==='track'?4:0)
     const stroke=hiking?1.05:({primary:1.65,secondary:1.5,tertiary:1.4,track:1.1,service:1.15})[kind]||1.3
-    const color=hiking?new T.Color('#ffae48'):new T.Color().setRGB(rgb[0]/255,rgb[1]/255,rgb[2]/255,T.SRGBColorSpace)
+    const color=hiking?new T.Color('#ffae48'):new T.Color(['#a69e90','#98958e','#bcb7a9','#b7a383','#9f875f'][finish])
     for(let k=2;k<points.length;k+=2){
       const x=(points[k-2]-west*1000)/cell,y=(points[k-1]-north*1000)/cell
       const dx=(points[k]-points[k-2])/cell,dy=(points[k+1]-points[k-1])/cell
@@ -70,20 +70,21 @@ function clearance(lines){
   }
   return cleared
 }
-function lineLayer(hiking,map,grain,enhanced){
+function lineLayer(hiking,grain,enhanced,casing=false){
   const material=new T.ShaderMaterial({
-    defines:{IS_TRAIL:hiking?1:0},
+    defines:{IS_TRAIL:hiking?1:0,CASING:casing?1:0},
     transparent:true,depthWrite:false,side:T.DoubleSide,
-    uniforms:{enhanced,photo:{value:map},grain:{value:grain},regional:{value:true},viewport:{value:new T.Vector2()},},
+    uniforms:{enhanced,grain:{value:grain},viewport:{value:new T.Vector2()},},
     vertexShader:`
-    uniform bool enhanced;
-    varying float verge;
+
+
     attribute float finish;
     attribute vec3 startPoint,endPoint;
     attribute vec4 styleInfo;
     uniform vec2 viewport;
     varying vec4 style;
     varying vec3 sampleAt;
+    varying vec2 roadVector;
     varying vec2 distancePx;
     varying float lengthPx;
     void main(){
@@ -93,68 +94,70 @@ function lineLayer(hiking,map,grain,enhanced){
       lengthPx=length(dir);
       dir/=max(lengthPx,.00001);
       float pixelsPerMetre=projectionMatrix[0][0]*viewport.x*.0005;
-      verge=enhanced && IS_TRAIL==0 ? min(3.5,pixelsPerMetre*4.5)*smoothstep(.04,.32,pixelsPerMetre):0.;
-      float pad=styleInfo.w*.5+.7+verge;
+
+      float pad=styleInfo.w*.5+.7+float(CASING)*.55;
       vec2 shift=vec2(position.x*2.-1.,position.y)*pad;
       distancePx=vec2(lengthPx*position.x,0.)+shift;
       gl_Position=mix(a,b,position.x);
       gl_Position.xy+=(dir*shift.x+vec2(-dir.y,dir.x)*shift.y)*2./viewport;
       gl_Position.z-=clamp(.9/(projectionMatrix[0][0]*viewport.x),.00006,.012)*.012;
       // Keep the screen-space shoulders from sinking into the uphill face.
-      gl_Position.z-=min(4.,1.8*verge/pixelsPerMetre)*.000008;
+      gl_Position.z-=min(4.,(IS_TRAIL==0?2.4:0.)/pixelsPerMetre)*.000008;
       style=styleInfo;
-      sampleAt=vec3(mix(startPoint,endPoint,position.x).xz*1000.,finish);
+      sampleAt=vec3(startPoint.xz*1000.,finish);
+      roadVector=(endPoint-startPoint).xz*1000.;
     }`,
     fragmentShader:`
-    varying float verge;
-    uniform sampler2D photo,grain;
-    uniform bool enhanced,regional;
+
+    uniform sampler2D grain;
+    uniform bool enhanced;
     varying vec4 style;
     varying vec3 sampleAt;
+    varying vec2 roadVector;
     varying vec2 distancePx;
     varying float lengthPx;
     void main(){
       float d=length(vec2(distancePx.x-clamp(distancePx.x,0.,lengthPx),distancePx.y));
-      float alpha=1.-smoothstep(style.w*.5-.42,style.w*.5+.43,d);
-      float margin=(1.-smoothstep(style.w*.5,style.w*.5+max(.01,verge),d))*min(1.,verge);
-      if(max(alpha,margin)<.01)discard;
+      float radius=style.w*.5+float(CASING)*.55;
+      float alpha=1.-smoothstep(radius-.42,radius+.43,d);
+      if(alpha<.01)discard;
       vec3 ink=style.rgb;
-      if(enhanced && regional && IS_TRAIL==0){
-        vec2 p=sampleAt.xy;
-        vec3 local=texture2D(photo,vec2(.5,.5)+p/vec2(45000.,-36000.)).rgb;
-        float type=sampleAt.z;
-        vec3 base=mix(ink,local,.56);
-        float luma=dot(base,vec3(.2126,.7152,.0722));
-        vec3 tint=type<.5?vec3(1.):type<1.5?vec3(.88,.89,.91):
-          type<2.5?vec3(1.15,1.13,1.09):type<3.5?vec3(1.23,1.12,.95):vec3(1.12,.97,.74);
-        float rough=type>2.5?1.:.48;
-        float wear=texture2D(grain,p/1500.).r-.5;
-        float fleck=texture2D(grain,p/350.).r-.5;
-        float shoulder=smoothstep(.14,.65,d/style.w);
-        vec3 paving=mix(base,vec3(.23+.44*luma)*tint,.76);
-        paving*=1.+rough*(wear*.55+fleck*.35)-shoulder*.16;
-        vec3 bank=mix(local,vec3(.055,.049,.033),.86)*(1.+wear*.58+fleck*.29);
-        ink=mix(bank,paving,alpha);
-        alpha=max(alpha,margin*.98);
-      }
-      gl_FragColor=vec4(ink,alpha*.93);
+      #if CASING
+        ink=vec3(.054,.048,.038);
+        alpha*=.82;
+      #elif IS_TRAIL
+        alpha*=.93;
+      #else
+        if(enhanced){
+          // Anchor grain to the actual centreline, excluding the round caps.
+          float t=clamp(distancePx.x/max(.001,lengthPx),0.,1.);
+          vec2 p=sampleAt.xy+roadVector*t;
+          float wear=texture2D(grain,p/2400.).r-.5;
+          float grit=texture2D(grain,p/450.).r-.5;
+          ink*=1.+(.36*wear+.24*grit)*(sampleAt.z>2.5?1.45:1.);
+        }
+      #endif
+      gl_FragColor=vec4(ink,alpha);
       #include <colorspace_fragment>
     }`
   })
   material.forceSinglePass=true
   const line=new T.Mesh(new T.InstancedBufferGeometry(),material)
   line.frustumCulled=false
-  line.renderOrder=hiking?4:3
+  line.renderOrder=hiking?4:casing?2:3
   line.visible=false
   return line
 }
 
-export function roads(scene,draw,done,map,grain,enhanced){
+export function roads(scene,draw,done,grain,enhanced){
   const layers=['roads','trails'].map(id=>{
     const toggle=document.querySelector('#'+id),hiking=id==='trails'
-    const line=lineLayer(hiking,map,grain,enhanced)
+    const line=lineLayer(hiking,grain,enhanced)
+    // Draw all outlines first, so no cap can cover the neighbouring pavement.
+    const edge=hiking?null:lineLayer(false,grain,enhanced,true)
+    if(edge)scene.add(edge)
     scene.add(line)
-    const state={line,toggle,hiking,cache:new WeakMap()}
+    const state={line,edge,toggle,hiking,cache:new WeakMap()}
     toggle.onchange=async()=>{
       if(toggle.checked&&!state.data&&!state.pending){
         state.pending=true
@@ -178,9 +181,10 @@ export function roads(scene,draw,done,map,grain,enhanced){
   })
   const modeled=new WeakMap()
   return {get cleared(){return layers[0].toggle.checked?layers[0].cleared:null},update(mesh,bridge){
-    for(const {line,toggle,hiking,data,cache} of layers){
+    for(const {line,edge,toggle,hiking,data,cache} of layers){
       line.visible=!!data&&toggle.checked
       if(!hiking)document.querySelector('#osm').hidden=!line.visible
+      if(edge)edge.visible=line.visible&&enhanced.value
       if(!line.visible)continue
       const useDeck=bridge&&!hiking
       const active=useDeck?modeled:cache
@@ -197,7 +201,11 @@ export function roads(scene,draw,done,map,grain,enhanced){
         mesh.geometry.addEventListener('dispose',()=>geometry.dispose())
       }
       line.geometry=active.get(mesh)
-      line.material.uniforms.regional.value=mesh.geometry.parameters.width===45
+      if(edge?.visible){
+        edge.geometry=line.geometry
+        edge.scale.y=mesh.scale.y
+        edge.material.uniforms.viewport.value.set(innerWidth,innerHeight)
+      }
       line.scale.y=mesh.scale.y
       line.material.uniforms.viewport.value.set(innerWidth,innerHeight)
     }

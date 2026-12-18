@@ -1,6 +1,6 @@
 import {structures} from './structures.js?v=2'
 import {buildings} from './buildings.js?v=2'
-import {roads} from './roads.js?v=6'
+import {roads} from './roads.js?v=7'
 import {fleet} from './boats.js'
 import {labels} from './layers.js?v=4'
 import {surfaceGLSL,scenery,origin} from './landscape.js?v=8'
@@ -146,7 +146,7 @@ async function start(){
   grain.magFilter=T.LinearFilter
   grain.needsUpdate=true
   const drawBuildings=buildings(scene,draw,done)
-  const roadLayer=roads(scene,draw,done,map,grain,enhanced)
+  const roadLayer=roads(scene,draw,done,grain,enhanced)
   const drawLabels=labels(camera)
   const drawHeights=contourLabels(camera)
   $('#labels').onchange=draw
