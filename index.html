@@ -42,7 +42,7 @@ output{float:right;font-weight:600}
 </style>
 <header><div><small>Rogaland · 59° N</small><h1>Lysefjorden</h1></div><button id="lang">Norsk</button></header>
 <div id="places"><button data-site="preikestolen">Preikestolen · 1 m</button> <button data-site="kjerag">Kjerag · 1 m</button><button id="back" hidden>← Lysefjorden</button></div>
-<img id="preview" src="./land.webp?v=2" alt="Lysefjorden">
+<img id="preview" src="./land.webp?v=3" alt="Lysefjorden">
 <div id="message">Loading 3D…</div>
 <nav><button id="plus">+</button><button id="minus">−</button><button id="home">↺</button></nav>
 <footer>
@@ -65,6 +65,6 @@ window.showFallback=function(){
   message.innerHTML='<button onclick="location.reload()">Retry 3D · Prøv igjen</button>'
 }
 setTimeout(window.showFallback,15000)
-import('./map.js?v=8').catch(function(error){console.error(error);window.showFallback()})
+import('./map.js?v=9').catch(function(error){console.error(error);window.showFallback()})
 </script>
 </html>

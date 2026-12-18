@@ -42,7 +42,7 @@ async function start(){
   const [data,map,shore]=await Promise.all([
     fetch('./height.bin').then(r=>r.arrayBuffer()),
     new T.TextureLoader().loadAsync('./surface.webp?v=2'),
-    new T.TextureLoader().loadAsync('./shore.png')
+    new T.TextureLoader().loadAsync('./shore.png?v=2')
   ])
   const h=new Uint16Array(data)
   const geo=new T.PlaneGeometry(45,36,900,720)
@@ -56,7 +56,11 @@ async function start(){
   const material=new T.MeshBasicMaterial({map,side:T.DoubleSide})
   material.onBeforeCompile=shader=>{
     shader.uniforms.shore={value:shore}
-    shader.fragmentShader='uniform sampler2D shore;\n'+shader.fragmentShader.replace(
+    // Test the actual rendered triangle before exaggeration. Coarse triangles
+    // can cross the shoreline even after filtering the finer water mask.
+    shader.vertexShader='varying vec3 terrainPoint;\n'+shader.vertexShader.replace(
+      '#include <begin_vertex>', '#include <begin_vertex>\nterrainPoint=position;')
+    shader.fragmentShader='varying vec3 terrainPoint; uniform sampler2D shore;\n'+shader.fragmentShader.replace(
       '#include <map_fragment>', `
       #include <map_fragment>
       vec2 size=vec2(textureSize(shore,0));
@@ -64,6 +68,9 @@ async function start(){
       float coverage=texture2D(shore,uvShore).r;
       float feather=clamp(fwidth(coverage)*.7,.055,.5);
       float water=smoothstep(.5-feather,.5+feather,coverage);
+      vec3 normalRaw=cross(dFdx(terrainPoint),dFdy(terrainPoint));
+      float up=abs(normalRaw.y)/max(length(normalRaw),1e-15);
+      water*=smoothstep(.985,.999,up);
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.024,.080,.122),water);
       `)
   }
