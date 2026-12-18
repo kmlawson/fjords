@@ -357,10 +357,10 @@ export function summits(scene,land,camera,time){
           update.push(jumper(g,x,sample(x,z),z,t,col))
         cascade(g,sample,[[-56,326],[-54,313],[-51,300],[-48,292],[-43,282],[-40,273],[-37,256],[-35,238],[-28,225],...runout],2.35,time)
       }else{
-        picnic(g,sample,470,451,.34,0x9d3829)
-        picnic(g,sample,481,452,-.61,0x326789)
+        picnic(g,sample,531,460,.34,0x9d3829)
+        picnic(g,sample,541,466,-.61,0x326789)
         const hiker=visitor(g,0xbe4533)
-        hiker.root.position.set(476,sample(476,460),460)
+        hiker.root.position.set(535,sample(535,456),456)
       }
       cache[name]={g,update}
     }

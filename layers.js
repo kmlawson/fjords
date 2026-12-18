@@ -3,7 +3,7 @@ import {origin} from './landscape.js?v=15'
 
 // Kartverket SSR representative points in metres from the regional NW corner.
 const places={
-  Preikestolen:[9382,14033], Kjerag:[32837,9430], Lysebotn:[36138,7405],
+  Preikestolen:[9436,14063], Kjerag:[32837,9430], Lysebotn:[36138,7405],
   Jørpeland:[1135,9680], Flørli:[23212,11553], Røssdalen:[18291,21711], Forsand:[4230,23106],
   Dirdal:[8301,30998], Frafjord:[15573,30298], Helle:[6591,27693],
   Lauvvik:[1375,24186], Høle:[-1308,23724],

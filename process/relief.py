@@ -24,5 +24,19 @@ for i in range(0,3600,200):
     coarse=map_coordinates(base,[(y+.5)/5,(x+.5)/5],order=1,mode='nearest')
     mismatch=abs(coarse-z[i:i+200])
     mask[i:i+200]*=np.clip((22-mismatch)/15,0,1)
+# 10 m survey void inside the lake near 59.0866 N, 6.1185 E.
+# Only repair the enclosed component on the flat 41 m regional mesh.
+# The nearby island reaches 56 m in the source and stays intact.
+from scipy.ndimage import label
+holes,_=label(mask<.5)
+void=holes[278,590]
+assert void and (holes==void).sum()<1800
+mask[holes==void]=1
 mask=gaussian_filter(mask,1.25)
 Image.fromarray((mask*255).round().astype('uint8')).resize((3601,2881)).save('smooth-shore.png')
+
+# Rebase the 10 m island to the regional lake height (41 m vs 39 m).
+import json
+island=np.clip(z[240:261,609:627]-39,0,20)
+with open("island.js","w") as out:
+    out.write("export default "+json.dumps(np.rint(island*10).astype(int).tolist())+"\n")

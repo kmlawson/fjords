@@ -1,10 +1,11 @@
-import {summits} from './summit.js?v=2'
+import island from './island.js'
+import {summits} from './summit.js?v=3'
 import {traffic} from './traffic.js?v=2'
 import {structures} from './structures.js?v=6'
 import {buildings} from './buildings.js?v=7'
 import {roads} from './roads.js?v=14'
 import {fleet} from './boats.js?v=3'
-import {labels} from './layers.js?v=6'
+import {labels} from './layers.js?v=7'
 import {surfaceGLSL,scenery,origin} from './landscape.js?v=16'
 import {contours,contourLabels} from './contours.js?v=3'
 import {sunlight} from './sunlight.js?v=2'
@@ -26,7 +27,6 @@ function translate(nb){
     treeLabel:['Forest canopy and trees','Skogdekke og trær'],
     tip:['Switch off enhanced surfaces and 10 m relief shading. Shorelines stay smooth. Trees, rock textures, boats and ripples are illustrative. Water colour does not measure depth.',
       'Slå av detaljert tekstur og 10 m skyggerelieff. Strandlinjene forblir glatte. Trær, steinteksturer, båter og krusninger er illustrasjoner. Vannfargen viser ikke dybde.'],
-    picnicView:['Picnic','Piknik'],jumpView:['BASE jumpers','BASE-hoppere'],fallView:['Waterfall','Foss'],
     sunTitle:['Clear sky sunlight','Sollys ved klarvær'],dateTitle:['Date','Dato'],timeTitle:['Time in Norway','Norsk tid'],
     trueScale:['1× True scale','1× Naturlig'],relief:['2× Suggested','2× Anbefalt'],
     vertical:['Vertical exaggeration','Høydeoverdrivelse'],close:['Close','Lukk'],
@@ -104,7 +104,7 @@ async function start(){
   const [data,map,shore]=await Promise.all([
     fetch('./height.bin').then(r=>r.arrayBuffer()),
     new T.TextureLoader().loadAsync('./surface.webp?v=3'),
-    new T.TextureLoader().loadAsync('./smooth-shore.png')
+    new T.TextureLoader().loadAsync('./smooth-shore.png?v=2')
   ].map(p=>p.then(value=>{done();return value})))
   const h=new Uint16Array(data)
   const geo=new T.PlaneGeometry(45,36,900,720)
@@ -230,6 +230,21 @@ async function start(){
   }
   const land=new T.Mesh(geo,material)
   scene.add(land)
+  // A small island lost to the flat lake pixels of the regional DEM.
+  const isle=new T.PlaneGeometry(.17,.20,17,20)
+  isle.rotateX(-Math.PI/2)
+  const tint=[]
+  island.flat().forEach((rise,i)=>{
+    isle.attributes.position.setY(i,(rise-5)*.0001)
+    const shade=.67+.32*Math.sin(i*4.67)**2
+    const color=new T.Color(rise>36?0x536544:0x837966).multiplyScalar(shade)
+    tint.push(color.r,color.g,color.b)
+  })
+  isle.setAttribute('color',new T.Float32BufferAttribute(tint,3))
+  isle.computeVertexNormals()
+  const outcrop=new T.Mesh(isle,new T.MeshStandardMaterial({vertexColors:true}))
+  outcrop.position.set(6.18-22.5,.041,2.505-18)
+  land.add(outcrop)
   const showStructures=structures(land,draw,done,grain)
   // Trace every boundary vertex so the cut faces meet the relief exactly.
   function solid(mesh,base){
@@ -326,9 +341,33 @@ async function start(){
   function moving(){
     return motion.checked&&!document.hidden
   }
+  const touch=matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0
+  const fullRatio=Math.min(devicePixelRatio,touch?1.75:2)
+  let interacting=false,cameraDirty=false,lastDetail=-Infinity,settle
+  function cameraChanged(){
+    cameraDirty=true
+    if(!touch)return
+    if(!interacting){
+      interacting=true
+      renderer.setPixelRatio(Math.min(fullRatio,1))
+    }
+    clearTimeout(settle)
+    settle=setTimeout(()=>{
+      interacting=false
+      renderer.setPixelRatio(fullRatio)
+      cameraDirty=true
+    },180)
+  }
   let following,previousFrame=0
   function animate(now){
     requestAnimationFrame(animate)
+    // Coalesce input events and avoid a second animated render this frame.
+    if(cameraDirty){
+      draw()
+      previousFrame=now
+      return
+    }
+    if(interacting)return
     const elapsed=now-previousFrame
     if(elapsed<1000/20)return
     previousFrame=now
@@ -348,6 +387,15 @@ async function start(){
   }
   requestAnimationFrame(animate)
   function draw(){
+    cameraDirty=false
+    const now=performance.now()
+    if(interacting&&now-lastDetail<150){
+      renderer.render(scene,camera)
+      drawLabels(patch||land,controls.enabled&&$("#labels").checked)
+      drawHeights(patch||land,controls.enabled)
+      return
+    }
+    lastDetail=now
     drive(0)
     summit(patch,enhanced.value)
     boats(moving()&&!patch,0)
@@ -369,11 +417,11 @@ async function start(){
     camera.top=width/2/aspect
     camera.bottom=-camera.top
     camera.updateProjectionMatrix()
-    renderer.setPixelRatio(Math.min(devicePixelRatio,2))
+    renderer.setPixelRatio(interacting?Math.min(fullRatio,1):fullRatio)
     renderer.setSize(clientWidth,clientHeight)
     draw()
   }
-  controls.addEventListener('change',draw)
+  controls.addEventListener('change',cameraChanged)
   addEventListener('resize',resize)
   resize()
   // The shoreline and water shader work even if a land texture is unavailable.
@@ -461,7 +509,6 @@ async function start(){
     land.visible=true
     buttons.forEach(b=>b.hidden=false)
     $('#back').hidden=true
-    $('#summitViews').hidden=true
     controls.maxZoom=820
     controls.reset()
     share()
@@ -515,8 +562,6 @@ async function start(){
       controls.target.set(0,(preik ? .34 : .53)*patch.scale.y,0)
       camera.position.copy(controls.target).add(preik?new T.Vector3(45,75,50):new T.Vector3(-45,85,-45))
       controls.maxZoom=15000
-      $('#summitViews').hidden=false
-      for(const b of document.querySelectorAll('[data-scene]'))b.hidden=(b.dataset.scene==='picnic')!==preik
       camera.zoom=(camera.right-camera.left)/Math.max(preik?1.65:2.08,(2.04+.65*(patch.scale.y-1))*innerWidth/innerHeight)
       camera.updateProjectionMatrix()
       controls.update()
@@ -541,7 +586,7 @@ async function start(){
   }
   const scenes={
     bolt:[475.7,981.05,406.75,10,-19,95,-91],
-    picnic:[475,622,453,23,19,68,70],
+    picnic:[536,603,463,42,57,65,70],
     jump:[235,794,335,115,-51,27,-90],
     falls:[-138,485,112,1850,-54,36,-90]
   }
@@ -555,7 +600,6 @@ async function start(){
     controls.update()
     draw()
   }
-  for(const b of document.querySelectorAll('[data-scene]'))b.onclick=()=>visit(b.dataset.scene)
   const view=new URLSearchParams(location.search).get('view')
   let initialScene=Object.hasOwn(scenes,view)?view:null
   const saved=location.hash.startsWith('#camera=')?location.hash.slice(8).split(',').map(Number):[]
@@ -604,7 +648,7 @@ async function start(){
     draw()
   }
   const architecture={
-    ross:[18823,21419,93],rossdalen:[18010,21420,4300],farms:[3800,23200,880],tractor:[3605,23165,106],forsandkirke:[3836,23325,88],hengjanefossen:[11905,12805,155],kjeragfossen:[32210,9430,1920],stream:[9051,14904,88],
+    lake:[5900,2737,1550],ross:[18823,21419,93],rossdalen:[18010,21420,4300],farms:[3800,23200,880],tractor:[3605,23165,106],forsandkirke:[3836,23325,88],hengjanefossen:[11905,12805,155],kjeragfossen:[32210,9430,1920],stream:[9051,14904,88],
     songesand:[17303,10964,323],basecamp:[6527,13430,107],parking:[6531,13377,310],hytte:[6541,13525,110],
     lookout:[36302,8374,81],dirdal:[8786,31783,92],wharf:[8186,30812,132],
     frafjord:[14128,30510,210],marina:[14076,29876,115],village:[36148,7411,281],
