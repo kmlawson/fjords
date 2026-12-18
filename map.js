@@ -1,3 +1,5 @@
+import {sunlight} from './sunlight.js'
+import {keyboard} from './navigation.js'
 import * as T from './vendor/three.module.min.js'
 import {OrbitControls} from './vendor/OrbitControls.js?v=2'
 const $=s=>document.querySelector(s)
@@ -5,11 +7,12 @@ function translate(nb){
   document.documentElement.lang=nb?'nb':'en'
   const strings={
     lang:['Norsk','English'], settings:['View controls','Visning'], info:['Map data','Kartdata'],
+    sunTitle:['Clear sky sunlight','Sollys ved klarvær'],dateTitle:['Date','Dato'],timeTitle:['Time in Norway','Norsk tid'],
     trueScale:['1× True scale','1× Naturlig'],relief:['2× Suggested','2× Anbefalt'],
     vertical:['Vertical exaggeration','Høydeoverdrivelse'],close:['Close','Lukk'],
     model:['Regional surface model · 50 m mesh · No seabed data','Regional overflatemodell · 50 m rutenett · Ingen dybdedata'],
-    help:['Drag to rotate and tilt. Scroll or pinch to zoom. Pan with two fingers or the right mouse button.',
-      'Dra for å rotere og vippe. Rull eller knip for å zoome. Flytt kartet med to fingre eller høyre museknapp.']
+    help:['Drag to rotate and tilt. Scroll or pinch to zoom. Pan with two fingers or the right mouse button. WASD pans, Q/E rotates.',
+      'Dra for å rotere og vippe. Rull eller knip for å zoome. Flytt kartet med to fingre eller høyre museknapp. WASD flytter, Q/E roterer.']
   }
   for(const [id,values] of Object.entries(strings)) $('#'+id).textContent=values[+nb]
   for(const [id,en,no] of [['plus','Zoom in','Zoom inn'],['minus','Zoom out','Zoom ut'],['home','Reset view','Tilbakestill']]){
@@ -146,7 +149,8 @@ async function start(){
   }
   function draw(){renderer.render(scene,camera)}
   function resize(){
-    const aspect=innerWidth/innerHeight
+    const {clientWidth,clientHeight}=document.documentElement
+    const aspect=clientWidth/clientHeight
     const width=Math.max(59,30*aspect)
     camera.left=-width/2
     camera.right=width/2
@@ -154,7 +158,7 @@ async function start(){
     camera.bottom=-camera.top
     camera.updateProjectionMatrix()
     renderer.setPixelRatio(Math.min(devicePixelRatio,2))
-    renderer.setSize(innerWidth,innerHeight)
+    renderer.setSize(clientWidth,clientHeight)
     draw()
   }
   controls.addEventListener('change',draw)
@@ -185,6 +189,8 @@ async function start(){
   }
   // Close-ups use local kilometre coordinates, with one vertex per metre.
   let patch
+  keyboard(camera,controls)
+  const light=sunlight(()=>patch||land,draw)
   const buttons=[...document.querySelectorAll('[data-site]')]
   function overview(){
     if(patch){
@@ -208,7 +214,7 @@ async function start(){
     $('#back').hidden=true
     controls.maxZoom=32
     controls.reset()
-    draw()
+    light()
   }
   $('#back').onclick=overview
   $('#home').onclick=()=>{overview();setScale(1)}
@@ -234,6 +240,7 @@ async function start(){
       texture.colorSpace=T.SRGBColorSpace
       texture.anisotropy=4
       patch=new T.Mesh(surface,new T.MeshBasicMaterial({map:texture,side:T.DoubleSide}))
+      patch.userData.coords=button.dataset.site==='preikestolen'?[58.986,6.188]:[59.034,6.594]
       solid(patch,-.06)
       scene.add(patch)
       land.visible=false
@@ -251,7 +258,7 @@ async function start(){
       camera.zoom=(camera.right-camera.left)/Math.max(1.65,(2.04+.65*(patch.scale.y-1))*innerWidth/innerHeight)
       camera.updateProjectionMatrix()
       controls.update()
-      draw()
+      light()
     }catch(error){
       console.error(error)
       overview()

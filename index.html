@@ -39,6 +39,12 @@ a{color:inherit}
 output{float:right;font-weight:600}
 #settings:after{content:attr(data-scale);padding-left:6px;font-weight:600}
 @media(max-height:460px){section{max-height:68vh;overflow:auto}}
+section{max-height:calc(90dvh - 60px);overflow:auto}
+#sun{width:18px;height:18px;margin:0}
+.sunrow{display:flex;gap:9px;align-items:center;border-top:1px solid #193e3926;padding:12px 0}
+#sunFields input{margin:4px 0 10px;font:inherit;color:inherit;min-height:28px}
+#sunStatus{display:block;margin-bottom:10px;font-weight:600}
+#help{font-size:13px}
 </style>
 <header><div><small>Rogaland · 59° N</small><h1>Lysefjorden</h1></div><button id="lang">Norsk</button></header>
 <div id="places"><button data-site="preikestolen">Preikestolen · 1 m</button> <button data-site="kjerag">Kjerag · 1 m</button><button id="back" hidden>← Lysefjorden</button></div>
@@ -49,6 +55,13 @@ output{float:right;font-weight:600}
 <details><summary id="settings" data-scale="1×"></summary><section>
 <label><span id="vertical"></span> <output>1×</output><input type=range min=1 max=5 step=.25 value=1></label>
 <div class="presets"><button id="trueScale" aria-pressed="true"></button><button id="relief" aria-pressed="false"></button></div>
+<label class="sunrow"><input type="checkbox" id="sun"><b id="sunTitle"></b></label>
+<div id="sunFields" hidden>
+<label><span id="dateTitle"></span><input type="date" id="day"></label>
+<label><span id="timeTitle"></span><input type="time" id="hour" value="14:00"></label>
+<input type="range" id="hours" min="0" max="1439" step="1" value="840" aria-labelledby="timeTitle">
+<span id="sunStatus"></span>
+</div>
 <span id="help"></span>
 </section></details>
 <button id="info"></button>
@@ -65,6 +78,6 @@ window.showFallback=function(){
   message.innerHTML='<button onclick="location.reload()">Retry 3D · Prøv igjen</button>'
 }
 setTimeout(window.showFallback,15000)
-import('./map.js?v=10').catch(function(error){console.error(error);window.showFallback()})
+import('./map.js?v=11').catch(function(error){console.error(error);window.showFallback()})
 </script>
 </html>
