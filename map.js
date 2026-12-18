@@ -1,7 +1,8 @@
+import {buildings} from './buildings.js'
 import {roads} from './roads.js?v=3'
 import {fleet} from './boats.js'
-import {labels} from './layers.js?v=2'
-import {surfaceGLSL,scenery,origin} from './landscape.js?v=6'
+import {labels} from './layers.js?v=3'
+import {surfaceGLSL,scenery,origin} from './landscape.js?v=7'
 import {contours,contourLabels} from './contours.js?v=3'
 import {sunlight} from './sunlight.js'
 import {keyboard} from './navigation.js'
@@ -14,6 +15,7 @@ function translate(nb){
     lang:['Norsk','English'], settings:['Layers & Settings','Kartlag og innstillinger'], info:['Map data','Kartdata'],
     contourLabel:['Contours','Høydekurver'],
     plainLabel:['No Enhancement','Uten forbedring'],
+    buildingLabel:['Buildings · estimated heights','Bygninger · anslåtte høyder'],
     roadLabel:['Roads','Veier'],
     placeLabel:['Place names','Stedsnavn'],trailLabel:['Walking paths','Turstier'],
     motionLabel:['Water motion and boats','Vannbevegelse og båter'],
@@ -137,6 +139,7 @@ async function start(){
   grain.minFilter=T.LinearMipmapLinearFilter
   grain.magFilter=T.LinearFilter
   grain.needsUpdate=true
+  const drawBuildings=buildings(scene,draw)
   const roadLayer=roads(scene,draw)
   const drawLabels=labels(camera)
   const drawHeights=contourLabels(camera)
@@ -279,6 +282,7 @@ async function start(){
   function draw(){
     boats(moving()&&!patch,0)
     roadLayer.update(patch||land)
+    drawBuildings(patch||land,enhanced.value)
     renderScenery?.(patch||land,enhanced.value&&controls.enabled,$('#trees').checked)
     renderer.render(scene,camera)
     drawLabels(patch||land,controls.enabled&&$("#labels").checked)
@@ -305,7 +309,7 @@ async function start(){
   const optional={'habitat.png':habitat,'normals.webp':slopes,'vegetation.webp':vegetation,
     'canopy.webp':canopyMap,'relief.webp':fineRelief}
   for(const [name,uniform] of Object.entries(optional)){
-    new T.TextureLoader().loadAsync('./'+name+(name==='canopy.webp'?'?v=2':'')).then(tex=>{
+    new T.TextureLoader().loadAsync('./'+name+(name==='canopy.webp'?'?v=3':'')).then(tex=>{
       if(uniform===canopyMap){
         tex.colorSpace=T.SRGBColorSpace
         tex.wrapS=tex.wrapT=T.RepeatWrapping

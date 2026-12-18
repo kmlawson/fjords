@@ -45,7 +45,7 @@ section{max-height:calc(90dvh - 60px);overflow:auto}
 #sunFields input{margin:4px 0 10px;font:inherit;color:inherit;min-height:28px}
 #sunStatus{display:block;margin-bottom:10px;font-weight:600}
 #help{font-size:13px}
-#roads,#motion,#labels,#trails,#trees,#plain{width:18px;height:18px;margin:0}
+#roads,#buildings,#motion,#labels,#trails,#trees,#plain{width:18px;height:18px;margin:0}
 #tip{position:fixed;z-index:5;width:min(254px,85vw);pointer-events:none;display:none;background:#193e39;color:white;border-radius:12px;padding:10px;font-size:13px}
 #enhancement:hover #tip,#enhancement:has(:focus-visible) #tip{display:block}
 #lines{display:flex;pointer-events:auto;margin-left:auto;align-items:center}
@@ -85,6 +85,7 @@ header>div:first-child{text-shadow:0 0 5px #fffef7,0 0 12px #fffef7,0 0 20px #ff
 <label><span id="vertical"></span> <output>1×</output><input type=range min=1 max=5 step=.25 value=1></label>
 <div class="presets"><button id="trueScale" aria-pressed="true"></button><button id="relief" aria-pressed="false"></button></div>
 <label class="sunrow"><input type="checkbox" id="labels" checked><span id="placeLabel"></span></label>
+<label class="sunrow"><input type="checkbox" id="buildings" checked><span id="buildingLabel"></span></label>
 <label class="sunrow"><input type="checkbox" id="roads" checked><span id="roadLabel"></span></label>
 <label class="sunrow"><input type="checkbox" id="trails"><span id="trailLabel"></span></label>
 <label class="sunrow"><input type="checkbox" id="trees" checked><span id="treeLabel"></span></label>
@@ -103,7 +104,7 @@ header>div:first-child{text-shadow:0 0 5px #fffef7,0 0 12px #fffef7,0 0 20px #ff
 </footer>
 <a id="osm" hidden href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
 <dialog><b id="model"></b>
-<p><a href="./roads.json" download>Roads · © OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · 18 Dec 2026</p>
+<p><a href="./buildings.json" download>Buildings · simplified footprints</a> · <a href="./roads.json" download>Roads · © OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · 18 Dec 2026</p>
 <p>© Kartverket · <a href="https://ws.geonorge.no/stedsnavn/v1/">SSR</a> · <a href="https://kartkatalog.geonorge.no/no/metadata/d1422d17-6d95-4ef1-96ab-8af31744dd63">Turrutebasen</a> · 18 Dec 2026 · Clipped and reprojected · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 <p>Contains modified Copernicus Sentinel data (2025) · Sentinel-2, 17 August 2025 · 10 m</p><p>1 m · © <a href="https://www.kartverket.no/api-og-data/terrengdata">Kartverket</a> · Nasjonal høydemodell DTM, 2026</p>
 <p>Terrain produced using <a href="https://doi.org/10.5270/ESA-c5d3d65">Copernicus WorldDEM-30</a> © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p>
@@ -116,6 +117,6 @@ window.showFallback=function(){
   message.innerHTML='<button onclick="location.reload()">Retry 3D · Prøv igjen</button>'
 }
 setTimeout(window.showFallback,15000)
-import('./map.js?v=25').catch(function(error){console.error(error);window.showFallback()})
+import('./map.js?v=27').catch(function(error){console.error(error);window.showFallback()})
 </script>
 </html>

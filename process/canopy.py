@@ -34,4 +34,6 @@ light=(.8+.64*dy+.45*dx)/np.sqrt(1+dx*dx+dy*dy)
 shadow=np.maximum.reduce([np.roll(h,(k,k//2),(0,1))-.22*k for k in range(0,25,2)])
 shade=(.67+.47*light)*np.exp(-.17*np.minimum(6,shadow-h))
 rgb=colour*shade[:,:,None]+[7,12,8]
-Image.fromarray(rgb.clip(0,255).astype('uint8')).save('canopy.webp',quality=93)
+# Encode the relative crown height in alpha for parallax occlusion.
+rgba=np.dstack((rgb.clip(0,255),np.clip((h-4)*19,1,255))).astype('uint8')
+Image.fromarray(rgba).save('canopy.webp',quality=91)

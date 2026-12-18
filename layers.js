@@ -4,7 +4,7 @@ import {origin} from './landscape.js'
 // Kartverket SSR representative points in metres from the regional NW corner.
 const places={
   Preikestolen:[9382,14033], Kjerag:[32096,11126], Lysebotn:[36138,7405],
-  Flørli:[23212,11553], Røssdalen:[18291,21711], Forsand:[4230,23106],
+  Jørpeland:[1135,9680], Flørli:[23212,11553], Røssdalen:[18291,21711], Forsand:[4230,23106],
   Songesand:[17319,10934], Kjeragbolten:[32881,9702], Øygardsstølen:[36394,8501],
   Hatten:[5711,16932], Jenafjell:[39034,5772], Bratteli:[13861,10892],
   Håheller:[28372,8765], Oanes:[2442,22797], Høllesli:[3955,19449],
@@ -30,7 +30,7 @@ export function labels(camera){
     camera.updateMatrixWorld()
     for(const [i,{el,coords}] of tags.entries()){
       el.hidden=true
-      if(width>1&&i>=(small?4:7)&&camera.zoom<2)continue
+      if(width>1&&i>=(small?5:8)&&camera.zoom<2)continue
       const x=coords[0]/1000-west,y=coords[1]/1000-north
       if(x<0||y<0||x>=width||y>=height)continue
       const u=x*w/width,v=y*h/height

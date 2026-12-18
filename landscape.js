@@ -16,6 +16,29 @@ uniform float clockWater;
 uniform vec2 offsetKm;
 uniform vec2 extent;
 float field(vec2 p){return texture2D(grain,p/256.).r-.5;}
+// March through the synthetic crown envelope in the camera direction.
+// Only resolve parallax at close zoom, using explicit gradients so that
+// neighbouring rays hitting different crown heights do not blur together.
+vec4 crownSample(vec2 uv,vec2 shift,float strength){
+  vec2 dx=dFdx(uv),dy=dFdy(uv);
+  vec4 sampleC=textureGrad(canopyMap,uv,dx,dy);
+  if(strength<.005)return sampleC;
+  vec2 start=uv+shift*.43;
+  vec4 prev=textureGrad(canopyMap,start,dx,dy);
+  float gap=1.-prev.a;
+  for(int i=1;i<=9;i++){
+    float t=float(i)/9.;
+    vec4 nextC=textureGrad(canopyMap,start-shift*t,dx,dy);
+    float remaining=1.-t-nextC.a;
+    if(remaining<=0.){
+      float blend=clamp(gap/max(.0001,gap-remaining),0.,1.);
+      return mix(prev,nextC,blend);
+    }
+    gap=remaining;
+    prev=nextC;
+  }
+  return prev;
+}
 vec3 landscape(vec3 base,vec3 p,float water,vec2 uv,float faceUp){
   vec3 n=extent.x>1.?normalize(texture2D(slopes,uv).rgb*2.-1.):normalize(smoothNormal);
   float up=clamp(n.y,0.,1.);
@@ -73,13 +96,19 @@ vec3 landscape(vec3 base,vec3 p,float water,vec2 uv,float faceUp){
   granite=mix(granite,land*.79,ledge*.73);
   land=mix(land,granite,cliff*.98);
   if(wooded){
-    vec2 canopyUV=(pos+vec2(broad,field(pos/69.))*11.)/512.;
-    vec3 crowns=texture2D(canopyMap,canopyUV).rgb;
-    vec2 turned=mat2(.8,-.6,.6,.8)*canopyUV;
-    vec3 stand=texture2D(canopyMap,turned*1.29+.47).rgb;
-    vec3 thicket=texture2D(canopyMap,turned.yx*.79+.31).rgb;
-    crowns=mix(crowns,stand,smoothstep(-.16,.12,field(pos/63.)));
-    crowns=mix(crowns,thicket,smoothstep(.04,.27,field(pos/113.)));
+    vec2 canopyUV=(pos+vec2(broad,field(pos/69.))*7.)/340.;
+    vec3 eye=vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]);
+    float strength=(1.-smoothstep(.42,2.4,max(length(dFdx(pos)),length(dFdy(pos)))))*
+      smoothstep(.22,.67,forest);
+    vec2 shift=eye.xz*strength*(3.6/340.)/max(.52,dot(n,eye));
+    mat2 turn=mat2(.8,-.6,.6,.8);
+    vec2 turned=turn*canopyUV;
+    vec4 surface=crownSample(canopyUV,shift,strength);
+    vec4 stand=crownSample(turned*1.29+.47,turn*shift*1.29,strength);
+    vec4 thicket=crownSample(turned.yx*.86+.31,(turn*shift).yx*.86,strength);
+    surface=mix(surface,stand,smoothstep(-.16,.12,field(pos/63.)));
+    surface=mix(surface,thicket,smoothstep(.04,.27,field(pos/113.)));
+    vec3 crowns=surface.rgb*mix(1.,.68+.62*surface.a,strength);
     float edge=smoothstep(.18,.82,forest+.26*canopy);
     float angle=clamp(1.+.38*n.x+.32*n.z,.42,1.38);
     // Preserve the local satellite hue and brightness across stands.
@@ -115,7 +144,7 @@ vec3 landscape(vec3 base,vec3 p,float water,vec2 uv,float faceUp){
 }
 `
 
-// Low-poly models with baked face lighting, drawn as two instanced batches.
+// Low-poly models with baked face lighting, drawn as three instanced batches.
 function model(type){
   const vertices=[],colors=[]
   function add(g,c){
@@ -132,7 +161,10 @@ function model(type){
       }
     }
   }
-  {
+  if(type===2){
+    add(new T.IcosahedronGeometry(.28).scale(.92,1.12,.9).translate(0,.26,0),0x547543)
+    add(new T.IcosahedronGeometry(.22).scale(.89,1.12,1).translate(.045,.46,0),0x72904e)
+  }else{
     add(new T.CylinderGeometry(.014,.025,.75,4).translate(0,.25,0),type?0x755944:0xe2dccc)
     if(type){
       for(let j=0;j<3;j++)add(new T.ConeGeometry(.235-j*.045,.51,6).translate(0,.39+j*.16,0),[0x234c39,0x30583d,0x406849][j])
@@ -154,7 +186,7 @@ export function scenery(scene,camera,image){
   const ctx=canvas.getContext('2d')
   ctx.drawImage(image,0,0)
   const pixels=ctx.getImageData(0,0,image.width,image.height).data
-  const batches=[0,1].map(type=>{
+  const batches=[0,1,2].map(type=>{
     const mesh=new T.InstancedMesh(model(type),new T.MeshBasicMaterial({vertexColors:true}),8500)
     mesh.frustumCulled=false
     scene.add(mesh)
@@ -179,14 +211,15 @@ export function scenery(scene,camera,image){
       point.set(x+.5-width/2,.6*scale,y+.5-height/2).project(camera)
       if(close||(Math.abs(point.x)<1+1.5/span&&Math.abs(point.y)<1+margin*camera.zoom/(camera.top-camera.bottom)))cells.push(y*width+x)
     }
-    const key=[mesh.id,scale,trees,mesh.material.vertexColors,mesh.geometry.attributes.color?.version,...cells].join('/')
+    const detail=span<1.8
+    const key=[mesh.id,scale,trees,detail,mesh.material.vertexColors,mesh.geometry.attributes.color?.version,...cells].join('/')
     if(previous===key)return
     previous=key
     for(const b of batches)b.count=0
     for(const cell of cells){
       let seed=(cell+1)*165667
       const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
-      for(let i=0;i<(close?23500:1500);i++){
+      for(let i=0;i<(close?23500:detail?6800:1500);i++){
         const x=cell%width+rand(),y=Math.floor(cell/width)+rand()
         const index=(Math.floor((top+y)*50)*2250+Math.floor((left+x)*50))*4
         const u=x*n/width,v=y*m/height,a=Math.floor(u),b=Math.floor(v)
@@ -200,11 +233,13 @@ export function scenery(scene,camera,image){
         if(cover<=rand())continue
         // Fill the interior with the canopy material. Concentrate silhouettes
         // in transition cells where the mapped forest opens into clearings.
-        if(cover>.9&&rand()>.025)continue
-        const type=rand()<.32?1:0
+        const inside=cover>.88
+        if(inside&&!detail)continue
+        if(inside&&close&&rand()>.32)continue
+        const type=inside?2:rand()<.32?1:0
         const batch=batches[type]
         if(batch.count>=8500)continue
-        const size=(3+rand()*6)*(close?1:1.08)
+        const size=type===2?3.6+rand()*4.8:(3+rand()*6)*(close?1:1.08)
         obj.position.set(x-width/2,z*scale,y-height/2)
         obj.rotation.set(0,rand()*6.28,0)
         obj.scale.set(.68+rand()*.54,1,.74+rand()*.49).multiplyScalar(size*.001)
