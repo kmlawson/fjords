@@ -25,8 +25,11 @@ for i in (0,1):
         rgb[2*y+i,2*x+j]=rgb[2*iy[y,x]+i,2*ix[y,x]+j]
 # Lift deep shadows and reduce the green cast of the true-colour composite.
 rgb=(np.sqrt(rgb.astype('f')/255)*222+13)
-rgb=rgb*.8+rgb.mean(axis=2,keepdims=True)*.2
-rgb[:,:,2]+=6
+# Restore chroma after shadow lifting, with gentler contrast at the extremes.
+rgb[:,:,2]+=5
+luma=rgb[:,:,0:1]*.213+rgb[:,:,1:2]*.715+rgb[:,:,2:3]*.072
+rgb=luma+1.05*(rgb-luma)
+rgb+=.09*(luma-110)*np.clip(1-((luma-110)/110)**2,0,1)+2
 rgb=Image.fromarray(rgb.clip(0,255).astype('uint8'))
 def shade(image,z,spacing,amount):
     dy,dx=np.gradient(gaussian_filter(z,1),spacing)
@@ -39,12 +42,12 @@ size=(3600,2880)
 z=np.asarray(Image.fromarray(z).resize(size))
 overview=shade(rgb.resize(size),z,12.5,.55)
 overview.save('surface.webp',quality=85)
-overview.paste((43,80,98),(0,0,*size),Image.open('shore.png').resize(size))
+overview.paste((37,85,108),(0,0,*size),Image.open('shore.png').resize(size))
 overview.resize((900,720)).save('land.webp',quality=82)
 for name,x,y in [('preikestolen',337900,6541400),('kjerag',361400,6545700)]:
     u,v=(x-329000)/10,(6556000-y-1000)/10
     tile=rgb.resize((1001,1001),Image.Resampling.BICUBIC,(u-.05,v-.05,u+100.05,v+100.05))
     z=np.fromfile('detail/'+name+'.bin','<u2').reshape(1001,1001).astype('f')/20
     tile=shade(tile,z,1,.64)
-    tile.paste((43,80,98),(0,0,1001,1001),Image.fromarray(z<.5))
+    tile.paste((37,85,108),(0,0,1001,1001),Image.fromarray(z<.5))
     tile.save('detail/'+name+'.webp',quality=94)

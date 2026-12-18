@@ -41,7 +41,7 @@ async function start(){
   controls.zoomToCursor=true
   const [data,map,shore]=await Promise.all([
     fetch('./height.bin').then(r=>r.arrayBuffer()),
-    new T.TextureLoader().loadAsync('./surface.webp?v=2'),
+    new T.TextureLoader().loadAsync('./surface.webp?v=3'),
     new T.TextureLoader().loadAsync('./shore.png?v=2')
   ])
   const h=new Uint16Array(data)
@@ -71,7 +71,7 @@ async function start(){
       vec3 normalRaw=cross(dFdx(terrainPoint),dFdy(terrainPoint));
       float up=abs(normalRaw.y)/max(length(normalRaw),1e-15);
       water*=smoothstep(.985,.999,up);
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.024,.080,.122),water);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.0185,.091,.150),water);
       `)
   }
   const land=new T.Mesh(geo,material)
@@ -223,7 +223,7 @@ async function start(){
       const path='./detail/'+button.dataset.site
       const [bytes,texture]=await Promise.all([
         fetch(path+'.bin').then(r=>r.arrayBuffer()),
-        new T.TextureLoader().loadAsync(path+'.webp?v=2'),
+        new T.TextureLoader().loadAsync(path+'.webp?v=3'),
         locate(button.dataset.site)
       ])
       const heights=new Uint16Array(bytes)
