@@ -11,6 +11,7 @@ export function origin(mesh){
 export const surfaceGLSL=`
 uniform sampler2D habitat,exposure,canopyMap;
 uniform bool wooded;
+uniform float clockWater;
 uniform vec2 offsetKm;
 uniform vec2 extent;
 float field(vec2 p){return texture2D(grain,p/256.).r-.5;}
@@ -56,12 +57,28 @@ vec3 landscape(vec3 base,vec3 p,float water,vec2 uv,float up){
     land=mix(land,bed,edge*.95);
   }
   vec2 wave=mat2(.88,.475,-.475,.88)*pos;
-  float wind=field(wave/vec2(260.,65.))+.55*field(wave/vec2(110.,22.));
+  float t=clockWater;
+  float wind=field((wave+vec2(1.4,.42)*t)/vec2(260.,65.))+.55*field(wave/vec2(110.,22.));
+  wave.y+=t*.44;
   float ripple=field(wave/vec2(18.,2.5)+wind)+.72*field(wave/vec2(5.,.72));
   float depthTone=clamp(cover.b+.13*wind+.09*broad,0.,1.);
   vec3 sea=mix(vec3(.042,.218,.229),vec3(.011,.056,.116),sqrt(depthTone));
   sea*=1.+.32*wind+.23*ripple;
   sea+=vec3(.17,.24,.26)*smoothstep(.38,.82,ripple+.13*wind);
+  // Irregular bands of reflected sky and small wind-driven capillary ripples.
+  float sky=field(pos/vec2(550.,220.)+vec2(0.,t*.002));
+  float streak=field(wave/vec2(62.,6.)+wind);
+  float glint=field(wave/vec2(3.2,.43)+vec2(t*.11,wind));
+  sea+=vec3(.021,.043,.061)*(.56+sky+streak*.48);
+  sea+=vec3(.45,.52,.5)*smoothstep(.42,.76,glint+.38*ripple+.18*wind);
+  // Distance from the mapped bank in metres, with an irregular gentle wash.
+  float bank=-210.*log(max(.01,1.-cover.b));
+  float nearEdge=1.-smoothstep(1.,17.,bank);
+  float phase=bank*1.12+t*1.35+2.6*wind+1.5*ripple;
+  float crest=smoothstep(.54,1.,sin(phase));
+  float resolve=1.-smoothstep(.9,3.1,fwidth(phase));
+  float wash=nearEdge*(.12+crest*.42*resolve)*smoothstep(-.31,.36,wind+ripple);
+  sea=mix(sea,vec3(.58,.81,.78),wash);
   return mix(land,sea,water);
 }
 `

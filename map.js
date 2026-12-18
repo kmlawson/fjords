@@ -1,5 +1,6 @@
+import {fleet} from './boats.js'
 import {labels,paths} from './layers.js'
-import {surfaceGLSL,scenery,origin} from './landscape.js?v=2'
+import {surfaceGLSL,scenery,origin} from './landscape.js?v=3'
 import {contours} from './contours.js'
 import {sunlight} from './sunlight.js'
 import {keyboard} from './navigation.js'
@@ -13,9 +14,10 @@ function translate(nb){
     contourLabel:['Contours','Høydekurver'],
     plainLabel:['No Enhancement','Uten forbedring'],
     placeLabel:['Place names','Stedsnavn'],trailLabel:['Walking paths','Turstier'],
+    motionLabel:['Water motion and boats','Vannbevegelse og båter'],
     treeLabel:['Forest canopy and trees','Skogdekke og trær'],
-    tip:['Switch off enhanced surfaces, shore smoothing and 10 m relief shading. Trees, rocks and ripples are illustrative. Water colour does not measure depth.',
-      'Slå av detaljert tekstur, jevne strandlinjer og 10 m skyggerelieff. Trær, steiner og krusninger er illustrasjoner. Vannfargen viser ikke dybde.'],
+    tip:['Switch off enhanced surfaces, shore smoothing and 10 m relief shading. Trees, rocks, boats and ripples are illustrative. Water colour does not measure depth.',
+      'Slå av detaljert tekstur, jevne strandlinjer og 10 m skyggerelieff. Trær, steiner, båter og krusninger er illustrasjoner. Vannfargen viser ikke dybde.'],
     sunTitle:['Clear sky sunlight','Sollys ved klarvær'],dateTitle:['Date','Dato'],timeTitle:['Time in Norway','Norsk tid'],
     trueScale:['1× True scale','1× Naturlig'],relief:['2× Suggested','2× Anbefalt'],
     vertical:['Vertical exaggeration','Høydeoverdrivelse'],close:['Close','Lukk'],
@@ -81,6 +83,13 @@ async function start(){
   let patch,renderScenery
   const canopyMap={value:shore}
   const wooded={value:true}
+  const clockWater={value:0}
+  const boats=fleet(scene,camera,clockWater)
+  const motion=$('#motion')
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+  motion.checked=!reduce.matches
+  reduce.onchange=()=>{motion.checked=!reduce.matches;draw()}
+  motion.onchange=()=>draw()
   const habitat={value:shore}
   const enhanced={value:false}
   const fineRelief={value:shore}
@@ -207,7 +216,7 @@ async function start(){
   }
   function applyLandscape(shader,mesh,regional){
     const {width,height}=mesh.geometry.parameters
-    Object.assign(shader.uniforms,{canopyMap,wooded,exposure:regional?fineRelief:{value:mesh.userData.exposure},habitat,enhanced,grain:{value:grain},extent:{value:new T.Vector2(width,height)},offsetKm:{value:new T.Vector2(...origin(mesh))}})
+    Object.assign(shader.uniforms,{clockWater,canopyMap,wooded,exposure:regional?fineRelief:{value:mesh.userData.exposure},habitat,enhanced,grain:{value:grain},extent:{value:new T.Vector2(width,height)},offsetKm:{value:new T.Vector2(...origin(mesh))}})
     if(!regional){
       shader.vertexShader='varying vec3 terrainPoint;\n'+shader.vertexShader.replace(
         '#include <begin_vertex>', '#include <begin_vertex>\nterrainPoint=position;')
@@ -221,7 +230,24 @@ async function start(){
       if(enhanced)diffuseColor.rgb=landscape(diffuseColor.rgb,terrainPoint,water,vMapUv,up);
       #include <color_fragment>`)
   }
+  function moving(){
+    return motion.checked&&enhanced.value&&controls.enabled&&!document.hidden
+  }
+  let previousFrame=0
+  function animate(now){
+    requestAnimationFrame(animate)
+    const elapsed=now-previousFrame
+    if(elapsed<1000/20)return
+    previousFrame=now
+    if(!moving()||document.querySelector('dialog[open]'))return
+    const dt=Math.min(elapsed/1000,.12)
+    clockWater.value+=dt
+    boats(!patch,dt)
+    renderer.render(scene,camera)
+  }
+  requestAnimationFrame(animate)
   function draw(){
+    boats(moving()&&!patch,0)
     renderScenery?.(patch||land,enhanced.value&&controls.enabled,$('#trees').checked)
     renderer.render(scene,camera)
     drawLabels(patch||land,controls.enabled&&$("#labels").checked)
@@ -266,7 +292,7 @@ async function start(){
     console.warn(error)
   })
   $('#plain').onchange=e=>{
-    $('#trees').disabled=e.target.checked
+    motion.disabled=$('#trees').disabled=e.target.checked
     enhanced.value=!e.target.checked&&fineRelief.value!==shore
     draw()
   }

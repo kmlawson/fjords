@@ -45,7 +45,7 @@ section{max-height:calc(90dvh - 60px);overflow:auto}
 #sunFields input{margin:4px 0 10px;font:inherit;color:inherit;min-height:28px}
 #sunStatus{display:block;margin-bottom:10px;font-weight:600}
 #help{font-size:13px}
-#labels,#trails,#trees,#plain{width:18px;height:18px;margin:0}
+#motion,#labels,#trails,#trees,#plain{width:18px;height:18px;margin:0}
 #tip{position:fixed;z-index:5;width:min(254px,85vw);pointer-events:none;display:none;background:#193e39;color:white;border-radius:12px;padding:10px;font-size:13px}
 #enhancement:hover #tip,#enhancement:has(:focus-visible) #tip{display:block}
 #lines{display:flex;pointer-events:auto;margin-left:auto;align-items:center}
@@ -82,6 +82,7 @@ header>div:first-child{text-shadow:0 0 5px #fffef7,0 0 12px #fffef7,0 0 20px #ff
 <label class="sunrow"><input type="checkbox" id="labels" checked><span id="placeLabel"></span></label>
 <label class="sunrow"><input type="checkbox" id="trails"><span id="trailLabel"></span></label>
 <label class="sunrow"><input type="checkbox" id="trees" checked><span id="treeLabel"></span></label>
+<label class="sunrow"><input type="checkbox" id="motion" checked><span id="motionLabel"></span></label>
 <div id="enhancement"><label class="sunrow"><input id="plain" type="checkbox" aria-describedby="tip"><span id="plainLabel"></span></label><div role="tooltip" id="tip"></div></div>
 <label class="sunrow"><input type="checkbox" id="sun"><b id="sunTitle"></b></label>
 <div id="sunFields" hidden>
@@ -107,6 +108,6 @@ window.showFallback=function(){
   message.innerHTML='<button onclick="location.reload()">Retry 3D · Prøv igjen</button>'
 }
 setTimeout(window.showFallback,15000)
-import('./map.js?v=16').catch(function(error){console.error(error);window.showFallback()})
+import('./map.js?v=17').catch(function(error){console.error(error);window.showFallback()})
 </script>
 </html>

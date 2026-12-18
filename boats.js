@@ -1,0 +1,86 @@
+import * as T from './vendor/three.module.min.js'
+
+// Illustrative loops in the open channel, in km from the map's NW corner.
+// No timetable, navigational or live vessel information is represented.
+const courses=[
+  [11.4,14.02,2.7,-.61,.125,6,0.61],
+  [19,11.57,3.15,-.19,.16,8,2.45],
+  [26.45,9.96,2.85,-.245,.14,4,1.76],
+  [31.3,8.88,1.9,-.26,.092,5,3.95]
+]
+function vessel(index,time){
+  const craft=new T.Group()
+  const ferry=index===1,sail=index===2
+  const white=0xfff6df,teal=0x183a47
+  function part(geo,color,x,y,z){
+    const mesh=new T.Mesh(geo,new T.MeshBasicMaterial({color,side:T.DoubleSide}))
+    mesh.position.set(x,y,z)
+    craft.add(mesh)
+    return mesh
+  }
+  const box=(x,y,z,w,h,d,c)=>part(new T.BoxGeometry(w,h,d),c,x,y,z)
+  // Bow points along local +X. Dimensions in metres.
+  const shape=new T.Shape()
+  shape.moveTo(-6,-1.8)
+  shape.lineTo(2,-1.8)
+  shape.quadraticCurveTo(5,-1,6.6,0)
+  shape.quadraticCurveTo(5,1,2,1.8)
+  shape.lineTo(-6,1.8)
+  shape.closePath()
+  const hull=new T.ExtrudeGeometry(shape,{depth:1,bevelEnabled:false,curveSegments:4})
+  hull.rotateX(-Math.PI/2)
+  part(hull,index===3?0x943c28:teal,0,0,0)
+  part(hull,white,0,.52,0).scale.set(1,.72,1)
+  box(-.6,1.65,0,5,.85,2.8,white)
+  box(-.6,2.25,0,4.7,.65,2.66,teal)
+  box(-.6,2.67,0,5.16,.22,2.98,white)
+  if(sail){
+    box(1,7,0,.13,12,.13,teal)
+    const cloth=new T.BufferGeometry()
+    cloth.setAttribute('position',new T.Float32BufferAttribute([1,12.9,0,-5,3,1.9,1,3,0,1.5,11,0,1.5,3,0,5.6,2,-1.2],3))
+    part(cloth,white,0,0,0)
+  }else{
+    box(-1,3.4,0,.16,1.4,.16,teal)
+    box(-1,4.1,0,1,.25,.21,white)
+    box(-3.7,1.56,0,1.3,.6,2,index?0xdf683a:0x406684)
+  }
+  const wake=new T.Mesh(new T.PlaneGeometry(88,50).rotateX(-Math.PI/2),new T.ShaderMaterial({
+    transparent:true,depthWrite:false,uniforms:{time},
+    vertexShader:`varying vec2 v;
+      void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec2 v;uniform float time;
+      void main(){
+        float d=(1.-v.x)*88.,side=abs(v.y-.5)*50.;
+        float noise=sin(d*2.-time*4.+sin(side*3.))*.28+sin(d*.74-time*2.)*.27;
+        float arm=abs(side-(1.3+d*.24+noise));
+        float foam=exp(-arm/(.42+d*.019))*.72+exp(-side/(1.4+.045*d)-d*.047)*.74;
+        gl_FragColor=vec4(.76,.92,.92,foam*pow(v.x,1.65)*(.8+.18*noise));
+      }`
+  }))
+  wake.position.set(-47,.08,0)
+  craft.add(wake)
+  craft.userData.size=ferry?2.1:sail?1.05:.9
+  return craft
+}
+
+export function fleet(scene,camera,time){
+  const group=new T.Group()
+  courses.forEach((_,i)=>group.add(vessel(i,time)))
+  scene.add(group)
+  const angles=courses.map(c=>c[6])
+  return (visible,dt)=>{
+    group.visible=visible
+    if(!visible)return
+    const metresPerPixel=1000*(camera.right-camera.left)/camera.zoom/innerWidth
+    group.children.forEach((boat,i)=>{
+      const [x,y,r,s,b,speed]=courses[i]
+      const a=angles[i],dx=-r*Math.sin(a),dz=dx*s+b*Math.cos(a)
+      // Ease round turns at a constant speed along the course.
+      angles[i]+=dt*speed*.001/Math.hypot(dx,dz)
+      boat.position.set(x+r*Math.cos(a)-22.5,.00024,y+s*r*Math.cos(a)+b*Math.sin(a)-18)
+      boat.rotation.y=-Math.atan2(dz,dx)
+      boat.rotation.x=.022*Math.sin(time.value*1.3+i)
+      boat.scale.setScalar(.001*boat.userData.size*Math.min(5,Math.max(1,metresPerPixel*.27)))
+    })
+  }
+}
