@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js'
-import {origin} from './landscape.js?v=15'
+import {origin} from './landscape.js?v=18'
 
 // Kartverket SSR representative points in metres from the regional NW corner.
 export const places={
@@ -57,14 +57,14 @@ export function labels(camera,minZoom,focus){
     camera.updateMatrixWorld()
     for(const [i,{el,coords,point:anchor,name}] of tags.entries()){
       el.hidden=true
-      if(name==='Lysefjord'&&(height===1||camera.zoom>minZoom+1e-6))continue
-      if(height===1&&camera.zoom>400)continue
+      if(name==='Lysefjord'&&(mesh.userData.coords||camera.zoom>minZoom+1e-6))continue
+      if(mesh.userData.coords&&camera.zoom>400)continue
       if(name==='Kjerag')el.textContent=camera.zoom>12?'Nesatindane':'Kjerag'
       if(name==='mountain'){
         if(camera.zoom<=12)continue
         el.textContent=document.documentElement.lang==='nb'?'Kjerag · fjell':'Kjerag · mountain'
       }
-      if(height>1&&i>=(small?6:9)&&camera.zoom<(i<14?(small?1.65:1.2):2))continue
+      if(!mesh.userData.coords&&i>=(small?6:9)&&camera.zoom<(i<14?(small?1.65:1.2):2))continue
       const beyond=coords[0]<0
       const x=Math.max(0,coords[0])/1000-west,y=coords[1]/1000-north
       if(x<0||y<0||x>=width||y>=height)continue

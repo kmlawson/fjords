@@ -118,7 +118,7 @@ export function inspectMap(canvas,camera,controls,active,roads,shore,quay,places
       const ground=ray.intersectObjects(objects,false)[0]
       if(ground)elevation=ground.point.y*1000/mesh.scale.y
     }
-    const water=detail?elevation<.3:waterAt(shore,quay,x,y)
+    const water=detail?elevation<.3||(Math.abs(hit.face.normal.y)>.994&&waterAt(shore,quay,x,y)):waterAt(shore,quay,x,y)
     const trail=nearest(roads.layers[1],point,camera,px,py,touch?11:6)
     if(!right&&!trail)return
     let road=right&&nearest(roads.layers[0],point,camera,px,py,7)

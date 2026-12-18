@@ -1,12 +1,13 @@
 import {pavement} from './pavement.js?v=5'
 import * as T from './vendor/three.module.min.js'
-import {origin} from './landscape.js?v=15'
+import {origin} from './landscape.js?v=18'
 
 // Subdivide the source centrelines at every grid and triangle boundary.
 // Adjacent vertices then lie on one terrain plane, even on a steep incline.
 function drape(mesh,lines,hiking){
   const {width,height,widthSegments:w,heightSegments:h}=mesh.geometry.parameters
   const [west,north]=origin(mesh)
+  const fine=mesh.userData.fine
   const cell=width*1000/w
   const heights=mesh.geometry.attributes.position
   const starts=[],ends=[],styles=[],surfaces=[],caps=[]
@@ -15,6 +16,7 @@ function drape(mesh,lines,hiking){
     if(b.x||b.y)portals.add(Math.round(b.x)+50000*Math.round(b.y))
   }
   function vertex(x,y){
+    if(fine)return [x*cell/1000-width/2,mesh.userData.sample(x*cell,y*cell)/1000,y*cell/1000-height/2]
     const i=Math.max(0,Math.min(w-1,Math.floor(x))),j=Math.max(0,Math.min(h-1,Math.floor(y)))
     const fx=x-i,fy=y-j,k=j*(w+1)+i
     const a=heights.getY(k),b=heights.getY(k+1),c=heights.getY(k+w+1),d=heights.getY(k+w+2)
@@ -35,7 +37,8 @@ function drape(mesh,lines,hiking){
       function split(a,b){
         for(let n=Math.floor(Math.min(a,a+b))+1;n<Math.max(a,a+b);n++)cuts.push((n-a)/b)
       }
-      split(x,dx);split(y,dy);split(x+y,dx+dy)
+      if(fine){split(2*x,2*dx);split(2*y,2*dy);split(2*(x+y),2*(dx+dy))}
+      else {split(x,dx);split(y,dy);split(x+y,dx+dy)}
       cuts.sort((a,b)=>a-b)
       for(let j=1;j<cuts.length;j++){
         const t=cuts[j-1],u=cuts[j],mid=(t+u)/2
@@ -207,6 +210,7 @@ export function roads(scene,draw,grain,enhanced,camera,controls){
     if(hiking&&toggle.checked)queueMicrotask(toggle.onchange)
     return state
   })
+  const fineTrails=new WeakMap()
   const modeled=new WeakMap()
   return {paint,layers,get lines(){return layers[0].toggle.checked?layers[0].data:null},uniforms:paint.uniforms,get cleared(){return layers[0].toggle.checked?layers[0].cleared:null},update(mesh,bridge,near){
     const road=layers[0]
@@ -219,7 +223,7 @@ export function roads(scene,draw,grain,enhanced,camera,controls){
       if(edge)edge.visible=line.visible&&enhanced.value
       if(!line.visible)continue
       const useDeck=bridge&&!hiking
-      const active=useDeck?modeled:cache
+      const active=useDeck?modeled:hiking&&mesh.userData.fine?fineTrails:cache
       if(!active.has(mesh)){
         const lines=useDeck?data.flatMap((record,id)=>{
           record.sourceIndex=id

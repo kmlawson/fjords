@@ -18,3 +18,12 @@ const points=[
 ]
 export const cruise=new T.CatmullRomCurve3(points.map(([x,z])=>new T.Vector3(x-22500,.28,z-18000)),true)
 cruise.arcLengthDivisions=2400
+
+// RIB visit to the mouth of Fantahålå. The regional mesh closes the
+// innermost slot, so turn in the channel just outside the photo point.
+export const ribRoute=new T.CatmullRomCurve3([
+  ...points.slice(0,15),[6880,17090],[7100,16838],[7190,16650],
+  [7200,16537],[7175,16510],[7161,16547],[7157,16618],[7050,16769],
+  [6870,17040],...points.slice(points.findIndex(([x])=>x===6890))
+].map(([x,z])=>new T.Vector3(x-22500,.12,z-18000)),true)
+ribRoute.arcLengthDivisions=1600

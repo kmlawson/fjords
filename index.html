@@ -13,7 +13,8 @@ header{top:4%;left:4%;right:4%;justify-content:space-between;pointer-events:none
 header button{pointer-events:auto}
 h1{font:normal clamp(30px,4vw,58px) Georgia;letter-spacing:-.055em;margin:3px 0}
 small{font:600 11px system-ui;text-transform:uppercase;letter-spacing:.2em}
-button,summary,dialog,nav{color:inherit;background:#fffef7;border:1px solid #193e3926;border-radius:22px}
+button,summary,dialog,nav{color:inherit;background:#fffef7;border:1px solid #193e3926}
+dialog{border-radius:22px}
 button,summary{cursor:pointer;font:inherit;padding:0 16px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
 button:hover,summary:hover{background:#dae5d9}
 nav{right:4%;top:calc(50% - 110px);flex-direction:column;gap:0;overflow:hidden}
@@ -66,10 +67,10 @@ nav{top:auto;bottom:15%;flex-direction:row;right:50%;transform:translateX(50%)}
 #tip{position:fixed;z-index:5;width:min(254px,85vw);pointer-events:none;display:none;background:#193e39;color:white;border-radius:12px;padding:10px;font-size:13px}
 #enhancement:hover #tip,#enhancement:has(:focus-visible) #tip{display:block}
 #lines{display:flex;pointer-events:auto;margin-left:auto;align-items:center}
-#contours{display:flex;align-items:center;gap:7px;border-radius:22px 0 0 22px;padding:0 12px}
+#contours{display:flex;align-items:center;gap:7px;padding:0 9px}
 #contours[aria-pressed=true]{background:#193e39;color:white}
 #interval{appearance:none;cursor:pointer;height:44px;width:44px;opacity:0;position:absolute;inset:0}
-#spacing{position:relative;display:grid;place-items:center;background:#fffef7;border:1px solid #193e3926;border-left:0;width:44px;height:44px;border-radius:0 22px 22px 0}
+#spacing{position:relative;display:grid;place-items:center;background:#fffef7;border:1px solid #193e3926;border-left:0;width:44px;height:44px;border-radius:0}
 #spacing:focus-within{outline:2px solid #193e39}
 @media(max-width:600px){#contourLabel{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 #lang{padding:0 9px;font-size:12px}#contours{padding:0 9px}header{gap:4px}}
@@ -89,33 +90,33 @@ header>div:first-child{text-shadow:0 0 5px #fffef7,0 0 12px #fffef7,0 0 20px #ff
 #elevations span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:600 11px system-ui;font-variant-numeric:tabular-nums;color:#f5efdf;background:#162a2590;border-radius:4px;padding:1px 5px;box-shadow:0 0 0 1px #ffffff40}
 @media(max-width:410px){#settings,#info{padding:0 10px;font-size:12px}}
 
-button,summary{min-height:36px;padding:0 12px;font-size:13px}
+button,summary{border-radius:0;min-height:32px;padding:0 10px;font-size:12px}
 nav{top:50%;transform:translateY(-50%)}
-nav button{width:38px;padding:0;font-size:19px}
+nav button{width:32px;padding:0;font-size:19px}
 #places{top:calc(4% + clamp(84px,4.6vw + 38px,106px))}
-#places button,[data-site]{font-size:12px;padding:0 10px}
-#interval,#spacing{height:36px;width:36px}
+#places button,[data-site]{font-size:12px;padding:0 8px}
+#interval,#spacing{height:32px;width:32px}
 #quick:empty,#menuLinks:empty{display:none}
 @media(max-width:700px),(max-height:520px),(max-aspect-ratio:4/5){
   header{top:max(12px,env(safe-area-inset-top));left:12px;right:12px}
   header small,#contourLabel{display:none}
   h1{font-size:28px;margin:0}
-  #contours,#interval,#spacing{height:42px;width:42px;padding:0}
+  #contours,#interval,#spacing{height:40px;width:40px;padding:0}
   #places{top:60px;left:12px}
   footer,nav{bottom:max(18px,calc(env(safe-area-inset-bottom) + 10px));top:auto;transform:none}
-  footer{left:calc(50% - min(47vw,156px));right:auto;z-index:4}
-  nav{flex-direction:row;right:calc(50% - min(47vw,156px));box-shadow:0 2px 12px #1233}
-  nav button{width:min(12.8vw,43px);min-height:42px}
+  footer{left:calc(50% - min(47vw,146px));right:auto;z-index:4}
+  nav{flex-direction:row;right:calc(50% - min(47vw,146px));box-shadow:0 2px 12px #1233}
+  nav button{width:min(12.8vw,40px);min-height:40px}
   #sun{border:0;border-left:1px solid #193e3926}
   #sunFields{bottom:76px;top:auto;right:50%;transform:translateX(50%);max-height:calc(100dvh - 92px)}
-  #settings{width:44px;height:44px;font-size:0;padding:0;background:#163d38;color:white;box-shadow:0 2px 12px #1233}
+  #settings{width:40px;height:40px;font-size:0;padding:0;background:#163d38;color:white;box-shadow:0 2px 12px #1233}
   #settings:after{display:none}
   #settings:before{content:'';width:19px;height:2px;background:white;box-shadow:0 -6px white,0 6px white}
   #settings::-webkit-details-marker{display:none}
   details[open] #settings:before{content:'×';font-size:25px;width:auto;height:auto;background:none;box-shadow:none}
   footer section{bottom:54px;padding:14px;width:min(312px,94vw);max-height:calc(100dvh - 94px)}
   #quick,#menuLinks{display:flex;gap:6px;margin:0 0 10px}
-  #quick button,#menuLinks button{flex:1;min-height:42px}
+  #quick button,#menuLinks button{flex:1;min-height:40px}
   #quick:has([hidden]){display:none}
   .sunrow{padding:10px 0}
   #help{display:none}
@@ -127,6 +128,14 @@ nav button{width:38px;padding:0;font-size:19px}
 #inspect p{margin:6px 0}
 #inspect code{display:block;margin-top:10px;padding-top:9px;border-top:1px solid #193e3926;color:#235e68;font-size:13px;white-space:pre-wrap}
 #inspect button{position:absolute;right:6px;top:6px;background:transparent;border:none;font-size:21px;width:36px}
+#keys{width:32px;margin-left:auto;font-weight:650}
+#keyhint{position:fixed;bottom:calc(4% + 40px);left:4%;background:#10332ed9;color:#fffef7;padding:6px 9px;font-size:12px;pointer-events:none;opacity:0;transition:opacity .2s}
+#keyhint.active{opacity:1}
+#shortcuts dl{display:grid;grid-template-columns:auto 1fr;gap:10px 20px}
+#shortcuts dt{font-weight:650}
+#shortcuts dd{margin:0}
+#shortcuts h2{margin:0;font-size:19px}
+@media(max-width:700px),(max-height:520px),(max-aspect-ratio:4/5),(pointer:coarse){#keyhint{display:none}}
 </style>
 <aside id="inspect" hidden aria-live="polite"><button aria-label="Close">×</button><div></div></aside>
 <div id="elevations"></div>
@@ -136,7 +145,7 @@ nav button{width:38px;padding:0;font-size:19px}
 <label id="spacing"><svg width="16" height="10" aria-hidden="true"><path d="M2 2L8 8 14 2" stroke="currentColor" stroke-width="2" fill="none"/></svg>
 <select id="interval"><option value="10">10 m</option><option value="20">20 m</option><option value="25">25 m</option><option value="50">50 m</option><option value="100" selected>100 m</option><option value="200">200 m</option></select></label>
 </div><button id="lang">Norsk</button></header>
-<div id="places"><button data-site="preikestolen">Preikestolen · 1 m</button> <button data-site="kjerag">Kjerag · 1 m</button><button id="back" hidden>← Lysefjord</button></div>
+<div id="places"><button data-site="preikestolen">Preikestolen · 1 m</button> <button data-site="kjerag">Kjerag · 1 m</button><button id="hike" hidden></button> <button id="back" hidden>← Lysefjord</button></div>
 <img id="preview" src="./land.webp?v=4" alt="Lysefjord">
 <div id="message"></div><label id="loading"><span id="loadingLabel">Loading…</span><progress value="0" max="10"></progress></label>
 <nav><button id="plus">+</button><button id="minus">−</button><button id="leftTurn" aria-keyshortcuts="Q">↶</button><button id="rightTurn" aria-keyshortcuts="E">↷</button><button id="home"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M2 9L10 2L18 9M4 8V18H8V12H12V18H16V8"/></svg></button><button id="sun" aria-controls="sunFields" aria-expanded="false" title="Time and sunlight"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></svg></button></nav>
@@ -162,7 +171,7 @@ nav button{width:38px;padding:0;font-size:19px}
 <div id="enhancement"><label class="sunrow"><input id="plain" type="checkbox" aria-describedby="tip"><span id="plainLabel"></span></label><div role="tooltip" id="tip"></div></div>
 <span id="help"></span><div id="menuLinks"></div>
 </section></details>
-<button id="info"></button>
+<button id="keys" aria-keyshortcuts="?">?</button><button id="info"></button>
 </footer>
 <a id="osm" hidden href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
 <dialog><b id="model"></b>
@@ -171,11 +180,26 @@ nav button{width:38px;padding:0;font-size:19px}
 <p><a href="./buildings.json" download>Buildings · simplified footprints</a> · <a href="./ferries.js" download>Ferry routes</a> · <a href="./portals.json" download>Tunnel entrances</a> · <a href="./ross-paths.json" download>Røssdalen paths</a> · <a href="./road-info.json" download>Road names</a> · <a href="./roads.json" download>Roads · © OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · 18 Dec 2026</p>
 <p>© Kartverket · <a href="https://ws.geonorge.no/stedsnavn/v1/">SSR</a> · <a href="https://kartkatalog.geonorge.no/no/metadata/d1422d17-6d95-4ef1-96ab-8af31744dd63">Turrutebasen</a> · 18 Dec 2026 · Clipped and reprojected · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 <p><a href="https://github.com/kmlawson/fjords/blob/main/building-references.md">Building photos and model notes</a></p>
-<p>Boulder shapes, crops, visitors, waterfall paths and flow, roof details, Frafjord quay edges, cars, road markings, tunnel geometry and vessel movements are illustrative. Lysebotn quay, ferry routes and roads derived from OpenStreetMap.</p>
+<p>Animal sightings, Flørli stair geometry, boulder shapes, crops, visitors, waterfall paths and flow, roof details, Frafjord quay edges, cars, road markings, tunnel geometry and vessel movements are illustrative. Lysebotn quay, ferry routes and roads derived from OpenStreetMap.</p>
 <p>Contains modified Copernicus Sentinel data (2025) · Sentinel-2, 17 August 2025 · 10 m</p><p>1 m · © <a href="https://www.kartverket.no/api-og-data/terrengdata">Kartverket</a> · Nasjonal høydemodell DTM, 2026</p>
 <p>Terrain produced using <a href="https://doi.org/10.5270/ESA-c5d3d65">Copernicus WorldDEM-30</a> © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p>
 <p>Land cover adapted from <a href="https://doi.org/10.5281/zenodo.7254221">ESA WorldCover 2021</a> v200 © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
 <form method=dialog><button id="close"></button></form></dialog>
+<div id="keyhint"></div>
+<dialog id="shortcuts" aria-labelledby="guide">
+<h2 id="guide"></h2>
+<dl>
+<dt>W A S D</dt><dd id="panKey"></dd>
+<dt>Q / E</dt><dd id="orbitKey"></dd>
+<dt>↑ / ↓</dt><dd id="tiltKey"></dd>
+<dt>+ (=) / −</dt><dd id="zoomKey"></dd>
+<dt>L</dt><dd id="layerKey"></dd>
+<dt>?</dt><dd id="showKey"></dd>
+<dt>Esc</dt><dd id="escKey"></dd>
+</dl>
+<p id="mouseHelp"></p>
+<form method="dialog"><button id="closeGuide"></button></form>
+</dialog>
 <script>
 window.showFallback=function(){
   const message=document.getElementById('message')
@@ -184,6 +208,6 @@ window.showFallback=function(){
   message.innerHTML='<button onclick="location.reload()">Retry 3D · Prøv igjen</button>'
 }
 setTimeout(window.showFallback,15000)
-import('./map.js?v=47').catch(function(error){console.error(error);window.showFallback()})
+import('./map.js?v=49').catch(function(error){console.error(error);window.showFallback()})
 </script>
 </html>

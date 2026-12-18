@@ -1,11 +1,11 @@
 import {sections,sectionMode} from './terrain-sections.js'
 import {traffic} from './traffic.js?v=2'
 import {structures} from './structures.js?v=8'
-import {roads} from './roads.js?v=16'
-import {fleet} from './boats.js?v=4'
-import {inspectMap} from './inspect.js'
-import {labels,places} from './layers.js?v=9'
-import {surfaceGLSL,scenery,origin} from './landscape.js?v=17'
+import {roads} from './roads.js?v=17'
+import {fleet} from './boats.js?v=5'
+import {inspectMap} from './inspect.js?v=2'
+import {labels,places} from './layers.js?v=10'
+import {surfaceGLSL,scenery,origin} from './landscape.js?v=18'
 import {contours,contourLabels} from './contours.js?v=4'
 import {sunlight} from './sunlight.js?v=2'
 import {keyboard} from './navigation.js?v=5'
@@ -15,7 +15,13 @@ const $=s=>document.querySelector(s)
 function translate(nb){
   document.documentElement.lang=nb?'nb':'en'
   const strings={
-    loadingLabel:['Loading…','Laster…'],
+    keyhint:['WASD pan · Q/E rotate · ↑↓ tilt · +/− zoom · ? help','WASD flytt · Q/E roter · ↑↓ vipp · +/− zoom · ? hjelp'],
+    guide:['Map shortcuts','Snarveier'],panKey:['Pan · hold to accelerate','Flytt · hold for å øke farten'],
+    orbitKey:['Rotate around the centre','Roter rundt midtpunktet'],tiltKey:['Tilt up or down','Vipp opp eller ned'],
+    zoomKey:['Zoom in or out','Zoom inn eller ut'],layerKey:['Layers & Settings','Kartlag og innstillinger'],
+    showKey:['Show this guide','Vis denne veiledningen'],escKey:['Close the active dialog','Lukk dialogen'],
+    closeGuide:['Close','Lukk'],mouseHelp:['Drag to rotate and tilt. Right-drag to pan. Scroll or pinch to zoom. Right-click to inspect a location or road. Click a trail for details.','Dra for å rotere og vippe. Dra med høyre museknapp for å flytte. Rull eller knip for å zoome. Høyreklikk for steds- eller veiinformasjon. Klikk på en tursti for detaljer.'],
+    hike:['Full hike','Hele turen'],loadingLabel:['Loading…','Laster…'],
     lang:['Norsk','English'], settings:['Layers & Settings','Kartlag og innstillinger'], info:['Map data','Kartdata'],
     contourLabel:['Contours','Høydekurver'],
     plainLabel:['No Enhancement','Uten forbedring'],
@@ -29,7 +35,7 @@ function translate(nb){
     sunTitle:['Clear sky sunlight','Sollys ved klarvær'],dateTitle:['Date','Dato'],timeTitle:['Time in Norway','Norsk tid'],
     trueScale:['1× True scale','1× Naturlig'],relief:['2× Suggested','2× Anbefalt'],
     vertical:['Vertical exaggeration','Høydeoverdrivelse'],close:['Close','Lukk'],
-    model:['Regional surface model · 50 m mesh · No seabed data','Regional overflatemodell · 50 m rutenett · Ingen dybdedata'],
+    model:['Regional surface model · 50 m mesh · Limited depth estimates','Regional overflatemodell · 50 m rutenett · Begrensede dybdedata'],
     help:['Drag to rotate and tilt. Scroll or pinch to zoom. Pan with two fingers or the right mouse button. WASD pans, Q/E rotates, +/− zooms and ↑/↓ tilts the camera. L toggles this panel. Right-click for coordinates and local details. Select a walking path for route information.',
       'Dra for å rotere og vippe. Rull eller knip for å zoome. Flytt kartet med to fingre eller høyre museknapp. WASD flytter, Q/E roterer, +/− zoomer og ↑/↓ vipper kameraet. L åpner og lukker panelet. Høyreklikk for koordinater og stedsinformasjon. Velg en tursti for rutedetaljer.']
   }
@@ -39,6 +45,8 @@ function translate(nb){
     $('#'+id).setAttribute('aria-label',nb?no:en)
   }
   $('#contours').title=strings.contourLabel[+nb]
+  $('#keys').title=strings.guide[+nb]
+  $('#keys').setAttribute('aria-label',strings.guide[+nb])
   $('#spacing').title=nb?'Ekvidistanse':'Contour spacing'
   $('#interval').setAttribute('aria-label',$('#spacing').title)
   $('#lang').onclick=()=>translate(!nb)
@@ -51,7 +59,7 @@ function arrangeControls(){
   for(const button of document.querySelectorAll('[data-site]'))
     $(small?'#quick':'#places').append(button)
   $(small?'#menuLinks':'header').append($('#lang'))
-  $(small?'#menuLinks':'footer').append($('#info'))
+  $(small?'#menuLinks':'footer').append($('#keys'),$('#info'))
 }
 compact.addEventListener('change',arrangeControls)
 arrangeControls()
@@ -85,6 +93,13 @@ $('#enhancement').addEventListener('pointerenter',placeTip)
 $('#plain').addEventListener('focus',placeTip)
 $('section').addEventListener('scroll',placeTip)
 addEventListener('resize',placeTip)
+$('#keys').onclick=()=>$('#shortcuts').showModal()
+addEventListener('keydown',event=>{
+  if(event.key!=='?'||event.repeat||event.ctrlKey||event.metaKey||event.altKey||
+     document.querySelector('dialog[open]')||event.target.closest('textarea,select,input,[contenteditable]'))return
+  event.preventDefault()
+  $('#keys').click()
+})
 $('#info').onclick=()=>$('dialog').showModal()
 
 async function start(){
@@ -101,7 +116,7 @@ async function start(){
   controls.saveState()
   controls.maxPolarAngle=Math.PI*.48
   controls.minZoom=.6
-  controls.maxZoom=820
+  controls.maxZoom=3600
   controls.zoomToCursor=true
   const bar=$('#loading progress')
   function done(){
@@ -324,9 +339,19 @@ async function start(){
     const {width,height}=mesh.geometry.parameters
     Object.assign(shader.uniforms,roadLayer.uniforms,{navigating,clockWater,canopyMap,slopes,vegetation,wooded,exposure:regional?fineRelief:{value:mesh.userData.exposure},fields,habitat,enhanced,grain:{value:grain},extent:{value:new T.Vector2(width,height)},offsetKm:{value:new T.Vector2(...origin(mesh))}})
     if(!regional){
-      shader.vertexShader='varying vec3 terrainPoint;\n'+shader.vertexShader.replace(
-        '#include <begin_vertex>', '#include <begin_vertex>\nterrainPoint=position;')
-      shader.fragmentShader='varying vec3 terrainPoint; uniform sampler2D grain; uniform bool enhanced;\n'+shader.fragmentShader
+      shader.uniforms.hikeShore={value:shore}
+      // The 1 m grid bridges the narrow approach cleft at Kjeragbolten.
+      // Open the notch visually only. Height queries retain the surveyed grid.
+      shader.vertexShader='uniform bool enhanced; uniform vec2 offsetKm,extent; varying vec3 terrainPoint;\n'+shader.vertexShader.replace(
+        '#include <begin_vertex>', `#include <begin_vertex>
+        if(enhanced && offsetKm.x>30.){
+          vec2 rel=(offsetKm+vec2(uv.x,1.-uv.y)*extent)*1000.-vec2(32875.7,9706.75);
+          float side=dot(rel,vec2(.485,-.875)),along=dot(rel,vec2(.875,.485));
+          float cut=(1.-smoothstep(1.2,3.5,abs(side)))*smoothstep(.4,2.8,along)*(1.-smoothstep(3.2,8.2,along));
+          transformed.y-=cut*.006;
+        }
+        terrainPoint=transformed;`)
+      shader.fragmentShader='varying vec3 terrainPoint; uniform sampler2D hikeShore,grain; uniform bool enhanced;\n'+shader.fragmentShader
     }
     shader.vertexShader='varying vec3 smoothNormal;\n'+shader.vertexShader.replace(
       '#include <begin_vertex>', '#include <begin_vertex>\nsmoothNormal=normal;')
@@ -334,7 +359,11 @@ async function start(){
       '#include <color_fragment>', `
       ${regional?'':`float water=1.-smoothstep(.00005,.0005,terrainPoint.y);
         vec3 raw=cross(dFdx(terrainPoint),dFdy(terrainPoint));
-        float up=abs(raw.y)/max(length(raw),1e-18);`}
+        float up=abs(raw.y)/max(length(raw),1e-18);
+        vec2 km=offsetKm+vec2(vMapUv.x,1.-vMapUv.y)*extent;
+        float wet=texture2D(hikeShore,vec2(km.x/45.,1.-km.y/36.)).r;
+        water=max(water,smoothstep(.48,.55,wet)*smoothstep(.987,.999,up));
+        if(!enhanced)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.0185,.091,.15),water);`}
       if(enhanced)diffuseColor.rgb=landscape(diffuseColor.rgb,terrainPoint,water,vMapUv,up);
       ${regional?'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.245,.218),landing*.55);':''}
       #include <color_fragment>`)
@@ -360,8 +389,8 @@ async function start(){
         drawBuildings=module.buildings(scene,refresh,roadLayer.paint)
       })
       if(enhancedOn&&(patch||width<4.8))once('scenes',async()=>{
-        const module=await import('./summit.js?v=4')
-        summit=module.summits(scene,land,camera,clockWater,refresh)
+        const module=await import('./summit.js?v=5')
+        summit=module.summits(scene,land,camera,clockWater,refresh,shore,roadLayer.layers[1])
         refresh()
       })
       if(!patch&&moving()&&width<12)ensureBoats()
@@ -423,6 +452,7 @@ async function start(){
   function draw(){
     cameraDirty=false
     sectionMode(patch||land,span())
+    patch?.userData.refine?.(span())
     const now=performance.now()
     if(interacting&&now-lastDetail<220){
       renderer.render(scene,camera)
@@ -532,6 +562,18 @@ async function start(){
     if(controls.enabled&&event.button===0)anchor()
   },true)
   keyboard(camera,controls,anchor)
+  let hintTimer
+  const hint=$('#keyhint')
+  function zoomInput(){
+    if(!controls.enabled||compact.matches||panel.open||document.querySelector('dialog[open]'))return
+    hint.classList.add('active')
+    clearTimeout(hintTimer)
+    hintTimer=setTimeout(()=>hint.classList.remove('active'),2600)
+  }
+  renderer.domElement.addEventListener('wheel',zoomInput,{passive:true})
+  for(const id of ['plus','minus'])$('#'+id).addEventListener('click',zoomInput)
+  addEventListener('keydown',e=>{if(e.defaultPrevented&&['+','=','-','−','_'].includes(e.key))zoomInput()})
+  panel.addEventListener('toggle',()=>hint.classList.remove('active'))
   inspectMap(renderer.domElement,camera,controls,()=>patch||land,roadLayer,shore,quay,places,origin)
   const light=sunlight(()=>patch||land,draw)
   const buttons=[...document.querySelectorAll('[data-site]')]
@@ -552,17 +594,25 @@ async function start(){
     if(new URLSearchParams(location.search).has('view')){
       const url=new URL(location.href)
       url.searchParams.delete('view')
+      url.searchParams.delete('hike')
       history.replaceState(null,'',url)
     }
     land.visible=true
     buttons.forEach(b=>b.hidden=false)
     $('#back').hidden=true
-    controls.maxZoom=820
+    $('#hike').hidden=true
+    controls.maxZoom=3600
     controls.reset()
     share()
     light()
   }
   $('#back').onclick=overview
+  $('#hike').onclick=()=>{
+    const url=new URL(location.href)
+    url.searchParams.set('hike','1')
+    url.hash=''
+    location.assign(url)
+  }
   $('#home').onclick=()=>{overview();setScale(1)}
   for(const button of buttons)button.onclick=async()=>{
     panel.open=false
@@ -574,7 +624,9 @@ async function start(){
     lock.forEach(el=>el.disabled=true)
     button.textContent=label+' …'
     try{
-      const path='./detail/'+button.dataset.site
+      const hike=new URLSearchParams(location.search).get('hike')==='1'
+      const preik=button.dataset.site==='preikestolen'
+      const path='./detail/'+button.dataset.site+(hike?'-hike':'')
       const [bytes,texture,exposure]=await Promise.all([
         fetch(path+'.bin?v=2').then(r=>r.arrayBuffer()),
         new T.TextureLoader().loadAsync(path+'.webp?v=4'),
@@ -582,11 +634,13 @@ async function start(){
         pending||initialScene?null:locate(button.dataset.site)
       ])
       const heights=new Uint16Array(bytes)
-      const cols=button.dataset.site==='kjerag'?1800:1000
-      if(heights.length!==1001*(cols+1))throw Error('Invalid 1 m tile')
-      const surface=new T.PlaneGeometry(cols/1000,1,cols,1000)
+      const [cols,rows]=hike?(preik?[3600,1600]:[4600,2000]):[preik?1000:1800,1000]
+      if(heights.length!==(rows+1)*(cols+1))throw Error('Invalid 1 m tile')
+      const step=hike?2:1
+      const surface=new T.PlaneGeometry(cols/1000,rows/1000,cols/step,rows/step)
       surface.rotateX(-Math.PI/2)
-      for(let i=0;i<heights.length;i++)surface.attributes.position.setY(i,heights[i]/20000)
+      for(let j=0,k=0;j<=rows;j+=step)for(let i=0;i<=cols;i+=step)
+        surface.attributes.position.setY(k++,heights[j*(cols+1)+i]/20000)
       surface.computeVertexNormals()
       texture.colorSpace=T.SRGBColorSpace
       texture.anisotropy=4
@@ -597,8 +651,13 @@ async function start(){
       }
       patch.userData.exposure=exposure
       patch.userData.coords=button.dataset.site==='preikestolen'?[58.986,6.188]:[59.034,6.594]
+      if(hike)patch.userData.corner=preik?[6.3,13]:[32,8.1]
       solid(patch,-.06)
       sections(patch,100)
+      if(hike){
+        const {hikeTerrain}=await import('./hike.js')
+        hikeTerrain(patch,heights,camera)
+      }
       scene.add(patch)
       land.visible=false
       buttons.forEach(b=>b.hidden=true)
@@ -607,12 +666,17 @@ async function start(){
       const url=new URL(location.href)
       url.searchParams.set('view',button.dataset.site)
       history.replaceState(null,'',url)
-      const preik=button.dataset.site==='preikestolen'
+      $('#hike').hidden=hike
       patch.scale.y=land.scale.y
       controls.target.set(0,(preik ? .34 : .53)*patch.scale.y,0)
       camera.position.copy(controls.target).add(preik?new T.Vector3(45,75,50):new T.Vector3(-45,85,-45))
+      if(hike){
+        camera.position.copy(controls.target).add(new T.Vector3(0,100,18))
+        if(!$('#trails').checked){$('#trails').checked=true;$('#trails').onchange()}
+      }
       controls.maxZoom=15000
       camera.zoom=(camera.right-camera.left)/Math.max(preik?1.65:2.08,(2.04+.65*(patch.scale.y-1))*innerWidth/innerHeight)
+      if(hike)camera.zoom=camera.right*2/Math.max(cols*.00114,(rows*.0012+.3)*innerWidth/innerHeight)
       camera.updateProjectionMatrix()
       controls.update()
       light()
@@ -635,7 +699,7 @@ async function start(){
     }
   }
   const scenes={
-    bolt:[475.7,981.05,406.75,10,-19,95,-91],
+    bolt:[475.7,981.70,406.75,11,87.5,64,48.5],
     picnic:[536,603,463,42,57,65,70],
     jump:[235,794,335,115,-51,27,-90],
     falls:[-138,485,112,1850,-54,36,-90]
@@ -644,6 +708,7 @@ async function start(){
     if(!patch||!Object.hasOwn(scenes,id))return
     const [x,y,z,span,east,up,south]=scenes[id]
     controls.target.set((x-500)/1000,y/1000*patch.scale.y,(z-(id==='picnic'?500:100))/1000)
+    if(patch.userData.corner)controls.target.add(id==='picnic'?new T.Vector3(1.3,0,.3):new T.Vector3(-1.4,0,.7))
     camera.position.copy(controls.target).add(new T.Vector3(east,up,south))
     camera.zoom=Math.min(controls.maxZoom,camera.right*2000/(span*Math.max(1,innerWidth/innerHeight*.69)))
     camera.updateProjectionMatrix()
@@ -684,7 +749,7 @@ async function start(){
   controls.addEventListener('change',share)
   $('#scale').addEventListener('input',share)
   addEventListener('pagehide',()=>clearTimeout(ticket))
-  if(!valid&&['ferry','oanes','lysebotn'].includes(view)&&motion.checked){
+  if(!valid&&['rib','ferry','oanes','lysebotn'].includes(view)&&motion.checked){
     ensureBoats()
     following=boats.views[view]
     controls.addEventListener('start',()=>{following=null})
@@ -692,13 +757,14 @@ async function start(){
     boats(true,0)
     controls.target.copy(following.position)
     camera.position.copy(controls.target).add(new T.Vector3(-46,36,80))
-    controls.maxZoom=820
-    camera.zoom=camera.right*2/(view==='ferry' ? .09 : .125)
+    controls.maxZoom=3600
+    camera.zoom=camera.right*2/(view==='rib' ? .032 : view==='ferry' ? .09 : .125)
     camera.updateProjectionMatrix()
     controls.update()
     draw()
   }
   const architecture={
+    goats:[9052,14871,30],seals:[11210,13343,17],florli:[23587,11891,72],kallali:[21950,12100,1450],jumps:[32632,9590,180],
     lake:[5900,2737,1550],ross:[18823,21419,93],rossdalen:[18010,21420,4300],farms:[3800,23200,880],tractor:[3605,23165,106],forsandkirke:[3836,23325,88],hengjanefossen:[11905,12805,155],kjeragfossen:[32210,9430,1920],stream:[9051,14904,88],
     songesand:[17303,10964,323],basecamp:[6527,13430,107],parking:[6531,13377,310],hytte:[6541,13525,110],
     lookout:[36302,8374,81],dirdal:[8786,31783,92],wharf:[8186,30812,132],
@@ -717,7 +783,8 @@ async function start(){
     const y=(h[k]+a*(h[k+1]-h[k])+b*(h[k+901]-h[k])+Math.max(0,a+b-1)*(h[k]-h[k+1]-h[k+901]+h[k+902]))/1000
     controls.target.set(x/1000-22.5,y+.005,z/1000-18)
     if(view==="kjeragfossen")controls.target.y=.48
-    const angles={ross:[95,34,12],rossdalen:[0,110,40],church:[-48,32,75],forsandkirke:[-75,34,-65],hengjanefossen:[48,33,87],stream:[90,22,-18],kjeragfossen:[-24,74,-92],songesand:[-12,37,93],basecamp:[54,39,83],parking:[10,125,37],hytte:[58,43,87],switchbacks:[16,75,-80],lookout:[-24,47,-90],dirdal:[-12,54,-90],wharf:[-36,31,-93],frafjord:[-89,90,-15],marina:[95,43,-23],village:[94,52,-23]}
+    if(view==="jumps")controls.target.y=.792
+    const angles={goats:[85,49,47],florli:[-76,86,-40],kallali:[-24,55,-90],jumps:[-40,24,-95],ross:[95,34,12],rossdalen:[0,110,40],church:[-48,32,75],forsandkirke:[-75,34,-65],hengjanefossen:[48,33,87],stream:[90,22,-18],kjeragfossen:[-24,74,-92],songesand:[-12,37,93],basecamp:[54,39,83],parking:[10,125,37],hytte:[58,43,87],switchbacks:[16,75,-80],lookout:[-24,47,-90],dirdal:[-12,54,-90],wharf:[-36,31,-93],frafjord:[-89,90,-15],marina:[95,43,-23],village:[94,52,-23]}
     camera.position.copy(controls.target).add(new T.Vector3(...(angles[view]||[-46,58,80])))
     camera.zoom=Math.min(controls.maxZoom,camera.right*2000/Math.max(span,span*.61*innerWidth/innerHeight))
     camera.updateProjectionMatrix()

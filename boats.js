@@ -1,4 +1,4 @@
-import {cruise} from './cruise.js'
+import {cruise,ribRoute} from './cruise.js?v=2'
 import {routes} from './ferries.js'
 import * as T from './vendor/three.module.min.js'
 
@@ -94,6 +94,70 @@ async function loadFerry(craft,name){
   craft.userData.size=1
 }
 
+// Rigid inflatable with paired seats, flotation collars and twin outboards.
+function rib(time){
+  const boat=vessel(0,time),wake=boat.children.at(-1)
+  boat.clear()
+  const ball=new T.SphereGeometry(1,10,7),cube=new T.BoxGeometry()
+  const parts=[]
+  function add(x,y,z,w,h,d,c,round=false){
+    const m=new T.Object3D()
+    m.position.set(x,y,z)
+    m.scale.set(w,h,d)
+    parts.push({m,c,round})
+    return m
+  }
+  const rubber=0x222e36,yellow=0xfadc24
+  add(0,.14,0,5.4,.45,1.42,rubber,true)
+  add(-.5,.42,0,7.8,.15,2.3,0x667477)
+  for(const s of [-1,1]){
+    add(-.42,.43,s*1.28,4.7,.38,.35,0x37434a,true)
+    add(3.95,.51,s*.76,1.71,.35,.32,rubber,true).rotation.y=s*.47
+    add(-5,.47,s*.6,.76,1.08,.58,rubber)
+    add(-5,.79,s*.6,.79,.09,.62,0xbdbfc2)
+    add(-3.9,1.32,s*.94,.07,1.8,.07,0x9caaae)
+    for(let i=0;i<6;i++){
+      const x=2.72-1.11*i,z=.55*s
+      add(x,.78,z,.46,.67,.39,rubber)
+      add(x,1.16,z,.25,.385,.245,0x1c272b,true)
+      add(x,1.34,z,.235,.265,.29,i===5?0xff5814:yellow,true)
+      add(x,1.29,z,.242,.042,.294,0x333739,true)
+      add(x,1.7,z,.143,.17,.14,i%2?0xb07c58:0xe1ad86,true)
+      add(x,1.8,z,.17,.121,.16,rubber,true)
+      for(const a of [-1,1])add(x+.19,1.18,z+a*.25,.44,.14,.135,rubber).rotation.z=-.35
+    }
+  }
+  add(-3.9,2.2,0,.09,.09,2.02,0xb7c8cb)
+  add(-3.9,2.65,.5,.04,.9,.04,rubber)
+  for(const round of [true,false]){
+    const batch=new T.InstancedMesh(round?ball:cube,new T.MeshBasicMaterial(),parts.length)
+    batch.count=0
+    for(const p of parts)if(p.round===round){
+      p.m.updateMatrix()
+      batch.setMatrixAt(batch.count,p.m.matrix)
+      batch.setColorAt(batch.count++,new T.Color(p.c))
+    }
+    boat.add(batch)
+  }
+  boat.add(wake)
+  boat.scale.setScalar(.001)
+  const length=ribRoute.getLength()
+  let distance=0,best=Infinity
+  for(let i=0;i<800;i++){
+    const p=ribRoute.getPointAt(i/800),d=Math.hypot(p.x+15325,p.z+1490)
+    if(d<best){best=d;distance=i*length/800}
+  }
+  return {boat,move(dt){
+    const u=distance/length,p=ribRoute.getPointAt(u),v=ribRoute.getTangentAt(u)
+    const pace=T.MathUtils.smoothstep(Math.hypot(p.x+15325,p.z+1490),36,320)
+    boat.position.copy(p).multiplyScalar(.001)
+    boat.rotation.y=-Math.atan2(v.z,v.x)
+    wake.scale.x=.14+.86*pace
+    wake.position.x=-4.9-44*wake.scale.x
+    distance=(distance+dt*(2.2+14*pace))%length
+  }}
+}
+
 export function fleet(scene,camera,time,done){
   const group=new T.Group()
   courses.forEach((_,i)=>group.add(vessel(i,time)))
@@ -107,6 +171,8 @@ export function fleet(scene,camera,time,done){
     wake.position.x=-108
     return {path,wake,distance:i?13400:850,direction:1,speed:i?7.5:5.4}
   })
+  const tour=rib(time)
+  group.add(tour.boat)
   scene.add(group)
   for(const [id,name] of [[1,'Rygerelektra'],[4,'Ryfylke'],[5,'Sveio']])
     loadFerry(group.children[id],name).catch(error=>console.warn('Ferry model unavailable',error)).finally(done)
@@ -119,6 +185,7 @@ export function fleet(scene,camera,time,done){
 
     const metresPerPixel=1000*(camera.right-camera.left)/camera.zoom/innerWidth
     group.children.forEach((boat,i)=>{
+      if(boat===tour.boat)return tour.move(dt)
       if(i===1){
         const point=cruise.getPointAt(travelled/cruiseLength)
         const nearFalls=Math.hypot(point.x+10605,point.z+5220)
@@ -158,6 +225,6 @@ export function fleet(scene,camera,time,done){
       boat.scale.setScalar(.001*boat.userData.size*Math.min(5,Math.max(1,metresPerPixel*.27)))
     })
   }
-  update.views={ferry:group.children[1],oanes:group.children[4],lysebotn:group.children[5]}
+  update.views={rib:tour.boat,ferry:group.children[1],oanes:group.children[4],lysebotn:group.children[5]}
   return update
 }

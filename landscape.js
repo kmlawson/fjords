@@ -2,6 +2,7 @@ import * as T from './vendor/three.module.min.js'
 
 // Coordinates in kilometres from the NW corner of the regional map.
 export function origin(mesh){
+  if(mesh.userData.corner)return mesh.userData.corner
   if(!mesh.userData.coords)return [0,0]
   return mesh.userData.coords[0]<59?[8.9,13.6]:[32,8.9]
 }
@@ -42,7 +43,7 @@ vec4 crownSample(vec2 uv,vec2 shift,float strength){
   return prev;
 }
 vec3 landscape(vec3 base,vec3 p,float water,vec2 uv,float faceUp){
-  vec3 n=extent.y>1.?normalize(texture2D(slopes,uv).rgb*2.-1.):normalize(smoothNormal);
+  vec3 n=extent.y>10.?normalize(texture2D(slopes,uv).rgb*2.-1.):normalize(smoothNormal);
   float up=clamp(n.y,0.,1.);
   vec2 pos=(offsetKm+vec2(uv.x,1.-uv.y)*extent)*1000.;
   vec3 cover=texture2D(habitat,vec2(pos.x/45000.,1.-pos.y/36000.)).rgb;
@@ -155,7 +156,7 @@ vec3 landscape(vec3 base,vec3 p,float water,vec2 uv,float faceUp){
   float wash=nearEdge*(.12+crest*.42*resolve)*smoothstep(-.31,.36,wind+ripple);
   sea=mix(sea,vec3(.58,.81,.78),wash);
   vec4 crops=texture2D(fields,regionalUV);
-  if(crops.r>.02 && extent.y>1. && water<.5){
+  if(crops.r>.02 && extent.y>10. && water<.5){
     vec2 attr=crops.gb/max(.01,crops.r);
     float bearing=attr.y*3.141593;
     vec2 across=vec2(-sin(bearing),cos(bearing));
@@ -175,7 +176,7 @@ vec3 landscape(vec3 base,vec3 p,float water,vec2 uv,float faceUp){
     land=mix(land,crop,smoothstep(.08,.87,crops.r));
   }
   vec3 result=mix(land,sea,water);
-  if(roadRegion.w>0. && extent.y>1.){
+  if(roadRegion.w>0. && extent.y>10.){
     vec2 q=(pos-roadRegion.xy)/roadRegion.z;
     float fade=1.-smoothstep(.42,.49,max(abs(q.x-.5),abs(q.y-.5)));
     vec4 road=texture2D(roadPaint,q);
@@ -189,7 +190,7 @@ vec3 landscape(vec3 base,vec3 p,float water,vec2 uv,float faceUp){
     float bank=1.-smoothstep(.18,.34,road.r);
     result=mix(result,paving,road.a*fade*roadRegion.w*(1.-bank*.48));
   }
-  if(extent.y<1.1 && water<.5){
+  if(extent.y<10. && water<.5){
     // Fine granite grain and joints in metre space, including vertical faces.
     vec2 plane=vec2(p.x+.38*p.z,p.z-.35*p.x+p.y)*1000.;
     float grit=field(plane/.075);
@@ -270,7 +271,7 @@ export function scenery(scene,camera,image){
     const margin=1.3+scale*1.3
     for(let y=0;y<height;y++)for(let x=0;x<width;x++){
       point.set(x+.5-width/2,.6*scale,y+.5-height/2).project(camera)
-      if(close||(Math.abs(point.x)<1+1.5/span&&Math.abs(point.y)<1+margin*camera.zoom/(camera.top-camera.bottom)))cells.push(y*width+x)
+      if(close||(Math.abs(point.x)<1+1.5/span&&Math.abs(point.y)<1+margin*camera.zoom/(camera.top-camera.bottom)))cells.push(y*Math.ceil(width)+x)
     }
     const detail=span<1.8
     const key=[mesh.id,scale,trees,!!cleared,!!buildings,detail,mesh.material.vertexColors,mesh.geometry.attributes.color?.version,...cells].join('/')
@@ -280,9 +281,9 @@ export function scenery(scene,camera,image){
     for(const cell of cells){
       let seed=(cell+1)*165667
       const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
-      for(let i=0;i<(close?23500:detail?6800:1500);i++){
-        const x=cell%width+rand(),y=Math.floor(cell/width)+rand()
-        if(x>=width)continue
+      for(let i=0;i<(mesh.userData.corner?3100:close?23500:detail?6800:1500);i++){
+        const x=cell%Math.ceil(width)+rand(),y=Math.floor(cell/Math.ceil(width))+rand()
+        if(x>=width||y>=height)continue
         const index=(Math.floor((top+y)*50)*2250+Math.floor((left+x)*50))*4
         const u=x*n/width,v=y*m/height,a=Math.floor(u),b=Math.floor(v)
         const k=3*(b*(n+1)+a),row=3*(n+1)
