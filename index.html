@@ -67,6 +67,7 @@ header>div:first-child{text-shadow:0 0 5px #fffef7,0 0 12px #fffef7,0 0 20px #ff
 #osm{position:fixed;bottom:3px;right:4%;background:#fffef7db;font-size:11px;border-radius:5px;padding:2px 5px}
 #elevations{position:fixed;inset:0;pointer-events:none}
 #elevations span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:600 11px system-ui;font-variant-numeric:tabular-nums;color:#f5efdf;background:#162a2590;border-radius:4px;padding:1px 5px;box-shadow:0 0 0 1px #ffffff40}
+@media(max-width:410px){#settings,#info{padding:0 10px;font-size:12px}}
 </style>
 <div id="elevations"></div>
 <div id="tags"></div>
@@ -80,7 +81,7 @@ header>div:first-child{text-shadow:0 0 5px #fffef7,0 0 12px #fffef7,0 0 20px #ff
 <div id="message">Loading 3D…</div>
 <nav><button id="plus">+</button><button id="minus">−</button><button id="home">↺</button></nav>
 <footer>
-<details><summary id="settings" data-scale="1×"></summary><section>
+<details><summary id="settings" aria-keyshortcuts="L" data-scale="1×"></summary><section>
 <label><span id="vertical"></span> <output>1×</output><input type=range min=1 max=5 step=.25 value=1></label>
 <div class="presets"><button id="trueScale" aria-pressed="true"></button><button id="relief" aria-pressed="false"></button></div>
 <label class="sunrow"><input type="checkbox" id="labels" checked><span id="placeLabel"></span></label>
@@ -115,6 +116,6 @@ window.showFallback=function(){
   message.innerHTML='<button onclick="location.reload()">Retry 3D · Prøv igjen</button>'
 }
 setTimeout(window.showFallback,15000)
-import('./map.js?v=23').catch(function(error){console.error(error);window.showFallback()})
+import('./map.js?v=24').catch(function(error){console.error(error);window.showFallback()})
 </script>
 </html>

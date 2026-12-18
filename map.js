@@ -11,7 +11,7 @@ const $=s=>document.querySelector(s)
 function translate(nb){
   document.documentElement.lang=nb?'nb':'en'
   const strings={
-    lang:['Norsk','English'], settings:['View controls','Visning'], info:['Map data','Kartdata'],
+    lang:['Norsk','English'], settings:['Layers & Settings','Kartlag og innstillinger'], info:['Map data','Kartdata'],
     contourLabel:['Contours','Høydekurver'],
     plainLabel:['No Enhancement','Uten forbedring'],
     roadLabel:['Roads','Veier'],
@@ -24,8 +24,8 @@ function translate(nb){
     trueScale:['1× True scale','1× Naturlig'],relief:['2× Suggested','2× Anbefalt'],
     vertical:['Vertical exaggeration','Høydeoverdrivelse'],close:['Close','Lukk'],
     model:['Regional surface model · 50 m mesh · No seabed data','Regional overflatemodell · 50 m rutenett · Ingen dybdedata'],
-    help:['Drag to rotate and tilt. Scroll or pinch to zoom. Pan with two fingers or the right mouse button. WASD pans, Q/E rotates.',
-      'Dra for å rotere og vippe. Rull eller knip for å zoome. Flytt kartet med to fingre eller høyre museknapp. WASD flytter, Q/E roterer.']
+    help:['Drag to rotate and tilt. Scroll or pinch to zoom. Pan with two fingers or the right mouse button. WASD pans, Q/E rotates. L toggles this panel.',
+      'Dra for å rotere og vippe. Rull eller knip for å zoome. Flytt kartet med to fingre eller høyre museknapp. WASD flytter, Q/E roterer. L åpner og lukker panelet.']
   }
   for(const [id,values] of Object.entries(strings)) $('#'+id).textContent=values[+nb]
   for(const [id,en,no] of [['plus','Zoom in','Zoom inn'],['minus','Zoom out','Zoom ut'],['home','Reset view','Tilbakestill']]){
@@ -38,6 +38,27 @@ function translate(nb){
   $('#lang').onclick=()=>translate(!nb)
 }
 translate(false)
+const panel=$('footer details')
+addEventListener('keydown',event=>{
+  if(event.key.toLowerCase()!=='l'||event.repeat||event.ctrlKey||event.metaKey||event.altKey||
+     document.querySelector('dialog[open]')||event.target.closest('textarea,select,[contenteditable],input[type=date],input[type=time]'))return
+  event.preventDefault()
+  panel.open=!panel.open
+})
+function dismissOnTap(canvas){
+  let press
+  canvas.addEventListener('pointerdown',e=>{
+    press=panel.open&&e.isPrimary&&e.button===0?e:null
+  })
+  canvas.addEventListener('pointermove',e=>{
+    if(press&&Math.hypot(e.clientX-press.clientX,e.clientY-press.clientY)>6)press=null
+  })
+  canvas.addEventListener('pointercancel',()=>{press=null})
+  canvas.addEventListener('pointerup',e=>{
+    if(press&&e.pointerId===press.pointerId)panel.open=false
+    press=null
+  })
+}
 function placeTip(){
   const box=$('#enhancement').getBoundingClientRect()
   const tip=$('#tip')
@@ -53,6 +74,7 @@ $('#info').onclick=()=>$('dialog').showModal()
 async function start(){
   const renderer=new T.WebGLRenderer({antialias:true,alpha:true})
   document.body.append(renderer.domElement)
+  dismissOnTap(renderer.domElement)
   const scene=new T.Scene()
   const camera=new T.OrthographicCamera(-1,1,1,-1,.1,250)
   // From the east-northeast, looking down Lysefjorden toward its mouth.
