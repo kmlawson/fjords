@@ -199,7 +199,7 @@ export function roads(scene,draw,done,grain,enhanced,camera,controls){
     return state
   })
   const modeled=new WeakMap()
-  return {paint,uniforms:paint.uniforms,get cleared(){return layers[0].toggle.checked?layers[0].cleared:null},update(mesh,bridge){
+  return {paint,get lines(){return layers[0].toggle.checked?layers[0].data:null},uniforms:paint.uniforms,get cleared(){return layers[0].toggle.checked?layers[0].cleared:null},update(mesh,bridge){
     paint.uniforms.roadRegion.value.w=0
     for(const {line,edge,toggle,hiking,data,cache} of layers){
       line.visible=!!data&&toggle.checked

@@ -1,3 +1,4 @@
+import lookout from './lookout.js'
 import * as T from './vendor/three.module.min.js'
 
 // One draw call. Work in the footprint's local metre frame until emitting vertices.
@@ -8,7 +9,7 @@ export function landmarks(data,catalogue,sample,width,height){
     const c=Math.cos(angle),s=Math.sin(angle)
     const X=(x,z)=>(east+c*x+s*z)/1000,Z=(x,z)=>(south-s*x+c*z)/1000
     const ground=ring.map(([x,z])=>1000*sample(X(x,z),Z(x,z)))
-    const base=ground.slice().sort((a,b)=>a-b)[Math.floor(ground.length*.65)]
+    const base=ground.slice().sort((a,b)=>a-b)[Math.floor(ground.length*.65)]+(kind==='wharf'?1.3:0)
     const radius=Math.max(...ring.map(p=>Math.abs(p[1])))
     const top=z=>h+rise*(1-Math.abs(z)/radius)
     function face(tint,light,...points){
@@ -25,6 +26,13 @@ export function landmarks(data,catalogue,sample,width,height){
       lower.forEach((p,i)=>face(tint,[.55,.76,.91,.63][i],p,lower[(i+1)%4],upper[(i+1)%4],upper[i]))
       face(tint,1,...upper)
     }
+    if(kind==='lookout'){
+      for(const triangle of lookout)face(...triangle)
+      continue
+    }
+    const wharf=kind==='wharf'
+    const coastal=kind==='marina'||kind==='naust'
+    const trim=coastal?['3069a1','733328','335446','f0ebdd'][id%4]:'fffaf0'
     // Clip roof triangles at the ridge so concave wings retain their courtyards.
     const outline=ring.map(([x,z])=>new T.Vector2(x,z))
     const winding=Math.sign(T.ShapeUtils.area(outline))
@@ -54,7 +62,13 @@ export function landmarks(data,catalogue,sample,width,height){
         face(tint,shade,point(t,y,p),point(t+w,y,p),point(t+w,y+b,p),point(t,y+b,p))
       }
       const floor=Math.min(-.8,ground[i]-base-1,ground[j]-base-1)
-      panel(0,len,floor,.28-floor,'87847b',0)
+      if(wharf){
+        for(let k=0;k<len;k+=2.5){
+          const [x,,z]=point(k,0,-.18)
+          block(x,floor-1,z,.34,1.3-floor,.34,'59483b')
+        }
+        panel(0,len,0,.29,'544332',0)
+      }else panel(0,len,floor,.28-floor,'87847b',0)
       panel(0,len,.28,h-.28,wall,0)
       if(rise&&a[1]*b[1]<0){
         const [x]=crossing(a,b)
@@ -63,6 +77,50 @@ export function landmarks(data,catalogue,sample,width,height){
       if(rise)face(wall,shade,point(0,h),point(len,h),point(len,top(b[1])),point(0,top(a[1])))
       panel(0,len,h-.22,.22,rise?'403d38':'b9b8ae')
       if(len<2.4)return
+      if(coastal||wharf||kind==='village'||kind==='dirdal'||kind==='wing'){
+        for(let y=.55;y<h-.25;y+=.29)panel(0,len,y,.027,'6e5a4c',.022)
+        panel(0,.14,.28,h-.28,trim)
+        panel(len-.14,.14,.28,h-.28,trim)
+      }
+      if(kind==='dirdal'&&len>12){
+        for(let i=0;i<5;i++){
+          const t=(i+.5)*len/5
+          panel(t-.79,1.58,1.4,3.75,'dfdfd9')
+          panel(t-.55,1.1,1.6,3.35,'53636c',.09)
+          panel(t-.05,.1,1.6,3.35,trim,.13)
+          panel(t-.55,1.1,4,.09,trim,.13)
+        }
+        return
+      }
+      if(kind==='garage'){
+        if(Math.abs(nx)>.8)panel(.25,len-.5,.3,2.1,'e8e3d9',.09)
+        return
+      }
+      if((coastal||wharf||kind==='village')&&Math.abs(nx)>.85&&len>3.4&&a[1]*b[1]<0){
+        const t=len/2
+        panel(t-.58,1.16,h+.1,1.18,trim,.1)
+        panel(t-.41,.82,h+.2,.95,'253440',.15)
+        for(const sign of [-1,1]){
+          const e=sign===1?len:0
+          const start=point(e,top(sign===1?b[1]:a[1]),.12)
+          const peak=point(len*a[1]/(a[1]-b[1]),h+rise,.12)
+          face(trim,shade,start,peak,[peak[0],peak[1]-.18,peak[2]],[start[0],start[1]-.18,start[2]])
+        }
+        if(coastal||wharf){
+          for(let row=0;row<levels;row++){
+            const y=row*h/levels+.29
+            panel(t-.86,1.72,y,2.32,trim,.12)
+            panel(t-.7,1.4,y,2.16,wharf?wall:'302d29',.16)
+            panel(t-.035,.07,y,2.16,trim,.2)
+          }
+          if(coastal&&nx*c>0){
+            const [x,,z]=point(t,0,.68)
+            block(x,2.68,z,1.65,.17,2.42,roof)
+            for(const side of [-1,1])block(x+nx*.65,0,z+side*1.05,.11,2.7,.11,trim)
+          }
+          return
+        }
+      }
       if(kind==='arena'||kind==='fjelltun'){
         for(let x=.35;x<len-.1;x+=.65)panel(x,.085,.3,h-.56,'725332',.025)
         if(kind==='arena')panel(0,len,h-3.4,3.3,'505961')
@@ -90,7 +148,27 @@ export function landmarks(data,catalogue,sample,width,height){
       return [-1,1].every(u=>[-1,1].every(v=>triangles.some(t=>
         T.Triangle.containsPoint(new T.Vector3(x+u*w/2,z+v*d/2,0),...t.map(i=>new T.Vector3(...ring[i],0))))))
     }
-    if(kind==='shelter'){
+    if(kind==='dirdal'){
+      block(8,-1,0,5,12,6.35,wall)
+      block(8,7.3,0,5.17,.2,6.53,'dfddd7')
+      for(const z of [-.84,.84])block(10.54,8,z,.14,2,1.03,'252929')
+      block(10.56,3.45,0,.16,2.85,1.5,'30404a')
+      block(10.68,3.45,0,.12,2.85,.1,trim)
+      block(10.68,5.4,0,.12,.1,1.55,trim)
+      block(10.72,.25,0,.22,2.45,1.55,'d6d7d0')
+      block(11.12,2.82,0,1.3,.24,2.4,'797b71')
+      for(const side of [-1,1]){
+        face('848477',side>0?.96:.7,[8,14,-3.6],[8,14,3.6],[8+side*3,11,3.6],[8+side*3,11,-3.6])
+        face(wall,.91,[5,11,side*3.6],[11,11,side*3.6],[8,14,side*3.6])
+      }
+      block(8,12,0,3.32,10,3.32,'364b43',.022)
+      block(8,22,0,.085,2,.085,'222728')
+      block(8,23,0,.1,.09,1.1,'222728')
+    }else if(kind==='village'){
+      block(0,0,radius+.74,3.4,.38,1.7,'88705a')
+      block(0,2.8,radius+.74,3.64,.19,1.9,roof)
+      for(const x of [-1.5,1.5])block(x,.36,radius+1.46,.15,2.45,.15,trim)
+    }else if(kind==='shelter'){
       const z=radius+.9
       block(0,2.44,z,length,.24,2.2,roof)
       for(const x of [-1,1])block(x*(length/2-.23),-.65,z+.8,.21,3.1,.21,wall)
@@ -119,7 +197,7 @@ export function landmarks(data,catalogue,sample,width,height){
         block(x,h,-4,5,.54,2,'45494a')
         block(x,h+.54,-4,4.8,.23,1.9,'b1b6b4')
       }
-    }else if(kind!=='shelter'&&length>8&&fits(0,0,1,1)){
+    }else if(!coastal&&!wharf&&kind!=='shelter'&&length>8&&fits(0,0,1,1)){
       block(0,h+rise-.6,0,.85,1.65,.8,'644a3f')
       block(0,h+rise+1,0,1,.15,1,'383538')
     }

@@ -1,6 +1,6 @@
 # Buildings around Lysefjord
 
-The map uses 89 selected [OpenStreetMap](https://www.openstreetmap.org/copyright) outlines. The [catalogue](process/landmarks.py) groups the source way IDs by architectural style. Heights, roof pitches, window spacing and finishes are visual estimates. The links below lead to the original photographs. No photo textures are distributed with the map.
+The map uses 161 selected [OpenStreetMap](https://www.openstreetmap.org/copyright) outlines. The [catalogue](process/landmarks.py) groups the source way IDs by architectural style. Heights, roof pitches, window spacing and finishes are visual estimates. The links below lead to the original photographs. No photo textures are distributed with the map.
 
 ## Lysebotn
 
@@ -19,3 +19,10 @@ The map uses 89 selected [OpenStreetMap](https://www.openstreetmap.org/copyright
 * [Jørpeland church](https://kmlawson.github.io/fjords/?view=church) — [concrete church and bell tower](https://snl.no/Strand_-_kommune_i_Rogaland).
 * [Verkshotellet](https://kmlawson.github.io/fjords/?view=hotel) — [hotel exterior](https://www.visitnorway.no/listings/verkshotellet-p%C3%A5-j%C3%B8rpeland/238385/).
 * [Steelworks](https://kmlawson.github.io/fjords/?view=steelworks) — [industrial halls](https://www.aftenbladet.no/lokalt/i/WRol7r/nytt-liv-i-staalverket). The raised roof vents are illustrative.
+
+## Photo-guided additions
+
+* [Øygardstøl](https://kmlawson.github.io/fjords/?view=lookout) — the [Blender model generator](process/lookout.py) builds a radial roof and glazed dining room with a supported viewing deck. The rear wing, support positions and heights are estimates.
+* [Lysebotn village](https://kmlawson.github.io/fjords/?view=village) — the lodge, red accommodation wings and neighbourhood palette follow a westward view over the fjord. House-by-house colour assignments are approximate.
+* [Dirdal church](https://kmlawson.github.io/fjords/?view=dirdal) and [Dirdalstranda](https://kmlawson.github.io/fjords/?view=wharf) — the [Rogaland heritage inventory, page 13](https://www.rogfk.no/_f/p1/i81199030-479c-4604-a3ee-b34b4fb6bffc/gjesdal-kommune_kulturmiljo-av-regional-interesse.pdf#page=13) describes nine shore buildings. Facades and bell tower detail are based on supplied views.
+* [Frafjord marina](https://kmlawson.github.io/fjords/?view=marina) and [southern boathouses](https://kmlawson.github.io/fjords/?view=frafjord) — red tile roofs and coloured trim follow the marina photographs. The southern finishes and both quay edges are illustrative.

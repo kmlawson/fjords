@@ -1,12 +1,13 @@
+import {traffic} from './traffic.js'
 import {structures} from './structures.js?v=6'
-import {buildings} from './buildings.js?v=4'
-import {roads} from './roads.js?v=10'
+import {buildings} from './buildings.js?v=5'
+import {roads} from './roads.js?v=11'
 import {fleet} from './boats.js?v=3'
 import {labels} from './layers.js?v=5'
 import {surfaceGLSL,scenery,origin} from './landscape.js?v=13'
 import {contours,contourLabels} from './contours.js?v=3'
-import {sunlight} from './sunlight.js'
-import {keyboard} from './navigation.js?v=3'
+import {sunlight} from './sunlight.js?v=2'
+import {keyboard} from './navigation.js?v=4'
 import * as T from './vendor/three.module.min.js'
 import {OrbitControls} from './vendor/OrbitControls.js?v=2'
 const $=s=>document.querySelector(s)
@@ -20,7 +21,7 @@ function translate(nb){
     buildingLabel:['Buildings · estimated heights','Bygninger · anslåtte høyder'],
     roadLabel:['Roads','Veier'],
     placeLabel:['Place names','Stedsnavn'],trailLabel:['Walking paths','Turstier'],
-    motionLabel:['Water motion and boats','Vannbevegelse og båter'],
+    motionLabel:['Water, boats and traffic','Vann, båter og trafikk'],
     treeLabel:['Forest canopy and trees','Skogdekke og trær'],
     tip:['Switch off enhanced surfaces and 10 m relief shading. Shorelines stay smooth. Trees, rock textures, boats and ripples are illustrative. Water colour does not measure depth.',
       'Slå av detaljert tekstur og 10 m skyggerelieff. Strandlinjene forblir glatte. Trær, steinteksturer, båter og krusninger er illustrasjoner. Vannfargen viser ikke dybde.'],
@@ -196,6 +197,14 @@ async function start(){
         float mask=smoothstep(0.,.12,min(border.x,border.y));
         coverage=mix(coverage,texture2D(quay,vec2(local.x,1.-local.y)).r,mask);
       }
+      // Narrow landing aprons missing from the regional water raster.
+      vec2 port=terrainPoint.xz*1000.+vec2(22500.,18000.);
+      float quayEdge=14127.0-.37*max(0.,port.y-30505.);
+      float southPort=max(abs(port.y-30511.)-83.,abs(port.x-quayEdge-14.)-15.);
+      float northPort=max(abs(port.y-29876.)-41.,abs(port.x-14079.)-11.);
+      float pier=max(abs(port.x-14128.)-17.,abs(port.y-30505.)-2.7);
+      float landing=1.-smoothstep(-.6,.6,min(pier,min(southPort,northPort)));
+      coverage*=1.-landing;
       float feather=clamp(fwidth(coverage)*.7,.055,.5);
       float water=smoothstep(.5-feather,.5+feather,coverage);
       vec3 normalRaw=cross(dFdx(terrainPoint),dFdy(terrainPoint));
@@ -301,7 +310,12 @@ async function start(){
         vec3 raw=cross(dFdx(terrainPoint),dFdy(terrainPoint));
         float up=abs(raw.y)/max(length(raw),1e-18);`}
       if(enhanced)diffuseColor.rgb=landscape(diffuseColor.rgb,terrainPoint,water,vMapUv,up);
+      ${regional?'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.245,.218),landing*.55);':''}
       #include <color_fragment>`)
+  }
+  const cars=traffic(scene,land)
+  function drive(dt){
+    cars(!patch&&enhanced.value&&camera.zoom>14&&roadLayer.lines,dt)
   }
   function moving(){
     return motion.checked&&!document.hidden
@@ -314,6 +328,7 @@ async function start(){
     previousFrame=now
     if(!moving())return
     const dt=Math.min(elapsed/1000,.12)
+    drive(dt)
     clockWater.value+=dt
     boats(!patch,dt)
     if(following&&!patch){
@@ -326,6 +341,7 @@ async function start(){
   }
   requestAnimationFrame(animate)
   function draw(){
+    drive(0)
     boats(moving()&&!patch,0)
     roadLayer.update(patch||land,showStructures(!patch&&enhanced.value&&$('#roads').checked))
     drawBuildings(patch||land,enhanced.value)
@@ -507,15 +523,19 @@ async function start(){
     draw()
   }
   const architecture={
-    schools:[535,9050,370],fjelltun:[463,9110,190],church:[1075,9247,110],
+    lookout:[36302,8374,81],dirdal:[8786,31783,92],wharf:[8186,30812,132],
+    frafjord:[14128,30510,210],marina:[14076,29876,115],village:[36148,7411,281],
+    switchbacks:[36850,7820,980],schools:[535,9050,370],fjelltun:[463,9110,190],church:[1075,9247,110],
     steelworks:[805,10023,390],hotel:[1074,10012,105],lodge:[36130,7454,156],
     chapel:[36995,7085,87],lauvvik:[1332,23944,134],'oanes-quay':[2513,22722,128]
   }
   if(Object.hasOwn(architecture,view)){
     const [x,z,span]=architecture[view]
-    const y=h[Math.round(z/50)*901+Math.round(x/50)]/1000
+    const u=x/50,v=z/50,k=Math.floor(v)*901+Math.floor(u),a=u%1,b=v%1
+    const y=(h[k]+a*(h[k+1]-h[k])+b*(h[k+901]-h[k])+Math.max(0,a+b-1)*(h[k]-h[k+1]-h[k+901]+h[k+902]))/1000
     controls.target.set(x/1000-22.5,y+.005,z/1000-18)
-    camera.position.copy(controls.target).add(new T.Vector3(-46,58,80))
+    const angles={switchbacks:[16,75,-80],lookout:[-24,47,-90],dirdal:[-12,54,-90],wharf:[-36,31,-93],frafjord:[-89,90,-15],marina:[95,43,-23],village:[94,52,-23]}
+    camera.position.copy(controls.target).add(new T.Vector3(...(angles[view]||[-46,58,80])))
     camera.zoom=Math.min(controls.maxZoom,camera.right*2000/Math.max(span,span*.61*innerWidth/innerHeight))
     camera.updateProjectionMatrix()
     controls.update()

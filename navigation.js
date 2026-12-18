@@ -3,9 +3,10 @@ import * as T from './vendor/three.module.min.js'
 export function keyboard(camera,controls){
   const held=new Set()
   const up=new T.Vector3(0,1,0)
-  let last,frame
+  let last,frame,panTime=0
   function stop(){
     held.clear()
+    panTime=0
     cancelAnimationFrame(frame)
   }
   const enabled=()=>controls.enabled&&!document.querySelector('dialog[open]')
@@ -31,7 +32,9 @@ export function keyboard(camera,controls){
     const right=forward.clone().cross(up)
     const delta=forward.multiplyScalar(axis('w','s')).addScaledVector(right,axis('d','a'))
     const span=Math.min(camera.right-camera.left,camera.top-camera.bottom)/camera.zoom
-    controls.target.addScaledVector(delta.normalize(),dt*span*.645)
+    panTime=delta.lengthSq()?Math.min(3,panTime+dt):0
+    const speed=.82+.98*T.MathUtils.smoothstep(panTime,0,3)
+    controls.target.addScaledVector(delta.normalize(),dt*span*speed)
     camera.position.copy(controls.target).add(arm)
     const zoom=T.MathUtils.clamp(camera.zoom*Math.exp(axis('+','-')*dt*1.35),controls.minZoom,controls.maxZoom)
     const changed=zoom!==camera.zoom
@@ -62,6 +65,7 @@ export function keyboard(camera,controls){
   })
   addEventListener('keyup',event=>{
     held.delete(keyName(event))
+    if(![...held].some(k=>/^[wasd]$/.test(k)))panTime=0
     if(!held.size)stop()
   })
   addEventListener('blur',stop)
