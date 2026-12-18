@@ -63,6 +63,73 @@ async function start(){
   }
   const land=new T.Mesh(geo,material)
   scene.add(land)
+  // Trace every boundary vertex so the cut faces meet the relief exactly.
+  function solid(mesh,base){
+    const {widthSegments:w,heightSegments:h,width,height}=mesh.geometry.parameters
+    const top=mesh.geometry.attributes.position
+    const sides=new T.Group()
+    for(const [start,step,n,color] of [
+      [0,1,w,0x565852],[w,w+1,h,0x454943],
+      [top.count-1,-1,w,0x66665d],[h*(w+1),-w-1,h,0x77756a]
+    ]){
+      const points=[],indices=[]
+      for(let i=0;i<=n;i++){
+        const j=start+i*step,k=i*2
+        const x=top.getX(j),z=top.getZ(j)
+        points.push(x,top.getY(j),z,x,base,z)
+        if(i<n)indices.push(k,k+1,k+2,k+1,k+3,k+2)
+      }
+      const face=new T.BufferGeometry()
+      face.setAttribute('position',new T.Float32BufferAttribute(points,3))
+      face.setIndex(indices)
+      sides.add(new T.Mesh(face,new T.MeshBasicMaterial({color,side:T.DoubleSide})))
+    }
+    const floor=new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({color:0x454943,side:T.DoubleSide}))
+    floor.rotation.x=Math.PI/2
+    floor.position.y=base
+    sides.add(floor)
+    mesh.add(sides)
+  }
+  solid(land,-.45)
+
+  // Tile centres in UTM 32N, relative to the overview's centre in km.
+  async function locate(site){
+    controls.reset()
+    const preik=site==='preikestolen'
+    const centre=new T.Vector3(preik?-13.1:10.4,0,preik?-3.9:-8.2)
+    const row=Math.round((centre.z+18)*20)
+    const col=Math.round((centre.x+22.5)*20)
+    centre.y=land.scale.y*h[row*901+col]/1000
+    const start=camera.position.clone()
+    const end=new T.Vector3(0,100,.001)
+    const marker=document.createElement('div')
+    marker.className='locator'
+    marker.setAttribute('role','status')
+    marker.dataset.name=preik?'Preikestolen':'Kjerag'
+    document.body.append(marker)
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+    const begin=performance.now()
+    await new Promise(resolve=>{
+      function frame(now){
+        if(!marker.isConnected)return resolve()
+        const t=reduce?0:Math.min(1,Math.max(0,(now-begin-950)/1100))
+        const ease=t*t*(3-2*t)
+        controls.target.copy(centre).multiplyScalar(ease)
+        camera.position.copy(start).lerp(end,ease).add(controls.target)
+        camera.zoom=Math.pow(9,ease)
+        camera.updateProjectionMatrix()
+        controls.update()
+        camera.updateMatrixWorld()
+        const point=centre.clone().project(camera)
+        marker.style.left=(1+point.x)*50+'%'
+        marker.style.top=(1-point.y)*50+'%'
+        marker.style.setProperty('--size',Math.max(36,innerWidth*camera.zoom/(camera.right-camera.left))+'px')
+        if(now-begin<(reduce?1500:2250))requestAnimationFrame(frame)
+        else resolve()
+      }
+      requestAnimationFrame(frame)
+    })
+  }
   function draw(){renderer.render(scene,camera)}
   function resize(){
     const aspect=innerWidth/innerHeight
@@ -99,6 +166,10 @@ async function start(){
   function overview(){
     if(patch){
       scene.remove(patch)
+      patch.children[0].children.forEach(face=>{
+        face.geometry.dispose()
+        face.material.dispose()
+      })
       patch.geometry.dispose()
       patch.material.map.dispose()
       patch.material.dispose()
@@ -116,12 +187,16 @@ async function start(){
   for(const button of buttons)button.onclick=async()=>{
     buttons.forEach(b=>b.disabled=true)
     const label=button.textContent
-    button.textContent='…'
+    controls.enabled=false
+    const lock=[...document.querySelectorAll('nav button,input')]
+    lock.forEach(el=>el.disabled=true)
+    button.textContent=label+' …'
     try{
       const path='./detail/'+button.dataset.site
       const [bytes,texture]=await Promise.all([
         fetch(path+'.bin').then(r=>r.arrayBuffer()),
-        new T.TextureLoader().loadAsync(path+'.webp')
+        new T.TextureLoader().loadAsync(path+'.webp'),
+        locate(button.dataset.site)
       ])
       const heights=new Uint16Array(bytes)
       if(heights.length!==1001*1001)throw Error('Invalid 1 m tile')
@@ -131,6 +206,7 @@ async function start(){
       texture.colorSpace=T.SRGBColorSpace
       texture.anisotropy=4
       patch=new T.Mesh(surface,new T.MeshBasicMaterial({map:texture,side:T.DoubleSide}))
+      solid(patch,-.06)
       scene.add(patch)
       land.visible=false
       buttons.forEach(b=>b.hidden=true)
@@ -138,7 +214,7 @@ async function start(){
       const preik=button.dataset.site==='preikestolen'
       $('input').value=1
       $('input').dispatchEvent(new Event('input'))
-      controls.target.set(0,preik ? .36 : .72,0)
+      controls.target.set(0,preik ? .34 : .53,0)
       camera.position.copy(controls.target).add(preik?new T.Vector3(45,75,50):new T.Vector3(-45,85,-45))
       controls.maxZoom=600
       camera.zoom=(camera.right-camera.left)/Math.max(1.65,2.04*innerWidth/innerHeight)
@@ -150,6 +226,9 @@ async function start(){
       overview()
       alert('Unable to load 1 m terrain · Kunne ikke laste terrenget')
     }finally{
+      document.querySelector('.locator')?.remove()
+      controls.enabled=true
+      lock.forEach(el=>el.disabled=false)
       button.textContent=label
       buttons.forEach(b=>b.disabled=false)
     }

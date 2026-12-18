@@ -31,6 +31,8 @@ a{color:inherit}
 #places{position:fixed;top:calc(4% + clamp(68px,6vw,98px));left:4%}
 #places button{font-size:13px;padding:0 10px}
 [hidden]{display:none}
+ .locator{position:fixed;transform:translate(-50%,-50%);width:var(--size);height:var(--size);border:3px solid #ffcb55;border-radius:5px;background:#ffbb3326;box-shadow:0 0 0 2px #50321d99,0 0 0 8px #ffcb5533;font-size:0;pointer-events:none}
+.locator:after{content:attr(data-name);position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);background:#163832;color:white;font:600 14px system-ui;padding:6px 12px;border-radius:16px}
 </style>
 <header><div><small>Rogaland · 59° N</small><h1>Lysefjorden</h1></div><button id="lang">Norsk</button></header>
 <div id="places"><button data-site="preikestolen">Preikestolen · 1 m</button> <button data-site="kjerag">Kjerag · 1 m</button><button id="back" hidden>← Lysefjorden</button></div>
@@ -56,6 +58,6 @@ window.showFallback=function(){
   message.innerHTML='<button onclick="location.reload()">Retry 3D · Prøv igjen</button>'
 }
 setTimeout(window.showFallback,15000)
-import('./map.js?v=4').catch(function(error){console.error(error);window.showFallback()})
+import('./map.js?v=5').catch(function(error){console.error(error);window.showFallback()})
 </script>
 </html>
