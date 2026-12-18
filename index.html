@@ -65,6 +65,8 @@ header>div:first-child{text-shadow:0 0 5px #fffef7,0 0 12px #fffef7,0 0 20px #ff
 #tags span:before,#tags span:after{content:"";position:absolute;left:50%;transform:translateX(-50%);background:#fffbee;box-shadow:0 0 2px #132c28}
 #tags span:before{top:100%;width:1.5px;height:var(--rise)}
 #tags span:after{top:calc(100% + var(--rise) - 3px);width:6px;height:6px;border-radius:50%}
+#tags span.beyond{background:#445552ed;padding-left:24px}
+#tags span.beyond:after{content:'➜';background:none;box-shadow:none;left:7px;top:50%;width:auto;height:auto;transform:translateY(-50%) rotate(var(--angle))}
 @media(max-width:600px){#tags span{font-size:10px;padding:3px 6px}}
 #osm{position:fixed;bottom:3px;right:4%;background:#fffef7db;font-size:11px;border-radius:5px;padding:2px 5px}
 #elevations{position:fixed;inset:0;pointer-events:none}
@@ -120,6 +122,6 @@ window.showFallback=function(){
   message.innerHTML='<button onclick="location.reload()">Retry 3D · Prøv igjen</button>'
 }
 setTimeout(window.showFallback,15000)
-import('./map.js?v=30').catch(function(error){console.error(error);window.showFallback()})
+import('./map.js?v=31').catch(function(error){console.error(error);window.showFallback()})
 </script>
 </html>
