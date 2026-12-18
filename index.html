@@ -24,6 +24,8 @@ input{display:block;width:100%;accent-color:#24594d;margin:12px 0}
 dialog{max-width:min(450px,92vw);padding:24px;line-height:1.6}
 dialog::backdrop{background:#173d4055}
 a{color:inherit}
+#loading{position:fixed;bottom:24%;left:50%;transform:translateX(-50%);background:#fffef7;padding:10px 18px;border-radius:20px;pointer-events:none;white-space:nowrap;z-index:3}
+progress{accent-color:#24594d;width:105px;margin-left:10px}
 #message{position:fixed;top:16%;width:100%;text-align:center;pointer-events:none}
 @media(max-aspect-ratio:4/5){nav{top:auto;bottom:15%;flex-direction:row;right:50%;transform:translateX(50%)}}
 #preview{position:fixed;inset:0;margin:auto;width:80vw;height:60vh;object-fit:contain;pointer-events:none}
@@ -78,7 +80,7 @@ header>div:first-child{text-shadow:0 0 5px #fffef7,0 0 12px #fffef7,0 0 20px #ff
 </div><button id="lang">Norsk</button></header>
 <div id="places"><button data-site="preikestolen">Preikestolen · 1 m</button> <button data-site="kjerag">Kjerag · 1 m</button><button id="back" hidden>← Lysefjord</button></div>
 <img id="preview" src="./land.webp?v=4" alt="Lysefjord">
-<div id="message">Loading 3D…</div>
+<div id="message"></div><label id="loading"><span id="loadingLabel">Loading…</span><progress value="0" max="11"></progress></label>
 <nav><button id="plus">+</button><button id="minus">−</button><button id="home">↺</button></nav>
 <footer>
 <details><summary id="settings" aria-keyshortcuts="L" data-scale="1×"></summary><section>
@@ -104,7 +106,7 @@ header>div:first-child{text-shadow:0 0 5px #fffef7,0 0 12px #fffef7,0 0 20px #ff
 </footer>
 <a id="osm" hidden href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
 <dialog><b id="model"></b>
-<p><a href="./buildings.json" download>Buildings · simplified footprints</a> · <a href="./roads.json" download>Roads · © OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · 18 Dec 2026</p>
+<p><a href="./buildings.json" download>Buildings · simplified footprints</a> · <a href="./portals.json" download>Tunnel entrances</a> · <a href="./roads.json" download>Roads · © OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · 18 Dec 2026</p>
 <p>© Kartverket · <a href="https://ws.geonorge.no/stedsnavn/v1/">SSR</a> · <a href="https://kartkatalog.geonorge.no/no/metadata/d1422d17-6d95-4ef1-96ab-8af31744dd63">Turrutebasen</a> · 18 Dec 2026 · Clipped and reprojected · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 <p>Contains modified Copernicus Sentinel data (2025) · Sentinel-2, 17 August 2025 · 10 m</p><p>1 m · © <a href="https://www.kartverket.no/api-og-data/terrengdata">Kartverket</a> · Nasjonal høydemodell DTM, 2026</p>
 <p>Terrain produced using <a href="https://doi.org/10.5270/ESA-c5d3d65">Copernicus WorldDEM-30</a> © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p>
@@ -114,9 +116,10 @@ header>div:first-child{text-shadow:0 0 5px #fffef7,0 0 12px #fffef7,0 0 20px #ff
 window.showFallback=function(){
   const message=document.getElementById('message')
   if(!message)return
+  document.querySelector('#loading').hidden=true
   message.innerHTML='<button onclick="location.reload()">Retry 3D · Prøv igjen</button>'
 }
 setTimeout(window.showFallback,15000)
-import('./map.js?v=27').catch(function(error){console.error(error);window.showFallback()})
+import('./map.js?v=28').catch(function(error){console.error(error);window.showFallback()})
 </script>
 </html>

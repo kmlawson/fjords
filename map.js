@@ -1,5 +1,6 @@
-import {buildings} from './buildings.js'
-import {roads} from './roads.js?v=3'
+import {structures} from './structures.js'
+import {buildings} from './buildings.js?v=2'
+import {roads} from './roads.js?v=4'
 import {fleet} from './boats.js'
 import {labels} from './layers.js?v=3'
 import {surfaceGLSL,scenery,origin} from './landscape.js?v=7'
@@ -12,6 +13,7 @@ const $=s=>document.querySelector(s)
 function translate(nb){
   document.documentElement.lang=nb?'nb':'en'
   const strings={
+    loadingLabel:['Loading…','Laster…'],
     lang:['Norsk','English'], settings:['Layers & Settings','Kartlag og innstillinger'], info:['Map data','Kartdata'],
     contourLabel:['Contours','Høydekurver'],
     plainLabel:['No Enhancement','Uten forbedring'],
@@ -92,11 +94,15 @@ async function start(){
   controls.minZoom=.6
   controls.maxZoom=160
   controls.zoomToCursor=true
+  const bar=$('#loading progress')
+  function done(){
+    if(++bar.value===bar.max)$('#loading').hidden=true
+  }
   const [data,map,shore]=await Promise.all([
     fetch('./height.bin').then(r=>r.arrayBuffer()),
     new T.TextureLoader().loadAsync('./surface.webp?v=3'),
     new T.TextureLoader().loadAsync('./smooth-shore.png')
-  ])
+  ].map(p=>p.then(value=>{done();return value})))
   const h=new Uint16Array(data)
   const geo=new T.PlaneGeometry(45,36,900,720)
   if(h.length!==geo.attributes.position.count)throw Error('Invalid grid')
@@ -139,8 +145,8 @@ async function start(){
   grain.minFilter=T.LinearMipmapLinearFilter
   grain.magFilter=T.LinearFilter
   grain.needsUpdate=true
-  const drawBuildings=buildings(scene,draw)
-  const roadLayer=roads(scene,draw)
+  const drawBuildings=buildings(scene,draw,done)
+  const roadLayer=roads(scene,draw,done)
   const drawLabels=labels(camera)
   const drawHeights=contourLabels(camera)
   $('#labels').onchange=draw
@@ -177,6 +183,7 @@ async function start(){
   }
   const land=new T.Mesh(geo,material)
   scene.add(land)
+  const showStructures=structures(land,draw,done)
   // Trace every boundary vertex so the cut faces meet the relief exactly.
   function solid(mesh,base){
     const {widthSegments:w,heightSegments:h,width,height}=mesh.geometry.parameters
@@ -281,7 +288,7 @@ async function start(){
   requestAnimationFrame(animate)
   function draw(){
     boats(moving()&&!patch,0)
-    roadLayer.update(patch||land)
+    roadLayer.update(patch||land,showStructures(!patch&&enhanced.value&&$('#roads').checked))
     drawBuildings(patch||land,enhanced.value)
     renderScenery?.(patch||land,enhanced.value&&controls.enabled,$('#trees').checked)
     renderer.render(scene,camera)
@@ -321,7 +328,7 @@ async function start(){
         renderScenery=scenery(scene,camera,tex.image)
         draw()
       }
-    }).catch(error=>console.warn('Optional terrain layer unavailable',name,error))
+    }).catch(error=>console.warn('Optional terrain layer unavailable',name,error)).finally(done)
   }
   $('#plain').onchange=e=>{
     motion.disabled=$('#trees').disabled=e.target.checked
@@ -444,6 +451,14 @@ async function start(){
     }
   }
   const view=new URLSearchParams(location.search).get('view')
+  if(view==='bridge'){
+    controls.target.set(-18.514,.045,2.881)
+    camera.position.copy(controls.target).add(new T.Vector3(-65,33,50))
+    camera.zoom=camera.right*2/Math.max(.96,.66*innerWidth/innerHeight)
+    camera.updateProjectionMatrix()
+    controls.update()
+    draw()
+  }
   buttons.find(button=>button.dataset.site===view)?.click()
   for(const [id,factor] of [['plus',1.5],['minus',1/1.5]]){
     $('#'+id).onclick=()=>{

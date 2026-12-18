@@ -93,7 +93,7 @@ function lineLayer(hiking){
   return line
 }
 
-export function roads(scene,draw){
+export function roads(scene,draw,done){
   const layers=['roads','trails'].map(id=>{
     const toggle=document.querySelector('#'+id),hiking=id==='trails'
     const line=lineLayer(hiking)
@@ -115,20 +115,25 @@ export function roads(scene,draw){
       }
       draw()
     }
-    if(toggle.checked)queueMicrotask(toggle.onchange)
+    if(toggle.checked)queueMicrotask(()=>toggle.onchange().finally(hiking?()=>{}:done))
+    else if(!hiking)done()
     return state
   })
-  return {update(mesh){
+  const modeled=new WeakMap()
+  return {update(mesh,bridge){
     for(const {line,toggle,hiking,data,cache} of layers){
       line.visible=!!data&&toggle.checked
       if(!hiking)document.querySelector('#osm').hidden=!line.visible
       if(!line.visible)continue
-      if(!cache.has(mesh)){
-        const geometry=drape(mesh,data,hiking)
-        cache.set(mesh,geometry)
+      const useDeck=bridge&&!hiking
+      const active=useDeck?modeled:cache
+      if(!active.has(mesh)){
+        const lines=useDeck?data.filter(([, , ,p])=>!(p[0]===3799&&p[1]===20637&&p[2]===3812)):data
+        const geometry=drape(mesh,lines,hiking)
+        active.set(mesh,geometry)
         mesh.geometry.addEventListener('dispose',()=>geometry.dispose())
       }
-      line.geometry=cache.get(mesh)
+      line.geometry=active.get(mesh)
       line.scale.y=mesh.scale.y
       line.material.uniforms.viewport.value.set(innerWidth,innerHeight)
     }

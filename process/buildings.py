@@ -5,6 +5,8 @@ from urllib.parse import urlencode
 import json,math
 from rasterio.warp import transform
 from shapely.geometry import Polygon
+from shapely.ops import polygonize
+from shapely.geometry import LineString
 import numpy as np
 
 path=Path('sources/buildings.json')
@@ -14,8 +16,22 @@ if not path.exists():
     path.write_bytes(urlopen(req).read())
 data=json.loads(path.read_text())
 assert 'remark' not in data
+relations=Path('sources/relations.json')
+if not relations.exists():
+    query='[out:json][timeout:90];rel["building"](58.78,6.0,59.16,6.86);out geom;'
+    req=Request('https://overpass-api.de/api/interpreter?'+urlencode({'data':query}),headers={'User-Agent':'LysefjordTerrain/1.0 (https://github.com/kmlawson/fjords)'})
+    relations.write_bytes(urlopen(req).read())
+multi=json.loads(relations.read_text())
+assert 'remark' not in multi
+ways=list(data['elements'])
+known={w['id'] for w in ways if w['geometry'][0]==w['geometry'][-1]}
+for relation in multi['elements']:
+    outer=[m for m in relation['members'] if m['role']=='outer' and m['type']=='way' and m['ref'] not in known]
+    lines=[LineString([(p['lon'],p['lat']) for p in m['geometry']]) for m in outer]
+    for polygon in polygonize(lines):
+        ways.append(dict(tags=relation['tags'],geometry=[dict(lon=x,lat=y) for x,y in polygon.exterior.coords]))
 out=[]
-for way in data['elements']:
+for way in ways:
     tags=way['tags']
     if tags['building'] in ['no','ruins','construction','demolished'] or tags.get('location')=='underground':continue
     lat,lon=zip(*[(p['lat'],p['lon']) for p in way['geometry']])

@@ -22,7 +22,7 @@ function geometry(roof){
   return geo
 }
 
-export function buildings(scene,draw){
+export function buildings(scene,draw,done){
   const toggle=document.querySelector('#buildings')
   const group=new T.Group()
   scene.add(group)
@@ -70,7 +70,7 @@ export function buildings(scene,draw){
     }
   }
   toggle.onchange=draw
-  fetch('./buildings.json').then(r=>r.json()).then(json=>{
+  fetch('./buildings.json?v=2').then(r=>r.json()).then(json=>{
     data=json.buildings
     for(const part of ['walls','gable','flat']){
       const batch=new T.InstancedMesh(geometry(part),new T.MeshBasicMaterial({vertexColors:true}),data.length)
@@ -78,7 +78,7 @@ export function buildings(scene,draw){
       group.add(batch)
     }
     draw()
-  }).catch(error=>{console.warn(error);toggle.checked=false;toggle.disabled=true})
+  }).catch(error=>{console.warn(error);toggle.checked=false;toggle.disabled=true}).finally(done)
   return (mesh,enhanced)=>{
     group.visible=!!data&&toggle.checked&&enhanced
     toggle.disabled=!enhanced
