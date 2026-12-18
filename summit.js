@@ -203,6 +203,58 @@ function bolt(parent,sample,rug){
     })
   })
 }
+// Visitors at the southern lip. Feet hang from separate knee pivots.
+function cliffVisitors(g,sample,update){
+  function cameraPose(person,seed,seated){
+    const {root,arms}=person
+    const device=group(root)
+    box(device,0x21272b,0,0,0,.21,.113,.022)
+    box(device,0x6892af,0,0,-.013,.19,.09,.005)
+    part(device,0x0f161d,-.067,.023,.013,.022,.022,.008)
+    const hip=seated?.18:.87
+    const period=13+seed*2.1
+    update.push(t=>{
+      const clock=t+seed*3.17
+      const round=Math.floor(clock/period)
+      const random=.5+.5*Math.sin(472*seed+round*141.35)
+      const s=clock%period-(period-5.2)*random
+      const lift=smooth(s,0,.85)-smooth(s,3.1+random,4.1+random)
+      const pitch=-1.96*lift
+      device.visible=lift>.13
+      device.position.set(0,hip+.44-.525*Math.cos(pitch)-.109*Math.sin(pitch),-.525*Math.sin(pitch)+.109*Math.cos(pitch))
+      arms.forEach((arm,i)=>{
+        arm.rotation.order='YXZ'
+        arm.rotation.x=pitch
+        arm.rotation.y=(i?-1:1)*.37*lift
+      })
+    })
+  }
+  for(const [i,[x,z,yaw,color]] of [
+    [534,473,-.63,0x366991],[540,477,-.22,0xdf762e],
+    [542,478,-.07,0x2e8884],[543,478,.15,0xa34062]
+  ].entries()){
+    const person=visitor(g,color,'sit',i%2?0xca936b:0xe9b287)
+    const {root,legs}=person
+    root.position.set(x,sample(x,z)-.054,z)
+    root.rotation.y=yaw
+    legs.forEach((leg,j)=>{
+      leg.clear()
+      rod(leg,0x263446,[0,0,0],[0,0,.41],.093)
+      const shin=group(leg,0,0,.41)
+      rod(shin,0x263446,[0,0,0],[0,-.435,.012],.075)
+      part(shin,0x392e25,0,-.45,.062,.085,.067,.145)
+      update.push(t=>{shin.rotation.x=-.13+.16*Math.sin(t*(1.8+i*.19)+i*4+j*Math.PI)})
+    })
+    if(i!==2)cameraPose(person,i+1,true)
+  }
+  for(const [i,[x,z,yaw,color]] of [[535,456,.25,0xbe4533],[544,470,-.2,0x447958],[534,466,.74,0xc79a31]].entries()){
+    const person=visitor(g,color)
+    person.root.position.set(x,sample(x,z),z)
+    person.root.rotation.y=yaw
+    cameraPose(person,5+i,false)
+  }
+}
+
 function picnic(g,sample,x,z,angle,color,occupied=true){
   const y=sample(x,z)
   const rug=group(g,x,y+.046,z)
@@ -225,8 +277,27 @@ function picnic(g,sample,x,z,angle,color,occupied=true){
   return rug
 }
 
-function jumper(g,x,y,z,offset,color,flight=false){
+// Animation keyframes in seconds and local metres, relative to the lip.
+// The wingsuit sweeps west, banks across the apron and turns out to the fjord.
+const glide=[
+  [0,0,0,0],[1,0,-10,4],[3,-14,-57,38],[6,-83,-161,127],
+  [10,-248,-241,222],[13,-363,-317,290],[15,-377,-393,337],
+  [17,-316,-462,383],[21,-143,-513,466],[25,41,-554,543],
+  [28,164,-599,603],[30,216,-644,648],[32,232,-685,694],
+  [34,233,-707,720],[39,206,-742,763],[46,142,-766,819]
+]
+const freefall=[
+  [0,0,0,0],[1,0,-8,4],[3,-8,-49,41],[6,-34,-150,147],
+  [10,-71,-309,340],[14,-110,-477,555],[16,-126,-554,651],
+  [18,-137,-605,712],[20,-142,-628,735],[26,-172,-679,786],[33,-219,-725,843]
+]
+function trajectory(frames){
+  const track=new T.CubicInterpolant(frames.map(p=>p[0]),frames.flatMap(p=>p.slice(1)),3)
+  return t=>{const [x,z,drop]=track.evaluate(t);return new V(x,-drop,z)}
+}
+function jumper(g,x,y,z,offset,color,flight=false,reach=1){
   const {root,arms,legs}=visitor(g,color,'jump')
+  if(flight)g.userData.flyer=root
   const chute=group(g)
   if(flight){
     const fabric=new T.BufferGeometry()
@@ -239,24 +310,28 @@ function jumper(g,x,y,z,offset,color,flight=false){
     cell.rotation.z=-i*.17
     if(i%2)rod(chute,0x41464c,[Math.sign(i)*.24,1.33,0],[i*.57,5.8-i*i*.05,0],.012)
   }
+  const path=trajectory((flight?glide:freefall).map(([t,x,z,d])=>[t,x,z*reach,d]))
+  const end=flight?46:33,deploy=flight?31:16
   return t=>{
-    const a=(t+offset)%29
-    const open=smooth(a,5.9,7.3)
-    const drop=4.5*Math.min(a,6.6)**2+Math.max(0,a-6.6)*8
-    root.visible=a<25
-    root.position.set(x-1.8*a,y-drop,z-(offset===0?16:8)*a)
+    const a=(t+offset)%(end+17)
+    root.visible=a<end
+    if(!root.visible){chute.visible=false;return}
+    const open=smooth(a,deploy,deploy+2.1)
+    const pos=path(a),before=path(a-.35),after=path(a+.35)
+    const velocity=after.clone().sub(before)
+    const turn=pos.clone().sub(before).cross(after.clone().sub(pos)).y
+    const bank=flight?T.MathUtils.clamp(turn*.009,-.82,.82):0
+    const pitch=Math.atan2(-velocity.y,Math.hypot(velocity.x,velocity.z))
+    const flying=smooth(a,0,1.6)*(1-open)
+    root.position.set(x+pos.x,y+pos.y+.24*Math.sin(Math.PI*Math.min(a,1)),z+pos.z)
     root.rotation.order='YXZ'
-    root.rotation.y=Math.PI+.2
-    root.rotation.x=-1.3*smooth(a,0,1)*(1-open)
-    if(flight){
-      root.position.x-=Math.min(a,7)*9
-      root.position.z-=Math.min(a,7)*25
-      root.rotation.y=Math.PI+.34
-    }
-    chute.visible=root.visible&&open>0
+    root.rotation.y=Math.atan2(velocity.x,velocity.z)
+    root.rotation.x=(Math.PI/2+pitch*(flight?.86:.29))*flying
+    root.rotation.z=-bank*flying
+    chute.visible=open>0
     chute.position.copy(root.position)
     chute.rotation.y=root.rotation.y
-    chute.scale.setScalar(open)
+    chute.scale.set(open,Math.sqrt(open),open)
     arms.forEach((arm,i)=>{
       arm.rotation.z=(i?1:-1)*(1.28+1.34*open)
       legs[i].rotation.z=(i?1:-1)*.25
@@ -654,12 +729,12 @@ export function summits(scene,land,camera,time,refresh,shore,trails){
         walk??=florli(stairsGroup,height)
         walk(time.value,span)
       }
-      air.visible=nearby(32650,9650,700,span)
+      air.visible=nearby(32650,9650,1200,span)
       if(air.visible){
         jumps??=[false,true].map((flight,i)=>{
           const g=group(air),x=32650+i*27
-          const move=jumper(g,x,height(x,9750),9750,0,i?0xffcb35:0xe74421,flight)
-          return t=>{const a=(t+10+i*36)%83;g.visible=a<25;if(g.visible)move(a)}
+          const move=jumper(g,x,height(x,9750),9750,0,i?0xffcb35:0xe74421,flight,flight?1.18:1)
+          return t=>{const a=(t+10+i*51)%106;g.visible=a<(flight?46:33);if(g.visible)move(a)}
         })
         jumps.forEach(fn=>fn(time.value))
       }
@@ -699,7 +774,7 @@ export function summits(scene,land,camera,time,refresh,shore,trails){
         photographer.root.rotation.y=Math.PI+1.065
         photographer.arms.forEach(arm=>arm.rotation.x=-1.9)
         box(photographer.root,0x262b2e,0,1.53,.44,.25,.16,.14)
-        for(const [x,z,t,col] of [[250,403,1.2,0xff5028],[255,406,7.6,0x23bdd2],[260,410,19,0xeebd23]])
+        for(const [x,z,t,col] of [[250,403,1.2,0xff5028],[255,406,7.6,0x23bdd2],[260,411,19,0xeebd23]])
           update.push(jumper(g,x,sample(x,z),z,t,col,t===7.6))
         cascade(g,sample,[[-56,326],[-54,313],[-51,300],[-48,292],[-43,282],[-40,273],[-37,256],[-35,238],[-28,225],...runout],2.35,time)
       }else{
@@ -707,7 +782,7 @@ export function summits(scene,land,camera,time,refresh,shore,trails){
         picnic(g,sample,541,466,-.61,0x326789)
         picnic(g,sample,530,463,-.22,0x375d88)
         picnic(g,sample,539,457,.2,0xc08a45)
-        for(const [x,z,angle,color] of [[539,474,.16,0x277796],[541,474,-.25,0xd9862e],[532,468,-.65,0x68639c]]){
+        for(const [x,z,angle,color] of [[538,473,.16,0x277796],[541,473,-.25,0xd9862e],[532,468,-.65,0x68639c]]){
           const prone=visitor(g,color)
           const [dx,dz]=[Math.sin(angle),Math.cos(angle)]
           prone.root.position.set(x,sample(x,z)+.25,z)
@@ -716,13 +791,13 @@ export function summits(scene,land,camera,time,refresh,shore,trails){
           prone.root.rotation.x=Math.PI/2-Math.atan((sample(x+dx*1.6,z+dz*1.6)-sample(x,z))/1.6)
           prone.arms.forEach((arm,i)=>arm.rotation.z=(i?1:-1)*2.62)
         }
-        const hiker=visitor(g,0xbe4533)
-        hiker.root.position.set(535,sample(535,456),456)
+        cliffVisitors(g,sample,update)
       }
       cache[key]={g,update}
     }
     const {g,update}=cache[key]
     g.visible=true
+    patch.userData.flyer=g.userData.flyer
     g.scale.set(.001,.001*patch.scale.y,.001)
     for(const fn of update)fn(time.value)
   }

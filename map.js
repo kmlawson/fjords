@@ -389,7 +389,7 @@ async function start(){
         drawBuildings=module.buildings(scene,refresh,roadLayer.paint)
       })
       if(enhancedOn&&(patch||width<4.8))once('scenes',async()=>{
-        const module=await import('./summit.js?v=5')
+        const module=await import('./summit.js?v=6')
         summit=module.summits(scene,land,camera,clockWater,refresh,shore,roadLayer.layers[1])
         refresh()
       })
@@ -440,7 +440,18 @@ async function start(){
     clockWater.value+=dt
     summit?.(patch,enhanced.value)
     boats?.(!patch&&span()<12,dt)
-    if(following&&!patch){
+    if(following?.flight&&patch&&enhanced.value){
+      const flyer=patch.userData.flyer
+      if(flyer?.visible){
+        flyer.getWorldPosition(following.position)
+        camera.position.sub(controls.target).add(following.position)
+        controls.target.copy(following.position)
+        draw()
+        return
+      }
+      if(flyer)following=null
+    }
+    if(following&&!patch&&!following.flight){
       camera.position.sub(controls.target).add(following.position)
       controls.target.copy(following.position)
       draw()
@@ -700,16 +711,23 @@ async function start(){
   }
   const scenes={
     bolt:[475.7,981.70,406.75,11,87.5,64,48.5],
+    rim:[541,602.35,477,12,25,28,90],
     picnic:[536,603,463,42,57,65,70],
-    jump:[235,794,335,115,-51,27,-90],
+    jump:[111,840,209,24,-31,24,-90],
     falls:[-138,485,112,1850,-54,36,-90]
   }
   function visit(id){
     if(!patch||!Object.hasOwn(scenes,id))return
+    following=id==='jump'?{flight:true,position:new T.Vector3()}:null
     const [x,y,z,span,east,up,south]=scenes[id]
-    controls.target.set((x-500)/1000,y/1000*patch.scale.y,(z-(id==='picnic'?500:100))/1000)
-    if(patch.userData.corner)controls.target.add(id==='picnic'?new T.Vector3(1.3,0,.3):new T.Vector3(-1.4,0,.7))
+    controls.target.set((x-500)/1000,y/1000*patch.scale.y,(z-(['picnic','rim'].includes(id)?500:100))/1000)
+    if(patch.userData.corner)controls.target.add(['picnic','rim'].includes(id)?new T.Vector3(1.3,0,.3):new T.Vector3(-1.4,0,.7))
     camera.position.copy(controls.target).add(new T.Vector3(east,up,south))
+    if(following?.flight&&patch.userData.flyer){
+      const arm=camera.position.clone().sub(controls.target)
+      patch.userData.flyer.getWorldPosition(controls.target)
+      camera.position.copy(controls.target).add(arm)
+    }
     camera.zoom=Math.min(controls.maxZoom,camera.right*2000/(span*Math.max(1,innerWidth/innerHeight*.69)))
     camera.updateProjectionMatrix()
     controls.update()
@@ -749,11 +767,11 @@ async function start(){
   controls.addEventListener('change',share)
   $('#scale').addEventListener('input',share)
   addEventListener('pagehide',()=>clearTimeout(ticket))
+  controls.addEventListener('start',()=>{following=null})
+  addEventListener('keydown',e=>{if(/^[wasd]$/i.test(e.key))following=null})
   if(!valid&&['rib','ferry','oanes','lysebotn'].includes(view)&&motion.checked){
     ensureBoats()
     following=boats.views[view]
-    controls.addEventListener('start',()=>{following=null})
-    addEventListener('keydown',e=>{if(/^[wasd]$/i.test(e.key))following=null})
     boats(true,0)
     controls.target.copy(following.position)
     camera.position.copy(controls.target).add(new T.Vector3(-46,36,80))
@@ -764,7 +782,7 @@ async function start(){
     draw()
   }
   const architecture={
-    goats:[9052,14871,30],seals:[11210,13343,17],florli:[23587,11891,72],kallali:[21950,12100,1450],jumps:[32632,9590,180],
+    goats:[9052,14871,30],seals:[11210,13343,17],florli:[23587,11891,72],kallali:[21950,12100,1450],jumps:[32579,9441,180],
     lake:[5900,2737,1550],ross:[18823,21419,93],rossdalen:[18010,21420,4300],farms:[3800,23200,880],tractor:[3605,23165,106],forsandkirke:[3836,23325,88],hengjanefossen:[11905,12805,155],kjeragfossen:[32210,9430,1920],stream:[9051,14904,88],
     songesand:[17303,10964,323],basecamp:[6527,13430,107],parking:[6531,13377,310],hytte:[6541,13525,110],
     lookout:[36302,8374,81],dirdal:[8786,31783,92],wharf:[8186,30812,132],
@@ -783,7 +801,7 @@ async function start(){
     const y=(h[k]+a*(h[k+1]-h[k])+b*(h[k+901]-h[k])+Math.max(0,a+b-1)*(h[k]-h[k+1]-h[k+901]+h[k+902]))/1000
     controls.target.set(x/1000-22.5,y+.005,z/1000-18)
     if(view==="kjeragfossen")controls.target.y=.48
-    if(view==="jumps")controls.target.y=.792
+    if(view==="jumps")controls.target.y=.677
     const angles={goats:[85,49,47],florli:[-76,86,-40],kallali:[-24,55,-90],jumps:[-40,24,-95],ross:[95,34,12],rossdalen:[0,110,40],church:[-48,32,75],forsandkirke:[-75,34,-65],hengjanefossen:[48,33,87],stream:[90,22,-18],kjeragfossen:[-24,74,-92],songesand:[-12,37,93],basecamp:[54,39,83],parking:[10,125,37],hytte:[58,43,87],switchbacks:[16,75,-80],lookout:[-24,47,-90],dirdal:[-12,54,-90],wharf:[-36,31,-93],frafjord:[-89,90,-15],marina:[95,43,-23],village:[94,52,-23]}
     camera.position.copy(controls.target).add(new T.Vector3(...(angles[view]||[-46,58,80])))
     camera.zoom=Math.min(controls.maxZoom,camera.right*2000/Math.max(span,span*.61*innerWidth/innerHeight))
@@ -799,7 +817,7 @@ async function start(){
     controls.update()
     draw()
   }
-  const tile=initialScene?(initialScene==='picnic'?'preikestolen':'kjerag'):view
+  const tile=initialScene?(['picnic','rim'].includes(initialScene)?'preikestolen':'kjerag'):view
   const detail=buttons.find(button=>button.dataset.site===tile)
   if(detail)detail.click()
   else restore()
