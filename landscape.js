@@ -218,7 +218,7 @@ export function scenery(scene,camera,image){
   })
   const obj=new T.Object3D(),point=new T.Vector3(),tint=new T.Color()
   let previous=''
-  return (mesh,on,trees,cleared)=>{
+  return (mesh,on,trees,cleared,buildings)=>{
     const close=!!mesh.userData.coords
     const span=(camera.right-camera.left)/camera.zoom
     const show=on&&trees&&(close||span<7)
@@ -236,7 +236,7 @@ export function scenery(scene,camera,image){
       if(close||(Math.abs(point.x)<1+1.5/span&&Math.abs(point.y)<1+margin*camera.zoom/(camera.top-camera.bottom)))cells.push(y*width+x)
     }
     const detail=span<1.8
-    const key=[mesh.id,scale,trees,!!cleared,detail,mesh.material.vertexColors,mesh.geometry.attributes.color?.version,...cells].join('/')
+    const key=[mesh.id,scale,trees,!!cleared,!!buildings,detail,mesh.material.vertexColors,mesh.geometry.attributes.color?.version,...cells].join('/')
     if(previous===key)return
     previous=key
     for(const b of batches)b.count=0
@@ -269,7 +269,8 @@ export function scenery(scene,camera,image){
         obj.scale.set(.68+rand()*.54,1,.74+rand()*.49).multiplyScalar(size*.001)
         obj.updateMatrix()
         const brightness=.68+.59*rand()
-        if(cleared?.has(Math.floor((left+x)*250)+12000*Math.floor((top+y)*250)))continue
+        const clearanceCell=Math.floor((left+x)*250)+12000*Math.floor((top+y)*250)
+        if(cleared?.has(clearanceCell)||buildings?.has(clearanceCell))continue
         batch.setMatrixAt(batch.count,obj.matrix)
         if(mesh.material.vertexColors)tint.fromBufferAttribute(mesh.geometry.attributes.color,k/3)
         else tint.setRGB(1,1,1)

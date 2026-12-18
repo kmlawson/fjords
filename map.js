@@ -1,9 +1,9 @@
 import {structures} from './structures.js?v=6'
-import {buildings} from './buildings.js?v=3'
+import {buildings} from './buildings.js?v=4'
 import {roads} from './roads.js?v=10'
 import {fleet} from './boats.js?v=3'
 import {labels} from './layers.js?v=5'
-import {surfaceGLSL,scenery,origin} from './landscape.js?v=12'
+import {surfaceGLSL,scenery,origin} from './landscape.js?v=13'
 import {contours,contourLabels} from './contours.js?v=3'
 import {sunlight} from './sunlight.js'
 import {keyboard} from './navigation.js?v=3'
@@ -92,7 +92,7 @@ async function start(){
   controls.saveState()
   controls.maxPolarAngle=Math.PI*.48
   controls.minZoom=.6
-  controls.maxZoom=160
+  controls.maxZoom=820
   controls.zoomToCursor=true
   const bar=$('#loading progress')
   function done(){
@@ -330,7 +330,7 @@ async function start(){
     roadLayer.update(patch||land,showStructures(!patch&&enhanced.value&&$('#roads').checked))
     drawBuildings(patch||land,enhanced.value)
     if(moving()&&!patch)$('#osm').hidden=false
-    renderScenery?.(patch||land,enhanced.value&&controls.enabled,$('#trees').checked,roadLayer.cleared)
+    renderScenery?.(patch||land,enhanced.value&&controls.enabled,$('#trees').checked,roadLayer.cleared,$('#buildings').checked ? drawBuildings.cells : null)
     renderer.render(scene,camera)
     drawLabels(patch||land,controls.enabled&&$("#labels").checked)
     drawHeights(patch||land,controls.enabled)
@@ -424,7 +424,7 @@ async function start(){
     land.visible=true
     buttons.forEach(b=>b.hidden=false)
     $('#back').hidden=true
-    controls.maxZoom=160
+    controls.maxZoom=820
     controls.reset()
     light()
   }
@@ -502,6 +502,21 @@ async function start(){
     camera.position.copy(controls.target).add(new T.Vector3(-46,36,80))
     controls.maxZoom=820
     camera.zoom=camera.right*2/(view==='ferry' ? .09 : .125)
+    camera.updateProjectionMatrix()
+    controls.update()
+    draw()
+  }
+  const architecture={
+    schools:[535,9050,370],fjelltun:[463,9110,190],church:[1075,9247,110],
+    steelworks:[805,10023,390],hotel:[1074,10012,105],lodge:[36130,7454,156],
+    chapel:[36995,7085,87],lauvvik:[1332,23944,134],'oanes-quay':[2513,22722,128]
+  }
+  if(Object.hasOwn(architecture,view)){
+    const [x,z,span]=architecture[view]
+    const y=h[Math.round(z/50)*901+Math.round(x/50)]/1000
+    controls.target.set(x/1000-22.5,y+.005,z/1000-18)
+    camera.position.copy(controls.target).add(new T.Vector3(-46,58,80))
+    camera.zoom=Math.min(controls.maxZoom,camera.right*2000/Math.max(span,span*.61*innerWidth/innerHeight))
     camera.updateProjectionMatrix()
     controls.update()
     draw()

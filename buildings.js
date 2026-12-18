@@ -1,3 +1,4 @@
+import {landmarks} from './landmarks.js'
 import * as T from './vendor/three.module.min.js'
 import {origin} from './landscape.js'
 
@@ -77,7 +78,7 @@ export function buildings(scene,draw,done,paint){
   const toggle=document.querySelector('#buildings')
   const group=new T.Group()
   scene.add(group)
-  let data,last
+  let data,last,special,custom
   const obj=new T.Object3D(),color=new T.Color()
   function build(mesh){
     const {width,height,widthSegments:w,heightSegments:h}=mesh.geometry.parameters
@@ -99,7 +100,19 @@ export function buildings(scene,draw,done,paint){
       batch.setMatrixAt(batch.count,obj.matrix)
       batch.setColorAt(batch.count++,color.set(paint))
     }
-    for(const [east,south,l,d,angle,kind,floors,shape,cue] of data){
+    if(special){
+      scene.remove(special)
+      special.geometry.dispose()
+      special.material.dispose()
+      special=null
+    }
+    if(width>1){
+      special=landmarks(data,custom,sample,width,height)
+      scene.add(special)
+    }
+    for(const [index,entry] of data.entries()){
+      if(special&&custom[index])continue
+      const [east,south,l,d,angle,kind,floors,shape,cue]=entry
       const x=east/1000-west,y=south/1000-north
       if(x<=0||y<=0||x>=width||y>=height)continue
       const shed=/garage|shed|boathouse|auxiliary/.test(kind)
@@ -138,8 +151,23 @@ export function buildings(scene,draw,done,paint){
     }
   }
   toggle.onchange=draw
-  fetch('./buildings.json?v=3').then(r=>r.json()).then(json=>{
+  fetch('./buildings.json?v=4').then(r=>r.json()).then(json=>{
     data=json.buildings
+    custom=json.landmarks||{}
+    const cells=new Set()
+    for(const index of Object.keys(custom)){
+      const [x,z,,,angle]=data[index]
+      const ring=custom[index][2]
+      const l=2*Math.max(...ring.map(p=>Math.abs(p[0]))),d=2*Math.max(...ring.map(p=>Math.abs(p[1])))
+      const c=Math.cos(angle),s=Math.sin(angle)
+      const r=Math.ceil(Math.hypot(l,d)/8)+2
+      for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){
+        const u=i*4+2-x%4,v=j*4+2-z%4
+        if(Math.abs(u*c-v*s)>l/2+4||Math.abs(u*s+v*c)>d/2+4)continue
+        cells.add(Math.floor(x/4)+i+12000*(Math.floor(z/4)+j))
+      }
+    }
+    render.cells=cells
     paint.setBuildings(data)
     for(const part of ['walls','gable','flat','hip','stack']){
       const batch=new T.InstancedMesh(geometry(part),material(part),data.length*(part==='stack'?2:1))
@@ -148,12 +176,14 @@ export function buildings(scene,draw,done,paint){
     }
     draw()
   }).catch(error=>{console.warn(error);toggle.checked=false;toggle.disabled=true}).finally(done)
-  return (mesh,enhanced)=>{
+  function render(mesh,enhanced){
     group.visible=!!data&&toggle.checked&&enhanced
+    if(special)special.visible=group.visible
     toggle.disabled=!enhanced
     if(!group.visible)return
     const key=mesh.id+':'+mesh.scale.y
     if(key!==last){build(mesh);last=key}
     document.querySelector('#osm').hidden=false
   }
+  return render
 }
