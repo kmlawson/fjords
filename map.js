@@ -181,6 +181,11 @@ async function start(){
       patch.material.dispose()
       patch=null
     }
+    if(new URLSearchParams(location.search).has('view')){
+      const url=new URL(location.href)
+      url.searchParams.delete('view')
+      history.replaceState(null,'',url)
+    }
     land.visible=true
     buttons.forEach(b=>b.hidden=false)
     $('#back').hidden=true
@@ -216,7 +221,11 @@ async function start(){
       scene.add(patch)
       land.visible=false
       buttons.forEach(b=>b.hidden=true)
+      $('#back').textContent='← Lysefjorden  /  '+label
       $('#back').hidden=false
+      const url=new URL(location.href)
+      url.searchParams.set('view',button.dataset.site)
+      history.replaceState(null,'',url)
       const preik=button.dataset.site==='preikestolen'
       $('input').value=1
       $('input').dispatchEvent(new Event('input'))
@@ -239,6 +248,8 @@ async function start(){
       buttons.forEach(b=>b.disabled=false)
     }
   }
+  const view=new URLSearchParams(location.search).get('view')
+  buttons.find(button=>button.dataset.site===view)?.click()
   for(const [id,factor] of [['plus',1.5],['minus',1/1.5]]){
     $('#'+id).onclick=()=>{
       camera.zoom=T.MathUtils.clamp(camera.zoom*factor,controls.minZoom,controls.maxZoom)
