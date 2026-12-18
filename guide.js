@@ -10,50 +10,101 @@ const photos=[
   [41,9263,13773,'Across the plateau','Over fjellplatået'],
   [46,9505,13898,'The fjord from the ledge','Fjorden fra fjellhylla']
 ]
-const covers={Preikestolen:51,Lysefjord:76,Røssdalen:92}
+// Only load a photo when its article is opened. Keep the originals private.
+const galleries={
+  Preikestolen:[
+    [51,'Looking down Lysefjorden from the plateau','Utsikt fra platået innover Lysefjorden'],
+    [34,'Revsvatnet from the trail','Revsvatnet sett fra stien'],
+    [59,'The rocky path in low cloud','Steinstien i lavt skydekke']
+  ],
+  Lysefjord:[
+    [76,'Lysefjorden from the water','Lysefjorden fra båten'],
+    [79,'A waterfall on the north shore','En foss på nordsiden av fjorden']
+  ],
+  Røssdalen:[
+    [87,'Where the valley opens up','Der dalen åpner seg'],
+    [92,'Among the boulders in Røssdalen','Mellom steinblokkene i Røssdalen'],
+    [88,'Below the valley walls','Under fjellsidene']
+  ]
+}
 let selected,places
 function title(){
   if(selected==='mountain')return nb()?'Kjerag · fjell':'Kjerag · mountain'
   return selected==='Kjerag'?'Kjerag · Nesatindane':selected
 }
-function picture(id,caption){
-  const link=document.createElement('a'),img=new Image()
+function element(tag,parent,text){
+  const el=document.createElement(tag)
+  if(text)el.textContent=text
+  parent.append(el)
+  return el
+}
+function picture(id,caption,parent=card){
+  const link=element('a',parent),img=new Image()
   link.href=img.src='./views/'+id+'.jpg'
   link.target='_blank'
+  link.rel='noopener'
   img.alt=caption
+  link.title=caption
+  img.decoding='async'
   link.append(img)
-  card.append(link)
 }
-function open(heading){
+function open(heading,story=false){
   card.replaceChildren()
-  const close=document.createElement('button'),h=document.createElement('h2')
-  close.textContent='×'
+  const head=element('div',card)
+  head.className='storyHead'
+  const h=element('h2',head,heading)
+  h.id='storyTitle'
+  if(story){
+    const lang=element('button',head,nb()?'English':'Norsk')
+    lang.lang=nb()?'en':'nb'
+    lang.onclick=()=>{
+      $('#lang').click()
+      readPlace()
+    }
+  }
+  const close=element('button',head,'×')
+  close.className='storyClose'
   close.ariaLabel=nb()?'Lukk':'Close'
   close.onclick=()=>card.close()
-  h.textContent=heading
-  card.append(close,h)
-  card.showModal()
+  if(!card.open)card.showModal()
   card.scrollTop=0
 }
-$('#learn').onclick=async()=>{
-  open(title())
-  if(covers[selected])picture(covers[selected],title())
-  const p=document.createElement('p')
-  p.textContent=nb()?'Laster…':'Loading…'
-  card.append(p)
+async function readPlace(){
+  open(title(),true)
+  const article=element('article',card)
+  const status=element('p',article,nb()?'Laster…':'Loading…')
   try{
-    places??=await fetch('./places.json').then(r=>r.json())
-    const data=places[selected]
-    p.textContent=data[nb()?'nb':'en']
+    places??=fetch('./places.json?v=2').then(r=>{
+      if(!r.ok)throw Error(r.status)
+      return r.json()
+    }).catch(e=>{places=null;throw e})
+    const records=await places
+    if(!article.isConnected||!card.open)return
+    const data=records[selected],gallery=galleries[selected]||[]
+    const paragraphs=data[nb()?'nb':'en'].split(/\n\s*\n/)
+    status.remove()
+    for(const [i,text] of paragraphs.entries()){
+      element('p',article,text)
+      if(i===0&&gallery.length){
+        const figure=element('figure',article)
+        figure.className='gallery'+gallery.length
+        for(const [id,en,no] of gallery)picture(id,nb()?no:en,figure)
+      }
+    }
+    element('h3',article,nb()?'Kilder og videre lesning':'Sources and further reading')
+    const list=element('ul',article)
     for(const row of data.links){
-      const a=document.createElement('a')
-      a.textContent=row[+nb()]+' ↗'
+      const a=element('a',element('li',list),row[+nb()]+' ↗')
       a.href=row[2]
       a.target='_blank'
-      p.append(a)
+      a.rel='noopener noreferrer'
     }
-  }catch{p.textContent=nb()?'Kunne ikke laste teksten.':'Could not load the text.'}
+  }catch{
+    status.textContent=nb()?'Kunne ikke laste teksten.':'Could not load the text.'
+    element('button',article,nb()?'Prøv igjen':'Try again').onclick=readPlace
+  }
 }
+$('#learn').onclick=readPlace
 export function selectPlace(name){
   selected=name
   bar.hidden=!name

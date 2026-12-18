@@ -1,4 +1,4 @@
-import {language,selectPlace,pins} from './guide.js'
+import {language,selectPlace,pins} from './guide.js?v=2'
 import {sections,sectionMode} from './terrain-sections.js'
 import {traffic} from './traffic.js?v=3'
 import {structures} from './structures.js?v=9'
@@ -440,7 +440,7 @@ async function start(){
     const elapsed=now-previousFrame
     if(elapsed<1000/20)return
     previousFrame=now
-    if(!moving()||(!patch&&span()>=12&&!following))return
+    if($('#story').open||!moving()||(!patch&&span()>=12&&!following))return
     const dt=Math.min(elapsed/1000,.12)
     drive(dt)
     clockWater.value+=dt

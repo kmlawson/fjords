@@ -1,8 +1,33 @@
 {
   "Lysefjord": {
-    "en": "The Lysefjord runs 42 kilometres inland through steep mountains in Ryfylke. About halfway along is Flørli, a village where a hydroelectric plant opened in 1918. Follow the old pipes uphill and you’ll find a wooden staircase with 4,444 steps, a reminder of how much work it took to bring electricity to Stavanger.",
-    "nb": "Lysefjorden strekker seg 42 kilometer innover mellom bratte fjell i Ryfylke. Omtrent halvveis inn ligger Flørli, der et vannkraftverk åpnet i 1918. Langs de gamle vannrørene går en tretrapp med 4 444 trinn oppover fjellsiden. Den gir et inntrykk av hvor mye arbeid som lå bak strømforsyningen til Stavanger.",
+    "en": "From Høgsfjorden near Forsand, Lysefjorden runs 42 kilometres inland to Lysebotn. Preikestolen projects from the north wall and the cliffs of Kjerag rise almost a vertical kilometre on the south side farther in. The name goes back to the Old Norse Lýsir, probably a reference to the pale rock along the shores. Much of that rock drops straight to the water, leaving farms and villages scattered wherever the land gives them room.\n\nA ridge near the mouth of the fjord helped change how scientists understood the landscape. The ridge, called Vassryggen, holds back Haukalivatnet and consists of debris left at a glacier’s edge. The geologist Jens Esmark studied the ridges around Lysefjorden and in 1824 published the idea that glaciers had once covered much of Scandinavia. The great walls that give the fjord its shape and the low ridge by the lake are two traces of the same ice.\n\nAt Bakken, a farm on a shelf 173 metres above the fjord, the houses are hidden from the water. The people who lived there kept livestock, fished and made things by hand through the winter. Johannes, who lived there with his sister Gjertrud, built a sawmill and a small power plant in the stream Skurveåna. The tools and other objects the family accumulated over generations now help tell the story of fjord farming at Forsand’s local museum.\n\nAcross the fjord at Flørli, water powered a project on a much larger scale. The plant came into production in 1918, supplying Stavanger’s growing demand for electricity. Its old pipes, cable railway and wooden staircase still climb the slope above the power station. The staircase has 4,444 steps, which gives some idea of the distance the water had to travel from the uplands to the turbines at the shore.",
+    "nb": "Fra Høgsfjorden ved Forsand strekker Lysefjorden seg 42 kilometer innover til Lysebotn. Preikestolen stikker ut fra fjellveggen på nordsiden. Lenger inne på sørsiden stuper Kjerag nesten tusen meter loddrett ned mot vannet. Navnet kommer av det norrøne Lýsir og viser trolig til de lyse svabergene langs fjorden. Mange steder går fjellet rett i sjøen. Gårdene og bygdene ligger spredt der det er plass mellom fjellveggen og vannet.\n\nEn rygg ved fjordmunningen fikk betydning langt utenfor Ryfylke. Ryggen heter Vassryggen, demmer opp Haukalivatnet og består av løsmasser som ble liggende igjen ved kanten av en isbre. Geologen Jens Esmark studerte morenene rundt Lysefjorden. I 1824 la han fram tanken om at isbreer en gang hadde dekket store deler av Skandinavia. Både fjellveggene som gir fjorden formen sin, og den lave ryggen ved innsjøen, forteller om arbeidet isen gjorde.\n\nPå Bakken ligger gårdshusene i skjul for den som kommer sjøveien. De står på en hylle 173 meter over fjorden. Folkene på gården holdt husdyr, fisket og drev med håndarbeid om vinteren. Johannes, som bodde her sammen med søsteren Gjertrud, bygde sag og et lite kraftverk i Skurveåna. Redskaper og andre ting familien samlet gjennom flere generasjoner, er nå en del av samlingen på bygdemuseet i Forsand.\n\nPå den andre siden av fjorden ble vannkraften tatt i bruk i langt større målestokk. Kraftverket i Flørli begynte å produsere strøm i 1918 og forsynte Stavanger, der behovet for elektrisitet vokste. Den gamle rørgata, kabelbanen og tretrappa ligger fortsatt i fjellsiden over kraftstasjonen. Med 4 444 trinn fra fjorden og opp gir trappa et inntrykk av hvor langt vannet måtte renne fra heia til turbinene nede ved sjøen.",
     "links": [
+      [
+        "Fjord geography and place name",
+        "Fjordens geografi og navn",
+        "https://snl.no/Lysefjorden"
+      ],
+      [
+        "Esmark and the ice-age theory",
+        "Esmark og istidsteorien",
+        "https://lex.dk/Lysefjorden"
+      ],
+      [
+        "The geology of Vassryggen",
+        "Geologien ved Vassryggen",
+        "https://www.sciencedirect.com/science/article/pii/S0277379123003074"
+      ],
+      [
+        "Bakken mountain farm",
+        "Fjellgården Bakken",
+        "https://lysefjorden365.com/cultural-heritage/bakken/"
+      ],
+      [
+        "Flørli power plant",
+        "Flørli kraftverk",
+        "https://www.lysekonsern.no/virksomhet/fornybar-energi/vannkraft-kategori/florli-kraftverk"
+      ],
       [
         "Lysefjord on Wikipedia",
         "Lysefjorden på Wikipedia",
@@ -12,22 +37,22 @@
         "Lysefjord guide",
         "Guide til Lysefjorden",
         "https://www.fjordnorway.com/en/see-and-do/lysefjord"
-      ],
-      [
-        "Flørli power plant",
-        "Flørli kraftverk",
-        "https://www.lysekonsern.no/virksomhet/fornybar-energi/vannkraft-kategori/florli-kraftverk"
       ]
     ]
   },
   "Preikestolen": {
-    "en": "Preikestolen’s flat top juts out from the mountainside 604 metres above the Lysefjord. In 2017, Tom Cruise and Henry Cavill filmed the cliffside fight for Mission Impossible – Fallout here. The filmmakers cast the cliff as part of Kashmir, so the stretch of water beneath the actors is one clue to where the scene was really shot.",
-    "nb": "Den flate toppen på Preikestolen stikker ut fra fjellsiden 604 meter over Lysefjorden. I 2017 spilte Tom Cruise og Henry Cavill inn slåsskampen ved stupet i Mission Impossible – Fallout her. I filmen skal klippen ligge i Kashmir, men fjorden under skuespillerne røper hvor scenen egentlig ble spilt inn.",
+    "en": "Preikestolen’s flat slab projects from the north wall of Lysefjorden, 604 metres above the water. Its roughly square top measures about 25 metres on each side. Seen from a boat, the shape made sense to people who knew it by its old local name, Hyvlatonnå. The tip of a blade poking out from under a carpenter’s plane looks much like the ledge jutting from the rock.\n\nAccording to the story of how the cliff acquired its newer name, bank manager Thomas Peter Randulff passed beneath it on the steamboat Oscar II in 1896. Captain Hana likened the ledge to a pulpit. Randulff later set out from the fjord with his friend Ole Hausken and enlisted local help to find the way to the top. The photograph traditionally credited to that outing shows three of his companions on the ledge.\n\nEarly hikers could get a bed at Vatne farm beginning in 1920, and the trail was marked the following year. When Stavanger Trekking Association built Preikestolhytta, materials came by water to Refså, up a cableway to Lake Refsvatnet, across the lake by boat and along a trolley track to the site. The cabin opened in 1949. A road reached it in 1961, putting the hike within reach of a day trip.\n\nIn 2017, Tom Cruise and Henry Cavill filmed the climactic cliffside fight for Mission Impossible – Fallout here. The script placed the scene in Kashmir, with Lysefjorden visible below the actors. The following summer, the location doubled as a cinema. About 2,000 people hiked up to watch an advance screening in the dark, on the same piece of rock they were about to see on screen.",
+    "nb": "Den flate toppen på Preikestolen stikker ut fra fjellveggen på nordsiden av Lysefjorden, 604 meter over vannet. Platået er omtrent 25 meter bredt og like langt. Fra en båt på fjorden er det lett å se hvor det gamle navnet Hyvlatonnå kommer fra. Utspringet ligner stålet som stikker fram på undersiden av en snekkerhøvel.\n\nIfølge fortellingen om hvordan klippen fikk sitt nyere navn, var banksjef Thomas Peter Randulff om bord i dampbåten Oscar II da han passerte under den i 1896. Kaptein Hana syntes klippen lignet en prekestol. Randulff tok senere turen opp fra fjorden sammen med vennen Ole Hausken, med hjelp fra lokale kjentfolk. Bildet som regnes for å være fra den turen, viser tre av følgesvennene hans ute på platået.\n\nFra 1920 kunne turgåere overnatte på gården Vatne, og året etter ble stien merket. Da Stavanger Turistforening bygde Preikestolhytta, kom materialene sjøveien til Refså. Derfra ble de heist opp med taubane til Refsvatnet, fraktet over vannet med båt og kjørt på trallebane det siste stykket til byggeplassen. Hytta åpnet i 1949. Da veien fram sto ferdig i 1961, kunne langt flere ta turen til Preikestolen på én dag.\n\nI 2017 spilte Tom Cruise og Henry Cavill inn den avgjørende slåsskampen ved stupet i Mission Impossible – Fallout her. Handlingen foregår i Kashmir, med Lysefjorden synlig under skuespillerne. Sommeren etter ble klippen gjort om til kinosal for en kveld. Omtrent 2 000 mennesker gikk opp for å se førpremieren i nattemørket på det samme platået som de snart skulle se på lerretet.",
     "links": [
       [
-        "Preikestolen on Wikipedia",
-        "Preikestolen på Wikipedia",
-        "https://en.wikipedia.org/wiki/Preikestolen"
+        "Preikestolen’s geology and history",
+        "Preikestolens geologi og historie",
+        "https://preikestolen365.com/make-sure-you-dont-miss-these-sights-close-to-preikestolen/"
+      ],
+      [
+        "The formation and its old name",
+        "Fjellformasjonen og det gamle navnet",
+        "https://pulpitrock.no/en/about-preikestolen/"
       ],
       [
         "Norwegian Film Commission",
@@ -35,41 +60,71 @@
         "https://www.norwegianfilm.com/filmography/mission-impossible-6"
       ],
       [
+        "The outdoor screening in 2018",
+        "Filmvisningen i 2018",
+        "https://www.dagsavisen.no/nyheter/mi6-pa-preikestolen-en-unik-filmopplevelse-i-nattemorket/7846331"
+      ],
+      [
         "Filming at Preikestolen",
         "Filminnspillingen på Preikestolen",
         "https://preikestolen365.com/mission-impossible-fallout/"
+      ],
+      [
+        "Preikestolen on Wikipedia",
+        "Preikestolen på Wikipedia",
+        "https://en.wikipedia.org/wiki/Preikestolen"
       ]
     ]
   },
   "Kjerag": {
-    "en": "At Nesatindane, the ridge opens onto a long view down Lysefjorden, with the Geitaneset headland directly below. This was the original destination for many early visitors to the Kjerag plateau. Steamships brought the fjord within reach of more travellers in the late nineteenth century, decades before the boulder nearby became famous.",
-    "nb": "Fra Nesatindane ser du langt utover Lysefjorden, med Geitaneset nede ved fjorden. Mange av de første turgåerne på Kjeragplatået hadde dette utsiktspunktet som mål. Da dampskipene kom mot slutten av 1800-tallet, ble fjorden tilgjengelig for flere reisende. Det skulle gå flere tiår før steinblokka like ved ble berømt.",
+    "en": "At the cairn on Nesatindane, Lysefjorden runs the length of the view. Lysebotn sits at the head of the fjord to the east. Follow the water west and the shore bends toward Preikestolen, far down the fjord. Just below the cairn, Geitaneset juts out from the foot of the mountain, where a narrow strip of green meets the water.\n\nTo many early visitors, the cairn was the destination. Steamships brought the inner fjord within reach of more travellers in the late nineteenth century. From the water they could see why Kjerag had earned the nickname «Majesty of the Lysefjord». A walk to Nesatindane gave them the view from the other end of the same cliff, with the boats below and the mountains of the north shore across the water.\n\nThe headland below had its own working life. Geitaneset was a spring pasture and a place to graze goats and cows in summer. A local legend attributes the little projection of land to a rockfall from Kjerag. The name still calls to mind the animals that once grazed there. These days a boat may be waiting to pick up BASE jumpers who have landed on the headland.\n\nThe route most hikers use today owes its start to a hydroelectric project. The road between Sirdal and Lysebotn opened in 1984 as part of the Tjodan development. Its 27 hairpins climb from the village to Øygardstøl. Five years later the trekking association first marked the trail from there to the cairn and the nearby boulder.\n\nThe path to Nesatindane branches off about 300 metres before Kjeragbolten. By that point the main trail has crossed three rises, with bare slabs and stone steps along the way. The cairn marks the place where the view opens again and the length of the fjord comes into focus.",
+    "nb": "Ved varden på Nesatindane ligger Lysefjorden på langs foran deg. Innerst mot øst ligger Lysebotn. Følger du fjorden vestover med blikket, ser du hvordan den bøyer av mot Preikestolen langt der ute. Rett nedenfor varden stikker Geitaneset fram ved foten av fjellet. Der møter en smal, grønn stripe vannet.\n\nFor mange av de tidlige fjellvandrerne var varden selve turmålet. Da dampskipene kom mot slutten av 1800-tallet, kunne flere reise inn hit. Fra fjorden kunne de se hvorfor Kjerag hadde fått tilnavnet «Lysefjordens majestet». Oppe på Nesatindane fikk de se den samme fjellveggen fra toppen, med båtene langt der nede og fjellene på nordsiden tvers over vannet.\n\nPå neset nedenfor var det et helt annet slags liv. Geitaneset ble brukt som vårstøl og som sommerbeite for geiter og kyr. Ifølge et lokalt sagn var det et ras fra Kjerag som la igjen den lille odden i fjorden. Navnet minner fremdeles om dyra som beitet her. I dag kan det ligge en båt ved neset for å hente basehoppere som har landet der.\n\nDagens vanlige startsted for turen har sin historie i kraftutbyggingen. Veien mellom Sirdal og Lysebotn åpnet i 1984 som del av Tjodan-utbyggingen. Fra bygda går de 27 hårnålssvingene opp til Øygardstøl. Fem år senere merket Stavanger Turistforening for første gang stien derfra til varden og til Kjeragbolten like ved.\n\nStien til Nesatindane tar av omtrent 300 meter før Kjeragbolten. Da har du allerede gått opp og ned over tre høyder, med blankskurte sva og steintrapper underveis. Varden markerer stedet der fjorden åpner seg igjen. Herfra kan du følge vannet med blikket over store deler av fjordens lengde.",
     "links": [
       [
-        "Nesatindane viewpoint",
-        "Utsiktspunktet Nesatindane",
-        "https://www.visitnorway.com/listings/hike-to-nesatindane-near-kjerag/277927/"
+        "Nesatindane viewpoint · Fjord Norway",
+        "Utsiktspunktet Nesatindane · Fjord Norway",
+        "https://www.fjordnorway.com/en/see-and-do/hike-to-nesatindane-near-kjerag"
       ],
       [
         "A century of hiking to Kjerag",
         "Kjerag som turmål i 100 år",
         "https://www.dnt.no/hytter/betjente/lysefjorden/turtips-og-aktiviteter/kjerag-som-turmal-i-100-ar/"
+      ],
+      [
+        "The trail’s development and management",
+        "Utvikling og forvaltning av Kjeragstien",
+        "https://lysefjordportalen.no/wp-content/uploads/2025/12/Besoksstrategi-for-Kjeragstien-2025-2030_versjon-1.0.pdf#page=5"
+      ],
+      [
+        "Geitaneset and Kjerag’s cultural history",
+        "Geitaneset og Kjerags kulturhistorie",
+        "https://lysefjorden365.com/cultural-heritage/kjerag/"
+      ],
+      [
+        "Nesatindane viewpoint · Visit Norway",
+        "Utsiktspunktet Nesatindane · Visit Norway",
+        "https://www.visitnorway.com/listings/hike-to-nesatindane-near-kjerag/277927/"
       ]
     ]
   },
   "Kjeragbolten": {
-    "en": "As the ice melted, this five-cubic-metre boulder lodged in a cleft in Kjerag. Thomas Peter Randulff took the first known photograph in 1925, with his brother Bernhard and a local guide in the frame. Stavanger Trekking Association published it in its yearbook that same year, drawing local hikers’ attention to the stone.",
-    "nb": "Da isen smeltet, kilte denne fem kubikkmeter store flyttblokka seg fast i en fjellsprekk i Kjerag. Thomas Peter Randulff tok det første kjente bildet i 1925, med broren Bernhard og en lokal fører i motivet. Stavanger Turistforening trykte bildet i årboka samme år, og lokale fjellvandrere fikk øynene opp for steinen.",
+    "en": "Kjeragbolten is about five cubic metres of rock jammed between two sides of a cleft, 984 metres above Lysefjorden. As the ice melted at the end of the last ice age, the boulder lodged in the crack. The walls that hold it are close enough to frame it in a photograph. Below, the cleft runs down into the face of Kjerag.\n\nIn 1925 Thomas Peter Randulff hiked from Flørli with his family and took the earliest known photograph of the stone. A bank manager and active member of Stavanger Trekking Association, Randulff described it as a little pea. His brother Bernhard and a local guide appear in the picture, which the association printed in its yearbook that same year.\n\nThat page sent two more people out looking for the rock six decades later. In 1989 Kjell Helle Olsen and Leif Solheim of the trekking association went up to Kjerag after seeing Randulff’s photograph. Solheim stood on the boulder for a new picture. In 1990 it ran as a centre spread in the Norwegian outdoor magazine Fjell og Vidde and travelled well beyond its pages.\n\nThe older photograph supplied a date for the centenary in 2025. The later one helped establish a composition that visitors still repeat. A person in the frame gives the rounded stone a scale, and the cleft gives the eye a line to follow down the mountain. The rock can be surprisingly difficult to pick out from a boat, where the face around it fills most of the view.\n\nOn the plateau the cleft interrupts an expanse of bare rock. The water far below is visible through the opening, and the shape of the boulder is clear from the sides of the gap. Its position makes sense only when the whole scene is in view.",
+    "nb": "Kjeragbolten er rundt fem kubikkmeter stein som sitter fast mellom to fjellvegger, 984 meter over Lysefjorden. Da isen smeltet mot slutten av den siste istiden, kilte blokka seg fast i sprekken. De to sidene står så tett at de rammer inn steinen på et fotografi. Under bolten fortsetter kløfta ned i Kjeragveggen.\n\nI 1925 gikk Thomas Peter Randulff fra Flørli sammen med familien og tok det eldste kjente bildet av steinen. Randulff var banksjef og aktiv i Stavanger Turistforening. Han beskrev blokka som en liten ert. Broren Bernhard og en lokal fjellfører er med på bildet, som turistforeningen trykte i årboka samme år.\n\nOver seksti år senere fikk den årboksida to andre til å lete etter steinen. I 1989 dro Kjell Helle Olsen og Leif Solheim fra turistforeningen opp på Kjerag etter å ha sett Randulffs fotografi. Solheim stilte seg på bolten til et nytt bilde. I 1990 kom det på midtsidene i friluftsmagasinet Fjell og Vidde. Derfra spredte det seg langt utenfor bladets leserkrets.\n\nDet eldste bildet ga året for hundreårsmarkeringen i 2025. Det nyere bildet gjorde motivet kjent, og mange tar fremdeles sin egen versjon av det. Personen i bildet gir den runde steinen en målestokk, og kløfta leder blikket nedover fjellsida. Fra en båt kan det være overraskende vanskelig å få øye på selve bolten, for veggen rundt fyller nesten hele synsfeltet.\n\nOppe på platået åpner kløfta seg midt i det bare berget. Langt der nede skimtes fjordvannet gjennom åpningen. Fra sida kommer formen på blokka til syne, og du kan se hvor tett den ligger mot fjellet.",
     "links": [
       [
-        "The first photograph of Kjeragbolten",
-        "Det første fotografiet av Kjeragbolten",
+        "The photographs from 1925 and 1990",
+        "Bildene fra 1925 og 1990",
         "https://kjerag.info/1925-2025-the-history-of-kjerag/"
       ],
       [
         "Kjerag in Store norske leksikon",
         "Kjerag i Store norske leksikon",
         "https://snl.no/Kjerag"
+      ],
+      [
+        "A century of hiking to Kjerag",
+        "Kjerag som turmål i 100 år",
+        "https://www.dnt.no/hytter/betjente/lysefjorden/turtips-og-aktiviteter/kjerag-som-turmal-i-100-ar/"
       ],
       [
         "Kjeragbolten on Wikipedia",
@@ -79,8 +134,8 @@
     ]
   },
   "mountain": {
-    "en": "Kjerag stretches for four to five kilometres along the south side of Lysefjorden. Its highest point reaches 1,132 metres above sea level, and its north face drops almost a vertical kilometre to the fjord. In 1980, four climbers made the first ascent of the wall along a route they called Lysediagonalen.",
-    "nb": "Kjerag strekker seg fire til fem kilometer langs sørsiden av Lysefjorden. Det høyeste punktet ligger 1 132 meter over havet, og nordveggen stuper nesten tusen meter loddrett ned i fjorden. I 1980 klatret fire personer opp den bratte fjellveggen for første gang. De ga ruta navnet Lysediagonalen.",
+    "en": "Kjerag forms a four- to five-kilometre wall along the south side of inner Lysefjorden. Its highest point is 1,132 metres above sea level. The north face drops nearly a vertical kilometre to the water. From the fjord the face looks continuous. From above, the massif opens into a high plateau with several summits and routes south to Langavatn and west to Flørli.\n\nIn 1823 the geologist Jens Esmark visited Lysefjorden and calculated Kjerag’s height at 3,387 feet. The mountain’s old name, Kiragg, is said to come from the little streams spilling over the face. As they break into loose strands of spray, they resemble the shaggy hair of a young goat. A boat below the cliff is where that explanation is easiest to picture.\n\nIn 1980 Bjarne Schmidt, Nils Engelstad, Mike Blenkinsop and Richard Thomas made the first ascent of the wall. They named the route Lysediagonalen. An account by Blenkinsop preserves the contemporary newspaper coverage, including a report that the ascent took twelve hours. It also records a mishap on a separate attempt during the trip, when an overhang stopped the climb and the party spotted its borrowed boat smashing against the rocks far below.\n\nBy the time the climbers were back at the water the boat was wrecked. They signalled to the passing Lysefjord, and its crew turned the vessel to pick them up. Fourteen years after Lysediagonalen, Stein Edvardsen made the first BASE jump from the wall, opening another chapter in the history of the cliff.\n\nSince 2003 the massif has been part of the Frafjordheiane protected landscape. The boundary takes in more than the tall wall. Inland it encompasses the broad sweep of glacially scoured uplands, with lakes, streams and pockets of grazing land.",
+    "nb": "Kjerag strekker seg fire til fem kilometer langs sørsiden av den indre delen av Lysefjorden. Det høyeste punktet ligger 1 132 meter over havet, og nordveggen faller nesten tusen meter loddrett ned mot vannet. Fra fjorden ser veggen sammenhengende ut. Oppe på massivet brer landskapet seg ut i et høyt platå med flere topper og stier sørover til Langavatn og vestover til Flørli.\n\nI 1823 reiste geologen Jens Esmark inn Lysefjorden og regnet ut at Kjerag var 3 387 fot høyt. Det gamle navnet Kiragg skal komme av de små bekkene som renner utfor fjellveggen. Når vannet går i oppløsning i lufta, kan de tynne vannslørene ligne ragget på et kje. Fra en båt under veggen er det lett å se for seg hvordan fjellet kan ha fått navnet sitt.\n\nI 1980 kom Bjarne Schmidt, Nils Engelstad, Mike Blenkinsop og Richard Thomas opp Kjeragveggen for første gang. De kalte ruta Lysediagonalen. I beretningen sin har Blenkinsop tatt med samtidige avisoppslag, blant annet et som forteller at klatringen tok tolv timer. Han skildrer også et annet forsøk på samme tur. Et overheng stanset klatrerne, og langt der nede fikk de se den lånte båten sin slå mot fjellet.\n\nDa de kom tilbake til vannet, var båten knust. De vinket til Lysefjord, som var på vei forbi, og mannskapet la om kursen for å plukke dem opp. Fjorten år etter Lysediagonalen tok Stein Edvardsen det første basehoppet fra Kjeragveggen. Dermed begynte et nytt kapittel i fjellveggens historie.\n\nSiden 2003 har massivet vært en del av Frafjordheiane landskapsvernområde. Vernet omfatter også viddene innover, der isen har skurt fjellet glatt. Mellom bergflatene ligger vann, bekker og gamle beiter.",
     "links": [
       [
         "Kjerag’s geography and climbing history",
@@ -88,9 +143,24 @@
         "https://snl.no/Kjerag"
       ],
       [
-        "Historical photographs of Kjerag",
-        "Historiske fotografier av Kjerag",
+        "Mike Blenkinsop’s account and contemporary press clippings",
+        "Mike Blenkinsops beretning og samtidige avisutklipp",
+        "https://brv.no/wp-content/uploads/2015/01/BRV_annalene_del1.pdf#page=25"
+      ],
+      [
+        "Historical accounts of Kjerag",
+        "Historiske beretninger om Kjerag",
         "https://kjerag.info/1925-2025-the-history-of-kjerag/"
+      ],
+      [
+        "The protected landscape of Frafjordheiane",
+        "Frafjordheiane landskapsvernområde",
+        "https://www.nasjonalparkstyre.no/svr/verneomrader/frafjordheiane-landskapsvernomrade"
+      ],
+      [
+        "Historical background to the Kjerag trail",
+        "Historisk bakgrunn for Kjeragstien",
+        "https://lysefjordportalen.no/wp-content/uploads/2025/12/Besoksstrategi-for-Kjeragstien-2025-2030_versjon-1.0.pdf#page=5"
       ],
       [
         "Kjerag on Wikipedia",
@@ -100,30 +170,65 @@
     ]
   },
   "Lysebotn": {
-    "en": "Lysebotn began as a cluster of farms on the flat land at the head of Lysefjorden. Hydropower transformed the village and gave it a road out over the mountains to Sirdal. Built for the Tjodan power project, Lysevegen officially opened on 18 October 1984. It climbs through 27 hairpin bends from the fjord.",
-    "nb": "Lysebotn vokste fram fra en samling gårder på flatene innerst i Lysefjorden. Kraftutbyggingen forandret bygda og ga den veiforbindelse over fjellet til Sirdal. Lysevegen ble bygd som anleggsvei for Tjodan kraftverk og åpnet offisielt 18. oktober 1984. Fra fjorden slynger veien seg opp fjellsiden gjennom 27 hårnålssvinger.",
+    "en": "At Lysebotn, the steep sides of Lysefjorden open onto a patch of level land where the rivers Lyseåna and Stølsåna reach the water. Farms once stood near the shore and farther up the valley, and burial mounds from the Migration Period bear witness to much older settlement. The valley floor still has fields, with farm buildings and the houses of the power station village in between.\n\nBefore local passenger boats came in the 1880s, it could take six to eight hours to row from Lysebotn to Forsand. There was also a way out on foot over the mountains. The Skinnvegen linked Lysebotn to Valle in Setesdal. Along it, people carried furs and hides west to trade in Stavanger and to pay taxes to the bishop. The skins they carried gave the route its name.\n\nWork on the first Lysebotn power plant began in 1947, and it went into operation in 1953. Engineers blasted the machine hall into the mountain and sent electricity to Tronsholen in Sandnes along a line that crossed both Lysefjorden and Høgsfjorden. Crews built cableways to carry equipment to sites they could scarcely reach by vehicle. The power company also built housing and provided a school, a shop and a community hall in the village.\n\nThe Tjodan power project gave Lysebotn a road link to Sirdal. Lysevegen officially opened on 18 October 1984 and climbs through 27 hairpin bends, including a turn inside the tunnel near the bottom. The road continues up over the mountain to an elevation of 932 metres. Back on the valley floor, another building tells the story of the change that brought the road. The dining hall that once fed the power company’s crews now welcomes guests as the Lysefjorden trekking lodge.",
+    "nb": "Innerst i Lysefjorden åpner fjellsidene seg rundt en flat dalbunn. Her renner Lyseåna og Stølsåna ut i fjorden. Det lå gårder både nede ved sjøen og lenger oppe i dalen, og gravhauger fra folkevandringstiden vitner om langt eldre bosetning. Det er fortsatt jorder på flatene, med gårdsbygninger og boliger fra kraftutbyggingen innimellom.\n\nFør rutebåtene kom på 1880-tallet, kunne det ta seks til åtte timer å ro fra Lysebotn til Forsand. Det gikk også en ferdselsvei over fjellet. Skinnvegen bandt Lysebotn sammen med Valle i Setesdal. Langs denne ruta bar setesdølene skinn og huder vestover, både for å handle i Stavanger og for å betale skatt til biskopen. Skinnene de bar med seg, ga veien navnet.\n\nArbeidet med det første kraftverket i Lysebotn startet i 1947, og anlegget kom i drift i 1953. Maskinsalen ble sprengt inn i fjellet. Strømmen gikk til Tronsholen i Sandnes i en ledning som krysset både Lysefjorden og Høgsfjorden. På steder der anleggsfolkene knapt kom fram med kjøretøy, bygde de taubaner for å få utstyret opp. Kraftselskapet bygde også boliger og sørget for skole, butikk og samfunnshus i bygda.\n\nUtbyggingen av Tjodan kraftverk ga Lysebotn veiforbindelse til Sirdal. Lysevegen åpnet offisielt 18. oktober 1984. Fra fjorden klatrer den gjennom 27 hårnålssvinger, med en av svingene inne i tunnelen nederst i fjellsiden. Videre over fjellet når veien sitt høyeste punkt, 932 meter over havet. Tilbake i dalbunnen står et annet minne fra kraftutbyggingen, den gamle mannskapsmessa. Der anleggsfolk og kraftverksarbeidere spiste, tar Lysefjorden turisthytte i dag imot overnattingsgjester og folk på fjelltur.",
     "links": [
       [
-        "Village history",
-        "Bygdas historie",
+        "Lysebotn village history",
+        "Lysebotns bygdehistorie",
         "https://lysefjorden365.com/cultural-heritage/lysebotn/"
+      ],
+      [
+        "The Lysebotn–Tronsholen power line",
+        "Kraftledningen Lysebotn–Tronsholen",
+        "https://www.nve.no/om-nve/nves-listefoerte-kulturminner/kraftledninger/lysebotn-tronsholen/"
+      ],
+      [
+        "Lysebotn and the mountain road",
+        "Lysebotn og fjellveien",
+        "https://www.fjordnorway.com/en/attractions/lysebotn"
+      ],
+      [
+        "The corkscrew tunnel on Lysevegen",
+        "Spiraltunnelen på Lysevegen",
+        "https://www.visitnorway.com/listings/lysevegen-road-in-lysebotn/235452/"
+      ],
+      [
+        "History of the trekking lodge",
+        "Turisthyttas historie",
+        "https://www.dnt.no/hytter/betjente/lysefjorden/var-historie/"
       ],
       [
         "Lysebotn on Wikipedia",
         "Lysebotn på Wikipedia",
         "https://en.wikipedia.org/wiki/Lysebotn"
-      ],
-      [
-        "Local history from DNT",
-        "Lokalhistorie fra DNT",
-        "https://www.dnt.no/hytter/betjente/lysefjorden/var-historie/"
       ]
     ]
   },
   "Øygardsstølen": {
-    "en": "The road from Lysebotn reaches Øygardsstølen at the top of the hairpins. The lookout restaurant is nicknamed Ørneredet, the Eagle’s Nest, and hikers set out from here for Kjerag. The same spot is the finish line for Blinkfestivalen’s Lysebotn Opp, a 7.5-kilometre roller-ski race that starts down at the ferry quay.",
-    "nb": "Veien fra Lysebotn når Øygardsstølen øverst i hårnålssvingene. Utsiktsrestauranten har tilnavnet Ørneredet, og herfra går stien til Kjerag. Øygardsstølen er også målgang for Lysebotn Opp under Blinkfestivalen. Rulleskiløperne starter nede på ferjekaia i Lysebotn og har 7,5 kilometer med motbakke foran seg før de når toppen av svingene.",
+    "en": "From Øygardsstølen you can look down on the road you just came up. Below the window of the cliffside restaurant, the bends of Lysevegen stack up on the mountainside, some sweeping out into view and others disappearing into the slope. The restaurant is called Ørneredet, or the Eagle’s Nest. The perch is about 640 metres above the quay at Lysebotn, where the fjord meets the valley floor.\n\nThe road owes its existence to the Tjodan hydroelectric project. Built for construction work and opened in 1984, Lysevegen gave Lysebotn a road connection over the mountains to Sirdal. Drivers coming up from the fjord climb through 27 hairpins on their way to Øygardsstølen. The route also opened a new approach to Kjerag, and the arrival of the restaurant and a tourist ferry helped make Lysebotn a base for visitors.\n\nThere was already a picture of what awaited them on the plateau. On a family outing in 1925, Thomas Peter Randulff took the earliest known photograph of Kjeragbolten, with his brother Bernhard and a local guide in the frame. The photo appeared in Stavanger Turistforening’s yearbook. Decades later it inspired two members of the association to seek out the boulder again. A photograph from that visit reached the centre spread of the hiking magazine Fjell og Vidde in 1990.\n\nTwo kinds of uphill effort now meet at the Eagle’s Nest. The Kjerag path begins here and climbs three steep slopes on its 11-kilometre round trip to the plateau. For the roller-skiers of Blinkfestivalen’s Lysebotn Opp, this is the end of the climb. Their race starts at the ferry quay, and they cover the 7.5 kilometres to the restaurant on wheels and ski poles. In 2010 the start list already featured two of cross-country skiing’s biggest names, Petter Northug and Dario Cologna.",
+    "nb": "Fra Øygardsstølen ser du ned på veien du nettopp kom opp. Nedenfor vinduene i restauranten ligger svingene i Lysevegen lag på lag i fjellsiden. Noen buer ut i synsfeltet, andre forsvinner inn bak fjellknausene. Restauranten har tilnavnet Ørneredet, og fra berghylla er det rundt 640 høydemeter ned til ferjekaia i Lysebotn, der fjorden møter dalbunnen.\n\nVeien ble til under utbyggingen av Tjodan kraftverk. Lysevegen var anleggsvei og åpnet i 1984. Dermed fikk Lysebotn veiforbindelse over fjellet til Sirdal. Fra fjorden går veien opp gjennom 27 hårnålssvinger til Øygardsstølen. Den nye veien gjorde det også lettere å komme seg til Kjerag. Med turistferje på fjorden og restaurant ved stien fikk bygda flere muligheter til å ta imot folk som ville til fjells.\n\nDet fantes allerede et bilde av det som ventet oppe på platået. På en familietur i 1925 tok Thomas Peter Randulff det tidligste kjente fotografiet av Kjeragbolten. Broren Bernhard og en lokal kjentmann er med på bildet, som kom på trykk i årboka til Stavanger Turistforening. Flere tiår senere fikk bildet to av foreningens medlemmer til å lete fram bolten igjen. Et fotografi fra den turen fikk midtsidene i turbladet Fjell og Vidde i 1990.\n\nVed Ørneredet møtes to slags motbakkeentusiaster. Her begynner Kjeragstien, som går over tre bratte kneiker på den elleve kilometer lange turen opp til platået og tilbake. For rulleskiløperne i Blinkfestivalens Lysebotn Opp er dette toppen av bakken og målgang. Starten går nede på ferjekaia, og så venter 7,5 kilometer med asfalt, hjul og stavtak langs den gamle anleggsveien helt opp til restauranten. Allerede i 2010 sto to av langrennssportens store navn, Petter Northug og Dario Cologna, på startlista til bakkeløpet.",
     "links": [
+      [
+        "A century of Kjerag history",
+        "Hundre år med Kjerag-historie",
+        "https://kjerag.info/no/1925-2025-kjerag-100-ar/"
+      ],
+      [
+        "The Kjerag trail",
+        "Fotturen til Kjerag",
+        "https://kjerag.info/hiking-to-kjerag/"
+      ],
+      [
+        "Blinkfestivalen race programme",
+        "Blinkfestivalens rennprogram",
+        "https://www.blinkfestivalen.no/program"
+      ],
+      [
+        "Lysebotn Opp in 2010",
+        "Lysebotn Opp i 2010",
+        "https://www.aftenbladet.no/lokalt/i/lrWeM/northug-mot-cologna-opp-lysebotn"
+      ],
       [
         "Kartverket’s sailing directions",
         "Kartverkets farvannsbeskrivelse",
@@ -142,9 +247,34 @@
     ]
   },
   "Jenafjell": {
-    "en": "Part of the climb to Jenafjell follows Skinnvegen, an old route between Lysebotn and Setesdal. The trail leaves the valley’s leafy woodland for mountain birch and open ground. From the summit cairn you can look inland over Lyseheiene, then turn to see the Kjerag massif and much of Lysefjorden.",
-    "nb": "På vei opp til Jenafjell følger du et stykke av Skinnvegen, en gammel ferdselsvei mellom Lysebotn og Setesdal. Underveis går stien fra frodig løvskog i dalen gjennom fjellbjørkeskog og ut i åpent terreng. Ved toppvarden kan du se innover Lyseheiene og snu deg mot Kjeragmassivet og store deler av Lysefjorden.",
+    "en": "At the head of Lysefjorden, Jenafjell rises above the north side of the valley. From the cairn at 830 metres, you can see the fjord and the Kjerag massif across the water, then turn inland towards the folds of Lyseheiene. The approach leads up from the farms above Lysebotn. On the way you spend part of the climb on Skinnvegen, a path that once carried traffic between the fjord and Setesdal.\n\nThe name means ‘the hide road’. It recalls a time when people from Setesdal paid taxes in goods and had to take their dues all the way to Stavanger. Hides and skins were among the payments, along with cattle, butter and cheese. Goods travelled the other way as well. Salt, herring and textiles came up Lysefjorden and were carried over the mountains. The steep path belonged to a route whose traffic reached well beyond the two valleys.\n\nThe farms at Auklend still mark the beginning of that journey inland. The former Forsand municipality’s heritage survey records farmhouses there from around 1750 and 1845, as well as a barn dated to about 1889. Farther into the mountains, part of the old route lies beneath the Svartevatn reservoir. The climb to Jenafjell takes you along a surviving stretch in the gap between Jenafjell and Godliknuten.\n\nThe modern route starts below Auklend and Tangen, then leaves a gravel construction road to follow a power line into the gap. Lush deciduous woodland gives way to mountain birches above a steep ravine. Near a small concrete dam the landscape opens up, and a sign points south towards the cairn. The last stretch crosses boggy ground and bare rock in the protected landscape of Setesdal Vesthei and Ryfylkeheiane. At the top, the fjord is back in view.",
+    "nb": "Innerst i Lysefjorden reiser Jenafjell seg på nordsiden av dalen. Fra varden 830 meter over havet ser du utover fjorden og over mot Kjeragmassivet. Snur du deg, har du Lyseheiene foran deg. Turen går opp fra gårdene ovenfor Lysebotn. Et stykke av veien følger du Skinnvegen, den gamle ferdselsveien mellom fjorden og Setesdal.\n\nNavnet Skinnvegen viser tilbake til en tid da setesdølene betalte skatt i varer og måtte helt til Stavanger for å levere det de skyldte. Huder og skinn var blant varene de betalte med, sammen med storfe, smør og ost. Det gikk varer den andre veien også. Salt, sild og tøy kom innover Lysefjorden og ble fraktet videre over fjellet. Den bratte stien knyttet bygdene på hver side av heia til handelen ute ved kysten.\n\nGårdene på Auklend ligger ved det gamle veifaret opp fra fjorden. I kulturminneplanen for tidligere Forsand kommune er det registrert våningshus fra rundt 1750 og 1845 og ei løe fra omkring 1889. Lenger inne på heia ligger deler av det gamle veifaret under Svartevassmagasinet. På turen opp til Jenafjell går du på et stykke som fortsatt ligger åpent, i skaret mellom Jenafjell og Godliknuten.\n\nDagens merkede rute begynner like nedenfor Auklend og Tangen. Først følger du en gruslagt anleggsvei, så tar stien av langs kraftlinja inn i skaret. Frodig løvskog går over i fjellbjørkeskog ovenfor et bratt juv. Ved en liten betongdam åpner terrenget seg, og snart viser et skilt sørover mot toppen. Den siste etappen går over myr og svaberg i landskapsvernområdet Setesdal Vesthei og Ryfylkeheiane. Oppe ved varden kommer fjorden til syne igjen, med fjellveggene på sørsiden rett over vannet.",
     "links": [
+      [
+        "Jenafjell hiking route",
+        "Turbeskrivelse til Jenafjell",
+        "https://ut.no/turforslag/1112154262/jenafjell"
+      ],
+      [
+        "Skinnvegen and the protected landscape",
+        "Skinnvegen og landskapsvernområdet",
+        "https://www.svr.no/om-verneomrada/setesdal-vesthei-ryfylkeheiane-landskapsvernomrade/"
+      ],
+      [
+        "Trade between Setesdal and Lysefjorden",
+        "Handel mellom Setesdal og Lysefjorden",
+        "https://www.uis.no/sites/default/files/2022-03/Haug%20ok%20heidni%202-2021%20%28web%29.pdf#page=11"
+      ],
+      [
+        "Heritage survey of the farms at Auklend",
+        "Kulturminner på gårdene på Auklend",
+        "https://lysefjorden365.com/wp-content/uploads/2023/05/forsand-kulturminneplan-2019.pdf#page=71"
+      ],
+      [
+        "The old Skinnvegen route",
+        "Det gamle veifaret på Skinnvegen",
+        "https://mogh.no/sjumil/pdf/22Skinnvegen.pdf"
+      ],
       [
         "Jenafjell route from Fjord Norway",
         "Turbeskrivelse fra Fjord Norge",
@@ -158,77 +288,122 @@
     ]
   },
   "Flørli": {
-    "en": "The 4,444 wooden steps at Flørli follow the old water pipes and cable railway up the mountainside. The power station began generating electricity in 1918, originally intended to supply a smelter. The smelter plans fell through, and the electricity went to Stavanger. Today the old turbine hall is home to a café and an exhibition.",
-    "nb": "De 4 444 tretrinnene i Flørli følger den gamle rørgata og kabelbanen opp fjellsida. Kraftverket begynte å produsere strøm i 1918 og skulle opprinnelig forsyne et smelteverk. Smelteverksplanene ble skrinlagt, og strømmen gikk til Stavanger. I dag rommer den gamle turbinhallen en kafé og en utstilling.",
+    "en": "At Flørli, the old powerhouse stands by the water and two pipes run up the mountainside behind it. The wooden stairs beside them are easy to pick out from the fjord. There are 4,444 steps, laid beside a cable railway that once carried people and heavy equipment up the slope. The village itself is reached by water or on foot.\n\nFlørli had been making use of falling water for centuries. A water-powered sawmill helped support the farm long before Stavanger businessman Einar Meling bought the property and its mountain lakes in 1914. His company planned to put a steelworks beside the fjord and supply it with electricity from the new station. The steelworks project fell through. When the turbines started in 1918, the power went to Stavanger, whose electricity company bought the station in 1927.\n\nBuilding the works turned the hillside into a job site. At first crews hauled equipment uphill by hand. Once the railway was in place, a winch could pull loaded trolleys up from the shore. The local history records a close call when the cable snapped and a trolley carrying nine people hurtled downhill. All nine managed to jump clear. The wooden steps provided a way to reach the pipes for maintenance, and the old winch is still housed partway up the climb.\n\nThe power station had a village around it. Stein Magne Selvik remembered going to school there in the 1950s with seven pupils spread across seven grades. The schoolhouse also housed a post office and a doctor’s office. When the ferry came with supplies, the children had a few minutes to buy sweets or peek into its engine room. Today the old turbine hall houses a café and exhibition, and the stairs still lead from the village to the open ground above the trees.",
+    "nb": "I Flørli står den gamle kraftstasjonen nede ved fjorden, med to vannrør oppover fjellsiden bak seg. Fra fjorden er det lett å få øye på tretrappa langs rørene. De 4 444 trinnene følger banen som fraktet folk og tungt utstyr opp lia. Til selve bygda kommer du sjøveien eller til fots over fjellet.\n\nI Flørli hadde folk utnyttet vannkraften i flere hundre år. Ei vassdrevet sag ga inntekter til gården lenge før forretningsmannen Einar Meling fra Stavanger kjøpte eiendommen med fjellvannene i 1914. Selskapet hans ville bygge et smelteverk nede ved fjorden og drive det med strøm fra den nye kraftstasjonen. Smelteverksplanene strandet. Da turbinene kom i gang i 1918, gikk strømmen til Stavanger. Stavanger Elektrisitetsverk kjøpte stasjonen i 1927.\n\nUnder utbyggingen ble hele lia en anleggsplass. I begynnelsen bar arbeiderne utstyret opp for hånd. Da kabelbanen kom på plass, kunne en vinsj trekke lastede traller opp fra fjorden. I den lokale historien fortelles det om en gang vaieren røk og ei tralle med ni personer raste nedover. Alle ni klarte å hoppe av. Tretrappa gjorde det mulig å komme til rørene for vedlikehold. Den gamle vinsjen står fortsatt i kabelhuset et stykke oppe i lia.\n\nRundt kraftstasjonen vokste det fram et lite samfunn. Stein Magne Selvik husket at de var sju elever fordelt på sju klassetrinn da han gikk på skolen der på 1950-tallet. I skolehuset var det også postkontor og legekontor. Når rutebåten kom med varer, hadde ungene noen minutter på seg til å kjøpe noe søtt eller kikke inn i maskinrommet. I dag rommer den gamle turbinhallen en kafé og en utstilling, og trappa fører fortsatt opp fra bygda til det åpne terrenget over tregrensa.",
     "links": [
+      [
+        "Flørli’s farm and sawmill",
+        "Gården og saga i Flørli",
+        "https://www.florli.no/product/7-village-tour/"
+      ],
+      [
+        "History of the power station",
+        "Kraftstasjonens historie",
+        "https://www.florli.no/history/"
+      ],
+      [
+        "Lyse’s Flørli power station",
+        "Lyses kraftverk i Flørli",
+        "https://www.lysekonsern.no/virksomhet/fornybar-energi/vannkraft-kategori/florli-kraftverk"
+      ],
+      [
+        "Childhood memories from Flørli",
+        "Barndomsminner fra Flørli",
+        "https://www.florli.no/history-steinmagne/"
+      ],
+      [
+        "The stairs and the cable house",
+        "Trappa og kabelhuset",
+        "https://www.florli.no/florlihiking/"
+      ],
       [
         "Flørli power station on Wikipedia",
         "Flørli kraftverk på Wikipedia",
         "https://en.wikipedia.org/wiki/Fl%C3%B8rli_Hydroelectric_Power_Station"
-      ],
-      [
-        "The history of Flørli",
-        "Historien om Flørli",
-        "https://www.florli.no/history/"
-      ],
-      [
-        "Lyse’s account of the power station",
-        "Lyse om kraftverket",
-        "https://www.lysekonsern.no/virksomhet/fornybar-energi/vannkraft-kategori/florli-kraftverk"
       ]
     ]
   },
   "Kallali": {
-    "en": "Travellers on the old soldiers’ route from Frafjord to Årdal used to call across the fjord for a boat. That custom lives on in the names Kallali and Kallastein, the landing places on opposite shores. At Kallali, the oldest part of one farmhouse dates to around 1750, making it one of the oldest surviving houses along Lysefjorden.",
-    "nb": "Folk som fulgte den gamle soldatveien fra Frafjord til Årdal, ropte over fjorden for å få båtskyss. Skikken lever videre i navnene Kallali og Kallastein, de to gamle ferjestedene på hver sin side av fjorden. Den eldste delen av et våningshus i Kallali er fra rundt 1750. Det er blant de eldste husene som fortsatt står langs Lysefjorden.",
+    "en": "The white farmhouses at Kallali sit close to the water on the south side of Lysefjorden, a little west of Flørli. The fields behind them climb into the slope, with retaining walls and stone fences marking out usable ground. Farther uphill, a steep path leads toward the farm’s old summer pastures. Rogaland’s heritage survey traces the first written mention of Kallali to 1368.\n\nAn old soldiers’ route between Frafjord and Årdal crossed the fjord here. According to local tradition, travellers called across the water to ask for a boat. Kallali and Kallastein, the landing place on the north shore, both preserve the Norwegian verb kalle, meaning to call. Read together, the two names tell you how people once arranged the middle leg of a journey that began and ended on foot.\n\nThe oldest part of one farmhouse is thought to date from around 1750. The building took its present shape with an extension in the nineteenth century, and its small-paned windows are carefully fitted replacements. Nearby, a barn dating to about 1850 stands on a dry-stone foundation. Its timber frame is built in the western Norwegian grind tradition, in which pairs of posts joined by crossbeams support the roof. Restoring the barn also gave craftspeople a chance to practise a building method that has become rare.\n\nAt nearby Urnes, a headland strewn with large boulders, a tenant holding belonged to Kallali. People lived there from 1762 to 1874. Among them was the family of Ole Olsen Sangesand, later known as Pilt-Ola. They spent several years at Urnes before moving to the farm at Bakken on the north side. The houses at Kallali now serve as holiday homes, and the little boathouse down by the water still marks how close the working farm once lay to the fjord.",
+    "nb": "De hvitmalte gårdshusene i Kallali ligger helt nede ved vannet på sørsiden av Lysefjorden, et lite stykke vest for Flørli. Bakkemurer og steingjerder deler inn jordstykkene som stiger opp bak husene. Lenger oppe i lia går en bratt sti mot de gamle stølene. Rogaland fylkeskommunes oversikt over kulturmiljøer fører den første skriftlige omtalen av Kallali tilbake til 1368.\n\nDen gamle soldatveien mellom Frafjord og Årdal krysset Lysefjorden her. Ifølge lokal tradisjon ropte de reisende over vannet for å be om skyss. Både Kallali og Kallastein, landingsstedet på nordsiden, bærer med seg verbet å kalle. Sett i sammenheng forteller navnene hvordan folk fikk ordnet etappen over fjorden på en ferd som begynte og endte til fots.\n\nDen eldste delen av det ene våningshuset skal være fra rundt 1750. Huset fikk dagens form med et påbygg på 1800-tallet. De smårutete vinduene er skiftet ut og tilpasset den gamle fasaden. Like ved står en løe fra rundt 1850 på en tørrsteinsmur. Den er grindbygd, med parvise stolper bundet sammen av tverrbjelker som bærer takkonstruksjonen. Da løa ble satt i stand, fikk håndverkere øve seg på en byggemåte som etter hvert er blitt sjelden. Det står også et lite naust nede ved vannet.\n\nPå Urnes like ved, et nes med store steinblokker, lå en husmannsplass under Kallali. Der bodde det folk fra 1762 til 1874. Familien til Ole Olsen Sangesand, senere kjent som Pilt-Ola, bodde her i flere år før de flyttet til Bakken på nordsiden av fjorden. Gårdshusene i Kallali brukes nå som feriesteder. Murer, løer og naust viser fortsatt hvor tett livet på gården var knyttet til de bratte jordstykkene og til fjorden.",
     "links": [
       [
-        "Sandnes municipality on Kallali",
-        "Sandnes kommune om Kallali",
+        "Kallali in Rogaland’s heritage survey",
+        "Kallali i Rogalands oversikt over kulturmiljøer",
+        "https://www.rogfk.no/_f/p1/i8e6073eb-8e90-48d9-9369-08becf8dc4c7/sandnes-kommune_kulturmiljo-av-regional-interesse-pa-horing-2024.pdf#page=3"
+      ],
+      [
+        "Sandnes municipality on the barn restoration",
+        "Sandnes kommune om restaureringen av løa",
         "https://www.sandnes.kommune.no/sti/om-sandnes-kommune/sandnesloftet/hvem-gjor-et-loft/svein-kalleli-gjor-et-loft/"
       ],
       [
-        "Kallastein and Kallali",
-        "Kallastein og Kallali",
+        "Kallastein, Kallali and Urnes",
+        "Kallastein, Kallali og Urnes",
         "https://lysefjorden365.com/cultural-heritage/kallastein-og-kallali/"
+      ],
+      [
+        "Forsand’s heritage plan on the farm buildings",
+        "Gårdsbygningene i kulturminneplanen for Forsand",
+        "https://lysefjorden365.com/wp-content/uploads/2023/05/forsand-kulturminneplan-2019.pdf#page=69"
       ]
     ]
   },
   "Fossmork": {
-    "en": "From the farmyard at Fossmork, high at the head of the valley above Eiane, you can see Preikestolen across Lysefjorden. The farmhouse was built in 1878 after a fire destroyed the previous one. Martin Fossmark, who farmed here from 1947 to 1974, was also a painter and woodcarver. His stencilled decorations still adorn the sitting rooms.",
-    "nb": "Fra gårdstunet i Fossmork, høyt oppe i dalen ovenfor Eiane, ser du Preikestolen på den andre siden av Lysefjorden. Våningshuset ble bygd i 1878 etter at det gamle brant. Martin Fossmark, som drev gården fra 1947 til 1974, var også maler og treskjærer. Sjablongdekoren hans pryder fortsatt stuene.",
+    "en": "At Fossmork, the road from Eiane ends high in the valley above the southern shore of Lysefjorden. The old farmyard looks down toward the water and across to Preikestolen. On the fjord itself, the stream mouth below Fossmork once marked a different sort of journey. Before scheduled boats began in 1887, people rowed the length of Lysefjorden. They used named landmarks to tell them when to swap rowers, and the mouth of Fossånå was one of those landmarks.\n\nUp in the farmyard, the house tells a story of fire and rebuilding. The previous farmhouse burned down, and the one that stands today went up in 1878. Much of its layout survives, with a central passage, a kitchen and a sitting room at each end. The cattle byre, the oldest part of the barn, dates from the eighteenth century. A separate hearth house and an outhouse also survive, each built for a particular part of daily life on the farm.\n\nMartin Fossmark farmed here from 1947 to 1974. He was also a woodcarver and a practitioner of rosemaling, the Norwegian tradition of decorative painting. In the farmhouse he used stencils to decorate the sitting rooms. Those painted patterns were still in place when Forsand recorded the buildings for its heritage plan. The plan also notes a later change to the house. When the road finally reached Fossmork in the late 1970s, new windows went in.\n\nDown the valley, Nedre Eiane had a quarry that employed about fifty people at its peak. From 1897 to 1952, it supplied granite for buildings that included Stavanger Hospital and Haugesund City Hall. The quarry and the decorated farmhouse give this stretch of the fjord two very different records of skilled work, one carried away in blocks of stone, the other still on the walls where it was made.",
+    "nb": "I Fossmork ender veien fra Eiane høyt oppe i dalen på sørsiden av Lysefjorden. Fra det gamle gårdstunet ser man ned til fjorden og over mot Preikestolen. Utløpet til Fossånå nedenfor Fossmork hadde en egen betydning for dem som dro langs fjorden. Før rutebåtene kom i 1887, rodde folk. De hadde faste merker der de byttet på å sitte ved årene, og utløpet var ett av disse fjerdingsskiftene.\n\nOppe i tunet forteller våningshuset om brann og gjenreisning. Det forrige huset brant ned, og huset som står der i dag, ble reist i 1878. Mye av den gamle planløsningen er bevart, med midtgang, kjøkken og ei stue i hver ende. Fjøset, den eldste delen av løa, er fra 1700-tallet. Et eget eldhus og en utedo hører også med til tunet. Bygningene viser hvor mange av gårdens daglige gjøremål som hadde sitt eget hus.\n\nMartin Fossmark drev gården fra 1947 til 1974. Han var også rosemaler og treskjærer. I stuene på gården brukte han sjablonger til å male dekor. Mønstrene var fortsatt på plass da Forsand registrerte bygningene i kulturminneplanen. Planen forteller også om en senere forandring. Da veien kom helt fram til Fossmork på slutten av 1970-tallet, fikk våningshuset nye vinduer.\n\nLenger nede i dalen lå steinbruddet på Nedre Eiane. Det var i drift fra 1897 til 1952 og sysselsatte rundt femti personer på det meste. Granitten derfra ble blant annet brukt til Stavanger sykehus og Haugesund rådhus. Fra denne delen av fjorden kan man dermed følge sporene etter to ulike slags håndverk. Det ene ble fraktet ut i store steinblokker. Det andre sitter fortsatt på stueveggene der gårdbrukeren selv malte det.",
     "links": [
       [
-        "Forsand’s cultural heritage plan",
-        "Kulturminneplan for Forsand",
+        "Forsand’s heritage plan on Fossmork",
+        "Fossmork i kulturminneplanen for Forsand",
         "https://lysefjorden365.com/wp-content/uploads/2023/05/forsand-kulturminneplan-2019.pdf#page=67"
       ],
       [
-        "Eiane and Fossmork",
-        "Eiane og Fossmork",
+        "Eiane, its quarry and Fossmork",
+        "Eiane, steinbruddet og Fossmork",
         "https://lysefjorden365.com/cultural-heritage/eiane-fossmork/"
+      ],
+      [
+        "The old rowing stages on Lysefjorden",
+        "De gamle fjerdingsskiftene på Lysefjorden",
+        "https://www.ryfri.no/ifjordane/lysefjorden"
       ]
     ]
   },
   "Songesand": {
-    "en": "Beside the ferry quay in Songesand are traces of Pilt-Ola’s nail factory and a patch of ground called Litle Danmark. Ships arriving from Denmark once dumped their ballast soil there. The village gained a road connection to Årdal in 1994, across the high ground of Lyngsheia.",
-    "nb": "Ved fergekaia i Songesand ligger restene av spikerfabrikken til Pilt-Ola og et jordstykke som heter Litle Danmark. Her losset skip fra Danmark i sin tid ballastjorda si. Bygda fikk veiforbindelse til Årdal i 1994, da veien over Lyngsheia ble bygd.",
+    "en": "At Songesand, the north shore of Lysefjorden opens into a valley. The settlement takes its name from the Songa, the river that reaches the fjord here. A string of farms follows the valley inland, past Hatleskog and Moen toward Helmikstøl, where the road begins its steep climb. The route over Lyngsheia to Årdal opened in 1994. Before that, a boat was the way to bring supplies in or send the post out. Songesand had its own post office, telephone station, school and chapel.\n\nBeside the ferry quay, a patch of ground known as Litle Danmark remembers a cargo nobody bought. Ships coming from Denmark carried soil as ballast, adding weight low in the hull to keep the vessel steady. They unloaded it here. The name has outlasted the voyages and is still attached to this small piece of shore.\n\nThe river powered a short-lived industrial venture at Sandvik nearby. Ole Olsen Sangesand, better known as Pilt-Ola, put up a smithy with water-driven hammers and provided housing for the smiths. They made iron nails for a market in which wooden pegs were still familiar. The factory failed to take lasting hold, though traces of it survive near the quay.\n\nPilt-Ola grew up in this part of the fjord and made his name in Stavanger as a merchant and pioneer in curing herring. He also set out to reach America overland. According to Stavanger City Archives, he travelled through Russia as far as the Sea of Japan before turning back. His name ended up on a Stavanger street, while the remains of his nailworks belong to the village whose name he carried.",
+    "nb": "Ved Songesand åpner nordsiden av Lysefjorden seg mot en dal. Bygda har navn etter Songa, elva som renner ut i fjorden her. Gårdene ligger på rekke innover dalen, forbi Hatleskog og Moen mot Helmikstøl, der veien begynner den bratte stigningen. Veien over Lyngsheia til Årdal åpnet i 1994. Før den tid kom forsyningene med båt, og posten gikk sjøveien. Bygda hadde eget poståpneri, telefonstasjon, skole og bedehus.\n\nVed fergekaia ligger et jordstykke som heter Litle Danmark. Navnet minner om en last som aldri var ment for salg. Skip fra Danmark førte med seg jord som ballast for å gi skroget tyngde og holde fartøyet stabilt. Jorda ble losset her. Det lille jordstykket bærer fortsatt navnet, lenge etter at skutene sluttet å komme med ballastjord.\n\nVed Sandvik like ved satte Ole Olsen Sangesand, bedre kjent som Pilt-Ola, elva i arbeid. Han bygde en smie med vanndrevne hammere og ordnet med bolig til smedene. De laget jernspiker på en tid da trenagler fremdeles var i bruk. Det ble ingen varig industri av forsøket. Ved kaia ligger det fortsatt spor etter fabrikken.\n\nPilt-Ola vokste opp i denne delen av fjorden og slo seg opp som kjøpmann i Stavanger, der han var tidlig ute med nye måter å salte sild på. Han la også ut på en ferd for å nå Amerika over land. Ifølge Stavanger byarkiv gikk han gjennom Russland helt til Japanhavet før han snudde. I Stavanger fikk han ei gate oppkalt etter seg. Restene av spikerfabrikken ligger igjen i fjordbygda han selv hadde navn etter.",
     "links": [
       [
-        "Songesand’s history",
-        "Historien om Songesand",
+        "Songesand and Litle Danmark",
+        "Songesand og Litle Danmark",
         "https://lysefjorden365.com/cultural-heritage/songesand/"
       ],
       [
-        "Pilt-Ola in the city archives",
+        "The nailworks in Forsand’s heritage plan",
+        "Spikerfabrikken i kulturminneplanen for Forsand",
+        "https://lysefjorden365.com/wp-content/uploads/2023/05/forsand-kulturminneplan-2019.pdf#page=73"
+      ],
+      [
+        "Pilt-Ola in Stavanger City Archives",
         "Pilt-Ola hos Stavanger byarkiv",
         "https://stavangerbyarkiv.no/sangesands-gate/"
+      ],
+      [
+        "The former post office and telephone station",
+        "Poståpneriet og telefonstasjonen",
+        "https://www.ryfri.no/ifjordane/lysefjorden"
+      ],
+      [
+        "Songesand’s agricultural landscape",
+        "Kulturlandskapet i Songesand",
+        "https://www.statsforvalteren.no/link/ec6878e2a4064aa9ac763e9dec4d3097.pdf#page=39"
       ]
     ]
   },
   "Bratteli": {
-    "en": "The path from Bratteli’s quay climbs steeply to a farm whose history goes back to the 1600s. Stone walls mark ground cleared for hay, and remnants of the old haylofts are still visible. The last farmer, Lars Bratteli, moved away around 1970. Some of the houses are now holiday homes.",
-    "nb": "Fra kaia i Bratteli går stien bratt opp til en gård med historie tilbake til 1600-tallet. Steingjerdene rammer inn mark som ble ryddet til slått, og restene av de gamle høyløene er fortsatt synlige. Den siste brukeren, Lars Bratteli, flyttet rundt 1970. Noen av husene brukes nå som ferieboliger.",
+    "en": "The path from Bratteli’s quay climbs straight into the country that gave the farm its name. The hillside faces south over Lysefjorden, and the ground rises steeply from the water. Higher up, walls of loose stone mark the fields. The stones came out of the ground the farmers cleared for mowing. Hay was the main crop on those small patches of workable land, and traces of the old hay barns can still be seen.\n\nBratteli’s recorded farming history goes back to the 1600s. It was worked as one farm until the 1790s, when tenant holdings gradually appeared at Myrå, Hengjane and the upper and middle parts of Bratteli. Each eventually became a farm in its own right. In 1910 Myrå passed to the people at nearby Bakken. The oldest part of the house at Myrå is said to have come from a building moved from Urneset, farther up the fjord.\n\nA different sort of building record lies among the rocks. Arve Notvik found forty rock shelters with built stone walls across Bratteli and Hengjane. The Forsand heritage plan suggests that farmers used some to store fodder and others to shelter animals. A few might even have housed people. Alongside the lost buildings and cleared fields, they show how much work went into making use of the hillside.\n\nThe farm was also a night’s stop for early weekend hikers from Stavanger. After taking the boat to Jøssang and sleeping at Vatne, they walked on to Bratteli or Hengjane for their second night. The last farmer, Lars Bratteli, moved away around 1970. Some houses now serve as holiday homes, and the long-distance path still brings hikers through from the Preikestolen side, past Myrå towards Bakken and Songesand.",
+    "nb": "Fra kaia i Bratteli går stien rett opp i terrenget som har gitt gården navn. Lia vender mot sør over Lysefjorden, og det stiger bratt fra vannkanten. Høyere oppe ligger steingjerdene rundt innmarka. Steinene ble hentet opp av jorda som gårdsfolket ryddet til slått. På de små jordstykkene var høy den viktigste avlingen, og det er fremdeles mulig å se spor etter høyløene.\n\nGårdshistorien i Bratteli går tilbake til 1600-tallet. Fram til 1790-årene var gården ett bruk. Så kom det etter hvert husmannsplasser på Myrå, Hengjane og øvre og midtre Bratteli. Alle ble med tiden selvstendige bruk. I 1910 kom Myrå i eie hos folket på nabogården Bakken. Den eldste delen av huset på Myrå skal stamme fra et hus som ble flyttet fra Urneset lenger inne i fjorden.\n\nMellom knausene finner man en annen del av bygningshistorien. Arve Notvik registrerte førti hellere med oppmurte steinvegger på Bratteli og Hengjane. Ifølge kulturminneplanen for Forsand kan noen av dem ha vært brukt til oppbevaring av fôr, andre som ly for dyr. Enkelte kan til og med ha vært boliger. Sammen med hustuftene og de ryddede jordstykkene forteller de hvor mye arbeid som lå bak utnyttelsen av den bratte lia.\n\nFor tidlige helgeturister fra Stavanger var Bratteli også et sted å overnatte. De tok båten til Jøssang, sov på Vatne og gikk videre til Bratteli eller Hengjane for den andre natta. Den siste gårdbrukeren, Lars Bratteli, flyttet rundt 1970. Noen av husene brukes nå som ferieboliger. Stien fra Preikestolen fører fortsatt vandrere gjennom gårdslandskapet, forbi Myrå og videre mot Bakken og Songesand.",
     "links": [
       [
         "Bratteli’s farm history",
@@ -241,6 +416,16 @@
         "https://lysefjorden365.com/wp-content/uploads/2023/05/forsand-kulturminneplan-2019.pdf#page=81"
       ],
       [
+        "Early weekend hikes to Hengjane and Bratteli",
+        "Tidlige helgeturer til Hengjane og Bratteli",
+        "https://www.aftenbladet.no/lokalt/i/GxOGb6/planlegger-snarvei-til-sagnomsust-fjellgaard"
+      ],
+      [
+        "The Lysefjord circuit",
+        "Lysefjorden rundt",
+        "https://ut.no/turforslag/116245/signatur-lysefjorden-rundt"
+      ],
+      [
         "The walk from Bratteli to Songesand",
         "Fottur fra Bratteli til Songesand",
         "https://ut.no/turforslag/116439985/bratteli-songesand"
@@ -248,13 +433,18 @@
     ]
   },
   "Håheller": {
-    "en": "The farmhouse at Håheller dates from the late 1700s. By the time work began on the barn in 2018, only its stone foundation remained. The Ryfylke branch of Norway’s heritage society used old photographs and a timber frame from a similar barn in Tau to rebuild it, teaching local craftspeople along the way.",
-    "nb": "Våningshuset på Håheller er fra slutten av 1700-tallet. Da arbeidet med løa startet i 2018, sto bare grunnmuren igjen. Ryfylke lokallag av Fortidsminneforeningen brukte gamle fotografier og reisverket fra en tilsvarende løe på Tau til å gjenreise den. Arbeidet ga samtidig lokale håndverkere opplæring i tradisjonell byggeskikk.",
+    "en": "The farmhouse at Håheller turns its broad, symmetrical front towards Lysefjorden. It stands on a green strip between the water and the steep mountains of the north shore. The rock shelter here holds traces of settlement from the Early Stone Age, placing people on this stretch of shore thousands of years before the farm recorded in the late sixteenth century.\n\nLocal historian Sigleif Engen attributed the large farmhouse to Kristoffer Kristofferson around 1790. Several sections of interlocking logs form the building, and they appear to have been put up in the same period. A large kitchen with two hearths sits between rooms on either side. The house would come to have plenty of occupants. In a later generation, Kristi Torgrimsdotter and Jonas Jonson had eleven children.\n\nThe farm drew income from the woods and the hillside as well as the little strip by the water. Timber fed the sawmill at neighbouring Sabakken, and the grazing land reached towards Lyngsvatnet. In front of the house stood an orchard whose cherries, according to Lysefjorden 365, were the first to reach the Stavanger market. People travelling the fjord stayed overnight at Håheller, and a letter station opened there in 1919. It served as a post office from 1935 to 1965.\n\nBy 2018 only the stone foundation of the old barn was standing. The Ryfylke branch of Norway’s heritage society studied the foundation and photographs of the original barn, then drew on a similar timber frame from Tau. Its parts had been labelled when it was taken down. Local craftspeople learned the traditional method of fitting the paired posts and beams together as the project took shape. The rebuild was completed in 2019.",
+    "nb": "Våningshuset på Håheller vender den brede, symmetriske fasaden ut mot Lysefjorden. Det ligger på ei grønn slette mellom vannet og de bratte fjellene på nordsida. Under helleren er det funnet spor etter bosetting fra eldre steinalder. Det var altså folk på denne stranda flere tusen år før gården som er kjent fra slutten av 1500-tallet.\n\nBygdebokforfatteren Sigleif Engen mente at Kristoffer Kristofferson reiste det store våningshuset omkring 1790. Huset består av flere laftekasser som ser ut til å ha blitt reist i samme periode. Midt i huset ligger et stort kjøkken med to gruer og ei stue på hver side. Det skulle med tiden bli bruk for plassen. I et senere slektsledd fikk Kristi Torgrimsdatter og Jonas Jonson elleve barn.\n\nGården hadde inntekter fra skogen og fjellet så vel som fra den vesle sletta ved fjorden. Tømmeret ga grunnlag for sagbruket på nabogården Sabakken, og beitene strakte seg opp mot Lyngsvatnet. Foran huset lå en frukthage. Ifølge Lysefjorden 365 var kirsebærene derfra de første som nådde markedet i Stavanger. Reisende på fjorden tok inn på Håheller for natta, og i 1919 åpnet et brevhus på gården. Det fikk status som postkontor i 1935 og holdt åpent fram til 1965.\n\nI 2018 sto bare grunnmuren igjen etter den gamle løa. Ryfylke lokallag av Fortidsminneforeningen studerte muren og fotografier av den opprinnelige bygningen. En tilsvarende stavløe fra Tau ga dem et reisverk å bygge videre på. Delene var blitt merket da løa ble tatt ned. Under arbeidet fikk lokale håndverkere øve seg på å føye sammen stavparene og bjelkene slik det ble gjort før. I 2019 sto løa ferdig.",
     "links": [
       [
-        "Håheller restoration",
-        "Istandsetting av Håheller",
-        "https://fortidsminneforeningen.no/bygningsvern-old/prosjekter/haheller/"
+        "Forsand heritage plan",
+        "Kulturminneplan for Forsand",
+        "https://lysefjorden365.com/wp-content/uploads/2023/05/forsand-kulturminneplan-2019.pdf#page=74"
+      ],
+      [
+        "Håheller’s farm history",
+        "Gårdshistorien på Håheller",
+        "https://lysefjorden365.com/no/kulturarv/haheller/"
       ],
       [
         "How the barn was rebuilt",
@@ -262,37 +452,77 @@
         "https://byggmesteren.as/2018/08/28/reis-loa-pa-haheller/"
       ],
       [
-        "Håheller’s farm history",
-        "Gårdshistorien på Håheller",
-        "https://lysefjorden365.com/no/kulturarv/haheller/"
+        "Håheller restoration",
+        "Istandsetting av Håheller",
+        "https://fortidsminneforeningen.no/bygningsvern-old/prosjekter/haheller/"
       ]
     ]
   },
   "Jørpeland": {
-    "en": "Jørpeland’s steelworks was founded in 1911, and a different kind of steelwork now stands among the skerries. Local artist Stian Heimlund Skjæveland finished Solspeilet in 2016. Twelve standing stones circle the eight-metre stainless steel obelisk, which borrows some of its ornament from the Oseberg ship. Look for it across the water from Jørpelandsholmen.",
-    "nb": "Stålverket på Jørpeland ble grunnlagt i 1911, og ute i skjærgården står det nå et stålverk av et annet slag. Den lokale kunstneren Stian Heimlund Skjæveland fullførte Solspeilet i 2016. Tolv bautasteiner omkranser den åtte meter høye obelisken i rustfritt stål, som har lånt noe av dekoren fra Osebergskipet. Du kan se den fra Jørpelandsholmen.",
+    "en": "Jørpeland grew around Vågen, the sheltered inlet where the Jørpelandsåna reaches the sea. In the 1880s, Jørpelands Brug took on all kinds of woodworking. Fires struck in 1884 and again in 1891. The owners rebuilt, and the business went on to make furniture. When the steelworks took over the building in 1910, it used the old workshop as a warehouse. It still stands by the inlet.\n\nThe hydroelectric station at Vågen was ready in 1912. A pipeline brought water down 74 metres from a dam at Skjedhavn, and on 8 March 1913 the new works tapped its first steel. Workers came from several countries to a place where fishing and farming had long provided a living. By 1938 the steelworks employed 450 people, and the factory buildings and workers’ homes had transformed the shore around the inlet.\n\nOne of those workers left his name on an island. Wilhelm Sauer came to Jørpeland in 1912 to work tapping steel, bought Jørpelandsholmen and built a home there with his family. The island became known as Sauerholmen. On its eastern side, which belonged to the Tungland farms, cows grazed in the 1940s and 1950s. The people who kept them had to go out to the island twice a day to milk them. The footbridge from town opened in 2017.\n\nAcross the water on Klungholmen, a ring of twelve standing stones surrounds a stainless-steel obelisk eight metres high. The local artist Stian Heimlund Skjæveland spent three years on Solspeilet and finished it in 2016. Some of the ornament comes from the Oseberg ship. Its carved designs have crossed from a Viking ship’s wood to polished steel among the skerries off an old steel town.",
+    "nb": "Jørpeland vokste fram rundt Vågen, den lune vika der Jørpelandsåna renner ut i sjøen. På 1880-tallet tok Jørpelands Brug på seg mange slags snekkerarbeid. Det brant både i 1884 og i 1891. Eierne bygde opp igjen bruket, og etter hvert laget de møbler der. Da stålverket overtok bygningen i 1910, tok det i bruk det gamle verkstedet som lager. Bygningen står fortsatt ved Vågen.\n\nKraftstasjonen i Vågen sto ferdig i 1912. Vannet fra demningen ved Skjedhavn falt 74 meter gjennom rørgata ned til stasjonen. Den 8. mars 1913 tappet det nye verket stål for første gang. Arbeidere kom fra flere land til en bygd der folk lenge hadde levd av fiske og jordbruk. I 1938 hadde stålverket 450 ansatte, og fabrikkbygningene og arbeiderboligene hadde forandret stranda rundt Vågen.\n\nEn av arbeiderne satte navn på en hel holme. Wilhelm Sauer kom til Jørpeland i 1912 for å jobbe som ståltapper, kjøpte Jørpelandsholmen og bygde hus der han bodde med familien. Holmen ble kjent som Sauerholmen. På østsiden, som tilhørte Tunglandsgårdene, gikk det kyr på beite i 1940- og 1950-årene. De som holdt kyrne, måtte ut på holmen to ganger om dagen for å melke dem. Gangbrua fra sentrum åpnet i 2017.\n\nPå Klungholmen på den andre siden av sundet står tolv bautasteiner i ring rundt en åtte meter høy obelisk i rustfritt stål. Jørpelandskunstneren Stian Heimlund Skjæveland arbeidet med Solspeilet i tre år og gjorde det ferdig i 2016. Noe av dekoren er hentet fra Osebergskipet. Mønstre som en gang ble skåret ut i tre på et vikingskip, er blitt til ornamenter i blankt stål i skjærgården utenfor den gamle stålbygda.",
     "links": [
       [
-        "Jørpeland on Wikipedia",
-        "Jørpeland på Wikipedia",
-        "https://en.wikipedia.org/wiki/J%C3%B8rpeland"
+        "Jørpeland and the river mouth",
+        "Jørpeland og elvemunningen",
+        "https://snl.no/J%C3%B8rpeland"
       ],
       [
-        "Jørpeland’s industrial history",
-        "Jørpelands industrihistorie",
-        "https://snl.no/J%C3%B8rpeland"
+        "Strand’s heritage plan",
+        "Kulturminneplan for Strand",
+        "https://www.strand.kommune.no/_f/i9f96dbdb-ad50-458a-a72e-019cf8728a39/kulturminneplan-2018-2022.pdf#page=41"
+      ],
+      [
+        "The first years of the steelworks",
+        "Stålverkets første år",
+        "https://www.strandhistorie.no/index.php/industriognaeringsliv/staalverket/284-staalverketkaseri"
+      ],
+      [
+        "Industrial growth around Vågen",
+        "Industrivekst rundt Vågen",
+        "https://www.ryfri.no/ifjordane/idsefjorden"
+      ],
+      [
+        "Life on Jørpelandsholmen",
+        "Livet på Jørpelandsholmen",
+        "https://www.ryfri.no/perler/j%C3%B8rpelandsholmen"
       ],
       [
         "Solspeilet by the artist",
         "Kunstneren om Solspeilet",
         "https://sheim.com/solspeilet/"
+      ],
+      [
+        "Jørpeland on Wikipedia",
+        "Jørpeland på Wikipedia",
+        "https://en.wikipedia.org/wiki/J%C3%B8rpeland"
       ]
     ]
   },
   "Forsand": {
-    "en": "Forsand sits where the Lysefjord meets the Høgsfjord. Inland at Fossanmoen, excavations uncovered traces of homes dating from about 1500 BC to AD 600. At the reconstructed village of Landa, you can see a Bronze Age house with clay-covered walls and a thatched roof, alongside a forty-metre hall from the Migration Period.",
-    "nb": "Forsand ligger der Lysefjorden møter Høgsfjorden. Litt inn fra fjorden fant arkeologer på Fossanmoen spor etter hus fra rundt 1500 f.Kr. til rundt 600 e.Kr. I den rekonstruerte fortidslandsbyen Landa kan du se et bronsealderhus med leirklinte vegger og stråtak. Der står også en førti meter lang gildehall fra folkevandringstiden.",
+    "en": "Forsand stands on the south side of the entrance to Lysefjorden, where the long, narrow fjord opens into Høgsfjorden. The village takes its name from the sandy ground projecting into the water. A glacier left a large ridge of sediment near the church as the ice retreated. That sandy country later provided ground for farms, clues for archaeologists and material to dig and sell. Sand extraction at Forsandhagen began in the first years of the twentieth century.\n\nThe plain inland at Forsandmoen held the traces of nearly 250 buildings. They accumulated over more than two thousand years, from the Bronze Age to about AD 600. Archaeologists found that the settlement had grown to around sixteen farms at its largest. At Landa, a reconstructed Bronze Age house has clay-covered walls and a thatched roof. Building houses from the excavated evidence took experiments of its own, including learning how to work with bronze axes.\n\nAt Bergevik, the boats of the Berge farms once had their boathouses. Trade took root there in the 1880s. In one waterfront building, people seasoned sprats to make anchovies and salted herring in barrels. It later gave people coming from farther up Lysefjorden a place to sleep when they travelled down for Sunday service at the wooden church, built in 1854. Nine people were living in the building at the time of the 1900 census.\n\nThe bridge near the fjord mouth opened in December 1997. For earlier boat crews, there was another way to reckon with the length of the fjord. Local accounts list fifteen stretches between Lyse and Forsand, marked by places along the shore where crews changed rowers. The full journey from Lyse to Stavanger had twenty-two stretches.",
+    "nb": "Forsand ligger på sørsiden av innløpet til Lysefjorden, der den smale fjorden åpner seg mot Høgsfjorden. Bygda har navn etter sandstrekningen som stikker ut i vannet. Da isen trakk seg tilbake, la breen igjen en stor morenerygg ved det som i dag er kirkestedet. Sandjorda ga plass til gårder, spor å lete etter for arkeologene og råstoff til salg. På Forsandhagen begynte sanduttaket tidlig på 1900-tallet.\n\nPå sletta innenfor bygda, på Forsandmoen, lå det spor etter nærmere 250 hus. De skriver seg fra over to tusen år med bosetning, fra bronsealderen til omkring år 600. Arkeologene fant at bosetningen hadde vokst til rundt seksten gårder på det meste. I fortidslandsbyen Landa står et rekonstruert bronsealderhus med leirklinte vegger og stråtak. Da husene skulle reises på grunnlag av funnene, måtte man prøve seg fram og blant annet lære å arbeide med bronseøkser.\n\nI Bergevik hadde gårdene på Berge naustene sine. Fra 1880-årene vokste det fram et handelssted her. I ett av sjøhusene krydret de brisling til ansjos og saltet sild på tønner. Senere fikk folk fra lenger inne i Lysefjorden overnatte i huset når de kom sjøveien for å gå til gudstjeneste på søndagen. Den gamle trekirken sto ferdig i 1854. Ved folketellingen i 1900 var ni personer fast bosatt i sjøhuset.\n\nBrua ved fjordmunningen åpnet i desember 1997. For folk som rodde fjorden før i tiden, ble avstanden regnet i etapper. Mellom Lyse og Forsand regnet de femten strekninger med faste steder langs fjorden der folk byttet på å sitte ved årene. Helt fram til Stavanger var det tjueto slike etapper i alt.",
     "links": [
+      [
+        "Forsand’s geography and name",
+        "Forsands geografi og navn",
+        "https://snl.no/Forsand_-_tettsted"
+      ],
+      [
+        "Landa and the excavations",
+        "Landa og utgravingene",
+        "https://snl.no/Landa"
+      ],
+      [
+        "Landa, Bergevik and rowing the fjord",
+        "Landa, Bergevik og roturene på fjorden",
+        "https://www.ryfri.no/ifjordane/lysefjorden"
+      ],
+      [
+        "Forsand’s heritage plan",
+        "Kulturminneplan for Forsand",
+        "https://lysefjorden365.com/wp-content/uploads/2023/05/forsand-kulturminneplan-2019.pdf"
+      ],
       [
         "Forsand on Wikipedia",
         "Forsand på Wikipedia",
@@ -306,30 +536,80 @@
     ]
   },
   "Helle": {
-    "en": "Helle sits near Dirdal where the Espedalselva meets Høgsfjorden. In the nineteenth century, boats called at this trading post and farms farther up the valley kept their boathouses here. In 1894, the road linking Helle and Espedal became the first rural road in what was then Forsand municipality.",
-    "nb": "Helle ligger i nærheten av Dirdal, der Espedalselva renner ut i Høgsfjorden. På 1800-tallet var Helle et handelssted med båtanløp, og gårdene lenger oppe i dalen hadde naustene sine her. Da veien mellom Helle og Espedal sto ferdig i 1894, var den den første bygdeveien i daværende Forsand kommune.",
+    "en": "At Helle, south of Forsand village, the Espedalselva leaves the valley and spills into Høgsfjorden. Upstream, water from Røssdalen and Vinddalen feeds the river above Espedalsvatnet. Below the lake, still pools give way to rapids and small falls. Stone Age finds from the rock shelter at Skinnhedler place people near this meeting of river and fjord thousands of years ago.\n\nThe bay at Dalbuvika gave farms farther up Espedalen a place to keep boats and a natural landing. Helle became a trading post in the 1870s, steamers called at the bay, and a dairy opened in 1911. The road from Helle to Espedal, finished in 1894, was the first rural road built in the former Forsand municipality. Gravel and upright stones along the edge marked the new carriage road, and much of its course is still in use.\n\nSalmon brought work to both sides of the river mouth. The river’s management plan records that Mæle, opposite Helle, once held fishing rights along the entire river and owed the bishop a payment in dried salmon. A fishery later operated on the Helle side as well. Workers tended the gear and smoked, salted and packed the fish for sale. Boats carried salmon to Stavanger and in later years to Bergen.\n\nDalbuvika also had a factory for wooden shoe soles, started by Mikal Helle in 1890. In 1897 a group set up a woodware and toy factory at Melsosen. After a fire destroyed it in 1953, Alfred Hagen, whose father Karl had helped establish the factory, set up a smaller workshop in his garden. He made lamps, picture frames, furniture and the wooden balls that go on top of flagpoles.",
+    "nb": "På Helle sør for Forsand kommer Espedalselva ut av dalen og renner ut i Høgsfjorden. Ovenfor Espedalsvatnet får elva vann fra Røssdalen og Vinddalen. Nedenfor vannet veksler rolige høler med stryk og små fosser. Steinalderfunn fra Skinnhedler viser at folk holdt til nær møtet mellom elva og fjorden allerede for flere tusen år siden.\n\nDalbuvika ga gårdene lenger oppe i Espedalen naustplass og et naturlig sted å legge til. Helle ble handelssted i 1870-årene, dampbåtene la til i vika, og i 1911 åpnet meieriet. Veien fra Helle til Espedal sto ferdig i 1894 og var den første bygdeveien i daværende Forsand kommune. Den nye kjøreveien hadde grusdekke og stabbesteiner langs kanten. Mye av traseen er fremdeles i bruk.\n\nLaksen ga arbeid på begge sider av elveosen. Ifølge driftsplanen for Espedalselva hadde gården Mæle, på motsatt side av elva, en gang fiskerett langs hele elva og plikt til å levere tørket laks til biskopen. Senere ble det også laksefiske på Helle-siden. Folk holdt redskapene i orden, ryddet i elva og røykte, saltet og pakket fisken før den ble sendt til markedet. Båter fraktet laksen til Stavanger og etter hvert også til Bergen.\n\nI 1890 startet Mikal Helle en fabrikk i Dalbuvika som laget såler til tresko. I 1897 gikk flere sammen om å starte en trevare- og leketøysfabrikk på Melsosen. Da fabrikken brant i 1953, satte Alfred Hagen opp et mindre verksted i hagen hjemme. Faren hans, Karl Hagen, hadde vært med på å starte fabrikken. I verkstedet laget Alfred lamper, bilderammer, møbler og trekuler til toppen av flaggstenger.",
     "links": [
       [
-        "Forsand heritage plan",
-        "Kulturminneplan for Forsand",
+        "Stone Age finds around Forsand",
+        "Steinalderfunn i Forsand",
+        "https://lysefjorden365.com/wp-content/uploads/2023/05/forsand-kulturminneplan-2019.pdf#page=40"
+      ],
+      [
+        "Dalbuvika and the farms of Espedalen",
+        "Dalbuvika og gårdene i Espedalen",
+        "https://lysefjorden365.com/wp-content/uploads/2023/05/forsand-kulturminneplan-2019.pdf#page=84"
+      ],
+      [
+        "Local woodworking and the toy factory",
+        "Treindustrien og leketøysfabrikken",
+        "https://lysefjorden365.com/wp-content/uploads/2023/05/forsand-kulturminneplan-2019.pdf#page=102"
+      ],
+      [
+        "Forsand’s first rural road",
+        "Den første bygdeveien i Forsand",
         "https://lysefjorden365.com/wp-content/uploads/2023/05/forsand-kulturminneplan-2019.pdf#page=118"
       ],
       [
-        "Rogaland heritage survey",
-        "Kulturmiljøer i Rogaland",
-        "https://www.rogfk.no/_f/p1/i694e80cc-630e-4291-80af-999378ea4065/asplan-rapport-kunnskapsgrunnlag-til-planen.pdf#page=53"
+        "The river and its salmon fishery",
+        "Elva og laksefisket",
+        "https://espedalselva.no/espedalselva/driftsplan/Driftsplan%20Espedalselva_public-web_96ppi.pdf#page=9"
       ],
       [
         "Espedalselva",
         "Espedalselva",
         "https://espedalselva.no/om-espedalselva-2/"
+      ],
+      [
+        "Rogaland heritage survey",
+        "Kulturmiljøer i Rogaland",
+        "https://www.rogfk.no/_f/p1/i694e80cc-630e-4291-80af-999378ea4065/asplan-rapport-kunnskapsgrunnlag-til-planen.pdf#page=53"
       ]
     ]
   },
   "Dirdal": {
-    "en": "Dirdal opens onto Høgsfjorden at the end of a broad, flat stretch of valley. Its name comes from the Old Norse for ‘the big valley’. Near the shore stands a small white wooden church, consecrated in December 1903, just six months after a royal resolution authorized construction.",
-    "nb": "Dirdal ligger der den brede, flate dalbunnen møter Høgsfjorden. Navnet kommer fra norrønt og betyr «den store dalen». Nede ved fjorden står den lille, hvite trekirken. Den ble vigslet i desember 1903, bare et halvt år etter at en kongelig resolusjon ga tillatelse til å bygge den.",
+    "en": "Dirdalsåna crosses the wide floor of Dirdalen before reaching Høgsfjorden. The name Dirdal means “the big valley,” and the opening between mountain and fjord has long brought travellers through it. Near the shore, a little white church and the old cooperative shop by the quay mark two places where the valley’s residents gathered.\n\nAt Frøyland, the stones in the pasture tell a much older story. The site was farmed in the Early Iron Age, and a county survey in 2016 recorded 133 features, including the remains of a livestock lane and the base of a house. The surveyors found evidence that several mounds previously identified as heaps of stones cleared from fields were burial cairns. In their final count there were 63 of each.\n\nThe church began with a burial ground, established in 1889. An early scheme for a church proved too expensive, so builder Ola Knutson Moluf, from the neighbouring Frafjord valley, drew up a simpler wooden building. Originally known as Dirdal Chapel, it was consecrated on 9 December 1903. The windows behind the altar rise right to the ceiling.\n\nIn April 1940 the war reached the houses by the fjord. As German aircraft attacked the valley, Maria Dyrdahl stayed at the telephone exchange in the post office even after the building was hit. The exchange helped the Norwegian troops communicate, and Dyrdahl received the Participation Medal after the war. Downstairs in the same building, a baker named Paulsen worked around the clock making bread, helped by a soldier who was also a baker.\n\nThe former Dirdal knitwear factory now houses a local history collection. Surviving equipment from the knitting works shares the building with old vehicles, shop goods and a wooden boat of a local design. The collection brings the work done at the quay, in the shops and on the factory floor under one roof.",
+    "nb": "Dirdalsåna renner over den brede dalbunnen og ut i Høgsfjorden. Navnet Dirdal betyr «den store dalen», og åpningen mellom fjellet og fjorden har lenge vært et knutepunkt for ferdsel. Nede ved fjorden ligger den lille, hvite kirken og bygningen som huset handelslaget ved kaia. Begge har vært samlingssteder for folk i dalen.\n\nPå Frøyland forteller steinene i beitemarka en langt eldre historie. Her lå en gård i eldre jernalder. Da fylkeskommunens arkeologer gikk over området i 2016, registrerte de 133 kulturminner. Blant dem var en hustuft og en geil der husdyra kunne drives mellom steingjerdene. Flere røyser som tidligere var regnet som rydningsrøyser, ble tolket som gravrøyser. Etter undersøkelsen sto arkeologene igjen med 63 av hvert slag.\n\nKirkehistorien begynte med en gravplass i 1889. Det første kirkebygget som ble planlagt, ble for dyrt, så byggmester Ola Knutson Moluf fra nabodalen Frafjord tegnet en enklere trekirke. Bygget het opprinnelig Dirdal kapell og ble vigslet 9. desember 1903. Bak alteret går vinduene helt opp til taket.\n\nI april 1940 nådde krigen husene ved fjorden. Mens tyske fly angrep dalen, holdt Maria Dyrdahl vakt ved telefonsentralen på postkontoret, også etter at huset ble truffet. Sentralen holdt forbindelsen oppe for de norske styrkene. Dyrdahl fikk deltakermedaljen etter krigen. I kjelleren i det samme huset bakte bakermester Paulsen brød natt og dag, med hjelp fra en soldat som selv var baker.\n\nI den tidligere Dirdal Strikkevarefabrikk er det nå en lokalhistorisk samling. Utstyr fra det gamle strikkeriet har fått selskap av veteranbiler, varer fra landhandelen og en gavlbåt av lokal type. Slik har arbeid fra kaia, butikken og fabrikkgulvet fått plass under samme tak.",
     "links": [
+      [
+        "Dirdalen in Store norske leksikon",
+        "Dirdalen i Store norske leksikon",
+        "https://snl.no/Dirdalen"
+      ],
+      [
+        "The former Dirdal cooperative shop",
+        "Det gamle handelslaget i Dirdal",
+        "https://www.visitnorway.no/listings/dirdalstraen-gardsutsalg-gjesdal/235820/"
+      ],
+      [
+        "The Iron Age farm at Frøyland",
+        "Jernaldergården på Frøyland",
+        "https://www.rogfk.no/vare-tjenester/kulturminner-og-vern/kulturminner-i-rogaland/besok-et-kulturminne/gardsanlegget-pa-froyland-i-gjesdal-kommune/"
+      ],
+      [
+        "History of Dirdal Church",
+        "Dirdal kirkes historie",
+        "https://www.norske-kirker.net/rogaland/dirdal-kirke/"
+      ],
+      [
+        "The war in Rogaland in April 1940",
+        "Krigen i Rogaland i april 1940",
+        "https://gjesdalhistorie.no/wp-content/uploads/2020/06/Krigen-i-Rogaland-rev.pdf#page=14"
+      ],
+      [
+        "Dirdal local history museum",
+        "Dirdal lokalhistoriske museum",
+        "https://www.aftenbladet.no/kultur/i/43b6g6/skattkammeret-ved-hunnedalsveien"
+      ],
       [
         "Dirdal on Wikipedia",
         "Dirdal på Wikipedia",
@@ -348,18 +628,48 @@
     ]
   },
   "Frafjord": {
-    "en": "At the head of Frafjorden, the farms of Frafjord look out on the water that once carried the ferry to Stavanger. The first road out of the valley opened over Giljastøl in 1965. Since 1999, a tunnel from Gilja has brought drivers straight through the mountain to the valley floor.",
-    "nb": "Innerst i Frafjorden ligger gårdene i Frafjord med utsikt over fjorden der ferja til Stavanger en gang gikk. I 1965 åpnet den første veien ut av dalen, over Giljastøl. Siden 1999 har bilistene kunnet kjøre fra Gilja rett gjennom fjellet og ut i dalbunnen.",
+    "en": "At the head of the six-kilometre arm of Høgsfjorden, Frafjord’s fields follow the river inland between steep mountainsides. The fjord once carried the boat service to Stavanger. Upstream, where the flat ground gives way to rock at Eikeskog, Månafossen spills 92 metres down the mountainside. Above its roar lie the meadows of Mån and the entrance to Fidjadalen.\n\nMån had year-round residents until 1913. The farm was part of a wider landscape of summer dairies and upland hayfields. Families in Frafjorddalen kept sending livestock up to summer pastures well into the twentieth century. Jæren Friluftsråd has restored the farmhouse at Mån and built overnight quarters on the old barn foundations. An exhibition in the cellar tells the story of the farm and the surrounding hills.\n\nWinter feed once came down slopes that were hard going even without a load. Farmers could store the hay in upland barns or stacks, then carry or sledge it home in sacks. Around Brådland and Urdalen, people worked out an ingenious alternative. A network of gravity-driven wire runs sent hay sacks downhill in stages. Stonework and fittings recorded by local historian Odd Jan Andersen helped him trace how the wires ran across the terrain.\n\nThe first road out of Frafjord opened over Giljastølen in 1965. Road worker Jostein Frafjord drove the full stretch before it officially opened, as soon as he could get his car over the crushed stone. By the time the tunnel from Gilja opened on 10 June 1999, his years on the mountain road had included clearing plenty of rock and ice.\n\nAt the opening, Jostein saw that his car was parked well back from the procession through the tunnel and decided to go home by the mountain road. A colleague had already blocked the turnoff. He moved the barriers aside once more and let Jostein through. The road’s first driver was also its last before it closed as a through route.",
+    "nb": "Innerst i den seks kilometer lange armen av Høgsfjorden følger jordene elva innover mellom bratte fjellsider. En gang gikk rutebåten til Stavanger ut denne fjorden. Oppe ved Eikeskog, der den flate dalbunnen tar slutt, stuper Månafossen 92 meter ned fjellsiden. Ovenfor fosseduren ligger gresslettene ved Mån og inngangen til Fidjadalen.\n\nPå Mån bodde det folk hele året fram til 1913. Fjellgården var en del av et større landskap med støler og utslåtter. Familiene i Frafjorddalen fortsatte å føre dyra til fjells om sommeren et godt stykke inn på 1900-tallet. Jæren Friluftsråd har satt i stand våningshuset på Mån og bygd overnattingsrom på den gamle fjøstufta. I kjelleren er det en utstilling om fjellgården og heiene rundt.\n\nVinterfôret skulle ned lier der det var tungt å gå selv uten bør. Høyet kunne lagres i løer eller stakker på fjellet og trekkes hjem på slede eller bæres i sekker. Rundt Brådland og Urdalen fant folk på en annen løsning. De spente opp et nett av løypestrenger som lot høysekkene gli nedover i flere etapper. Murer og fester i terrenget gjorde det mulig for lokalhistorikeren Odd Jan Andersen å rekonstruere deler av anlegget.\n\nDen første veien ut av Frafjord åpnet over Giljastølen i 1965. Veiarbeideren Jostein Frafjord kjørte hele strekningen før den offisielle åpningen, så snart han kom fram over pukken. Da tunnelen fra Gilja åpnet 10. juni 1999, hadde han mange turer over fjellet bak seg og hadde ryddet både stein og is fra veien.\n\nPå åpningsdagen sto bilen til Jostein slik til at han ville havne langt bak i kortesjen gjennom tunnelen. Han bestemte seg for å kjøre hjem over fjellet. Ved avkjøringen hadde en kollega allerede sperret veien, men han flyttet sperringen til side én siste gang. Dermed ble den første bilisten på fjellveien også den siste før den ble stengt for gjennomkjøring.",
     "links": [
       [
-        "Frafjord on Wikipedia",
-        "Frafjord på Wikipedia",
-        "https://en.wikipedia.org/wiki/Frafjord_(village)"
+        "Frafjorden in Store norske leksikon",
+        "Frafjorden i Store norske leksikon",
+        "https://snl.no/Frafjorden"
       ],
       [
         "Frafjord landscape report",
         "Rapport om verneverdier i Frafjord",
         "https://www.nasjonalparkstyre.no/uploads/files_setesdal_vestehei_ryfylkeheiane_frafjordheiane/Verneverdier-Frafjord-rapport.pdf#page=42"
+      ],
+      [
+        "Frafjordheiane protected landscape",
+        "Frafjordheiane landskapsvernområde",
+        "https://www.svr.no/om-verneomrada/frafjordheiane-landskapsvernomrade/"
+      ],
+      [
+        "Månafossen waterfall",
+        "Månafossen",
+        "https://www.jarenfri.no/turtips/friluftsomrader/manafossen-man"
+      ],
+      [
+        "The restored mountain farm at Mån",
+        "Den restaurerte fjellgården Mån",
+        "https://www.jarenfri.no/friluftsenter/friluftsgarden-man"
+      ],
+      [
+        "The hay wires of inner Frafjord",
+        "Løypestrengsanlegget i Indre Frafjord",
+        "https://gjesdalhistorie.no/wp-content/uploads/2015/06/L%C3%B8ypestrengsanlegg-i-Indre-Frafjord.pdf"
+      ],
+      [
+        "The last drive over the mountain",
+        "Den siste bilturen over fjellet",
+        "https://vegvesen.brage.unit.no/vegvesen-xmlui/bitstream/handle/11250/2499442/Rygjavegen%201999%20%283%29.pdf?isAllowed=y&sequence=3#page=5"
+      ],
+      [
+        "Frafjord on Wikipedia",
+        "Frafjord på Wikipedia",
+        "https://en.wikipedia.org/wiki/Frafjord_(village)"
       ],
       [
         "Frafjord Tunnel",
@@ -369,13 +679,33 @@
     ]
   },
   "Lauvvik": {
-    "en": "At Lauvvik, the road meets the water on the south shore of Høgsfjorden. The car ferry once followed a triangle, calling here, at Oanes and at Forsand. When the Lysefjord Bridge opened in 1997, Forsand dropped out of the route. In the years that followed, the ferry made 35 round trips to Oanes on a typical weekday.",
-    "nb": "På Lauvvik ender veien ved vannet på sørsiden av Høgsfjorden. Bilferja gikk i mange år i trekant mellom Lauvvik, Oanes og Forsand. Da Lysefjordbrua åpnet i 1997, forsvant Forsand fra ruta. I årene etter åpningen rakk ferja 35 rundturer til Oanes på en vanlig hverdag.",
+    "en": "County road 508 comes down to the water at Lauvvik on the south shore of Høgsfjorden. Oanes lies across the water, near the point where Lysefjorden opens into the larger fjord. From the same shore, boats heading for the settlements deep in Lysefjorden set out along a much longer route. Lauvvik became a meeting point for those two kinds of journey.\n\nBefore cars lined up by the water, Stavanger’s bakers came here for their summer holidays. Their guild bought an old tenant farm under Selvig in 1920. The main house, Heimahuset, dated from the early nineteenth century. The bakers added two small houses, converted the buildings into accommodation for up to eleven families and made a gathering hall out of the barn. They even built their own quay and arranged for the local boat to call there for an extra charge.\n\nThe families cooked on portable stoves, got milk from neighbouring farms and rowed to Høle for groceries. When war reached Norway in April 1940, the summer colony took on a different role. According to the account collected by the property’s current owners, more than sixty people sheltered at Lauvvik, even as fighting spread into the fjord towards Dirdal. The restored property is now known as Bakernes Paradis.\n\nThe car ferry began serving Lauvvik, Oanes and Forsand in 1962. The national road authority’s statistics for 1964 list more than 18,000 passenger cars on the triangle, a measure of how quickly the new crossing found its place in the road network. The triangle lasted until the Lysefjord Bridge opened in December 1997. Drivers for Forsand could then leave the ferry at Oanes and finish the journey by road across the mouth of Lysefjorden.",
+    "nb": "Fylkesvei 508 går ned til fjorden på Lauvvik, på sørsiden av Høgsfjorden. På motsatt side ligger Oanes, ved neset der Lysefjorden åpner seg mot den større fjorden. Herfra går det også båter på en langt lengre ferd, inn til bygdene langs Lysefjorden. På Lauvvik møtes de to rutene, den korte rett over fjorden og den lange innover.\n\nFør bilene stilte seg i kø ved vannet, dro bakerne i Stavanger hit på sommerferie. Bakerlauget kjøpte en gammel husmannsplass under Selvig i 1920. Hovedhuset, Heimahuset, stammet fra tidlig på 1800-tallet. Bakerne satte opp to små hus, innredet plass til elleve familier og gjorde løa om til forsamlingshus. De bygde sin egen kai og fikk lokalbåten til å legge til der mot litt ekstra betaling.\n\nFamiliene kokte mat på primus, hentet melk på gårdene i nærheten og rodde til Høle for å handle. Da krigen kom til Norge i april 1940, fikk feriestedet en annen rolle. Ifølge historien som dagens eiere har samlet inn, søkte over seksti mennesker tilflukt på Lauvvik, samtidig som kampene bredte seg innover fjorden mot Dirdal. Det gamle feriestedet er satt i stand og heter i dag Bakernes Paradis.\n\nI 1962 begynte bilferja å gå mellom Lauvvik, Oanes og Forsand. Vegvesenets ferjestatistikk for 1964 registrerte over 18 000 personbiler på trekantsambandet. Det sier litt om hvor fort den nye ferja fant sin plass i veinettet. Ferja fortsatte å gå i trekant fram til åpningen av Lysefjordbrua i desember 1997. Da kunne de som skulle til Forsand, kjøre i land på Oanes og ta veien over munningen av Lysefjorden resten av turen.",
     "links": [
       [
         "Lauvvik in Store norske leksikon",
         "Lauvvik i Store norske leksikon",
         "https://snl.no/Lauvvik"
+      ],
+      [
+        "History of the bakers’ holiday retreat",
+        "Historien om bakersvennenes feriested",
+        "https://kronenhotels.no/bakernes-paradis/om-bakernes-paradis/"
+      ],
+      [
+        "Sandnes heritage report on Høle",
+        "Sandnes kommunes kulturmiljørapport om Høle",
+        "https://www.sandnes.kommune.no/globalassets/tekniskeiendom/kulturminner/bydelsrapporter/hole-bydelsrapport-kulturmiljo-150620.pdf#page=27"
+      ],
+      [
+        "Norwegian ferry statistics for 1964",
+        "Ferjestatistikken for 1964",
+        "https://vegvesen.brage.unit.no/vegvesen-xmlui/bitstream/handle/11250/2489035/Vegtidsskrift%201965%20%286%29.pdf?isAllowed=y&sequence=6#page=4"
+      ],
+      [
+        "Lysefjord Bridge and local transport history",
+        "Lysefjordbrua og lokal samferdselshistorie",
+        "https://lysefjorden365.com/no/kulturarv/oanes-og-forsand/"
       ],
       [
         "Høgsfjord ferry history on Wikipedia",
@@ -390,38 +720,78 @@
     ]
   },
   "Høle": {
-    "en": "Høle was still a municipality of its own when its white wooden church opened in 1860. Look for the beeches by the entrance. The parish priest, Laurentius Brochsenius Fredrik Fabritius, planted them shortly after his appointment in 1864. A century later, in 1965, most of the municipality became part of Sandnes.",
-    "nb": "Høle var fortsatt en egen kommune da den hvite trekirken ble innviet i 1860. Legg merke til bøketrærne ved inngangen. Sogneprest Laurentius Brochsenius Fredrik Fabritius plantet dem kort tid etter at han ble utnevnt i 1864. Omtrent hundre år senere, i 1965, ble det meste av kommunen en del av Sandnes.",
+    "en": "Høle stands at Hølefjorden, a branch of Høgsfjorden east of Sandnes. The village takes its name from Hylja, an old name for the river now called Hølåna. The underlying Norse word means a deep pool in a river. The white timber church and the old landing at Apalstø mark two places around which life in the village once revolved.\n\nGeorg Andreas Bull designed the church that opened in 1860. The painting at the altar is centuries older. It shows the Last Supper and was painted by Godtfried Hendtzschel in 1633 for the previous church. After the old building went out of use, the painting eventually turned up again. It hung on a wall in the new church before a restoration in the early 1920s returned it to the altar.\n\nThe beeches at the church entrance are another trace of the nineteenth century. Parish priest Laurentius Brochsenius Fredrik Fabritius planted them shortly after his appointment in 1864. The following year Høle got the first post office in the Høgsfjord area, with the priest in charge. A regular boat service reached Høle in 1866 and called at Apalstø, where the merchant Rasmus Oanes had settled a few years before.\n\nMilk gives a particularly clear picture of the changes at the quay. In 1922 the boat Hølefjord began carrying milk from Høle, Bersagel and Ims to Stavanger every weekday. By 1952 a milk truck had taken over, serving dairies in Sandnes and Stavanger. In 1965 most of Høle municipality joined Sandnes and the Oltesvik area went to Gjesdal. The stone quay at Apalstø, first built with public support in 1890, survives from the years when many of those journeys still began on the water.",
+    "nb": "Høle ligger ved Hølefjorden, en arm av Høgsfjorden øst for Sandnes. Bygda har navn etter Hylja, et gammelt navn på elva som nå heter Hølåna. Det norrøne ordet bak navnet betyr en dyp kulp i en elv. Den hvite trekirken og den gamle kaia på Apalstø vitner om to steder der mye av bygdelivet en gang foregikk.\n\nGeorg Andreas Bull tegnet kirken som sto ferdig i 1860. Maleriet ved alteret er flere hundre år eldre. Det viser nattverden og ble malt av Godtfried Hendtzschel i 1633 til den forrige kirken. Da det gamle bygget gikk ut av bruk, kom maleriet etter hvert til rette igjen. En tid hang det på en vegg i den nye kirken, før en restaurering tidlig i 1920-årene ga det plassen tilbake ved alteret.\n\nBøketrærne ved kirkeinngangen er et annet spor fra 1800-tallet. Sogneprest Laurentius Brochsenius Fredrik Fabritius plantet dem kort tid etter at han ble utnevnt i 1864. Året etter fikk Høle det første poståpneriet i Høgsfjord, med presten som poståpner. Fast rutebåt kom i 1866 og la til på Apalstø, der handelsmannen Rasmus Oanes hadde slått seg ned noen år tidligere.\n\nMelka forteller sitt om hvordan trafikken ved kaia endret seg. I 1922 begynte rutebåten Hølefjord å frakte melk fra Høle, Bersagel og Ims til Stavanger alle hverdager. I 1952 tok melkebilen over og kjørte til meierier i Sandnes og Stavanger. Ved kommunesammenslåingen i 1965 ble mesteparten av Høle kommune lagt til Sandnes, mens Oltesvik-området gikk til Gjesdal. Steinbrygga på Apalstø, som ble bygd med offentlig støtte i 1890, er bevart fra årene da mange av turene fortsatt begynte på fjorden.",
     "links": [
       [
-        "Høle Church on Wikipedia",
-        "Høle kyrkje på Wikipedia",
-        "https://en.wikipedia.org/wiki/H%C3%B8le_Church"
+        "Høle in Store norske leksikon",
+        "Høle i Store norske leksikon",
+        "https://snl.no/H%C3%B8le_-_tettsted"
+      ],
+      [
+        "Former Høle municipality and the village name",
+        "Tidligere Høle kommune og stedsnavnet",
+        "https://snl.no/H%C3%B8le_-_tidligere_kommune"
       ],
       [
         "Sandnes heritage report on Høle",
         "Sandnes kommunes kulturmiljørapport om Høle",
-        "https://www.sandnes.kommune.no/globalassets/tekniskeiendom/kulturminner/bydelsrapporter/hole-bydelsrapport-kulturmiljo-150620.pdf#page=30"
+        "https://www.sandnes.kommune.no/globalassets/tekniskeiendom/kulturminner/bydelsrapporter/hole-bydelsrapport-kulturmiljo-150620.pdf"
       ],
       [
-        "Former Høle municipality in Store norske leksikon",
-        "Tidligere Høle kommune i Store norske leksikon",
-        "https://snl.no/H%C3%B8le_-_tidligere_kommune"
+        "Høle Church’s 125th anniversary history",
+        "Jubileumsskrift for Høle kirke",
+        "https://www.kirken.no/globalassets/fellesrad/00sandnes/hole-menighet/dokumenter/kyrkja/hole-kyrkje-125-ar-1860-1985.pdf"
+      ],
+      [
+        "Høle Church and its furnishings",
+        "Høle kirke og kirkeinventaret",
+        "https://www.norske-kirker.net/rogaland/hole-kirke/"
+      ],
+      [
+        "Høle Church on Wikipedia",
+        "Høle kyrkje på Wikipedia",
+        "https://en.wikipedia.org/wiki/H%C3%B8le_Church"
       ]
     ]
   },
   "Oanes": {
-    "en": "Oanes sits at the tip of a peninsula where Lysefjorden opens into Høgsfjorden. The ferry quay faces Lauvvik across Høgsfjorden, while the road to Forsand crosses a different stretch of water. That crossing is the 640-metre Lysefjord Bridge, a suspension bridge that opened in December 1997 at a narrow point just inside the fjord mouth.",
-    "nb": "Oanes ligger ytterst på et nes der Lysefjorden munner ut i Høgsfjorden. Fra ferjekaia er det utsikt mot Lauvvik på den andre siden av Høgsfjorden, mens veien til Forsand krysser selve Lysefjorden. Der, like innenfor fjordmunningen, går den 640 meter lange Lysefjordbrua. Hengebrua åpnet i desember 1997.",
+    "en": "Oanes occupies the point on the north side of Lysefjorden where it meets Høgsfjorden. The ferry quay faces Lauvvik across Høgsfjorden. A short way inland, the road bends towards the suspension bridge over Lysefjorden and the shore at Forsand. Boats coming down Høgsfjorden can see the old farm buildings on the point as they turn into Lysefjorden.\n\nJust above the ferry quay, archaeologists found traces of a settlement that probably dates back more than 9,500 years. They were investigating the ground because of plans for a crossing over Høgsfjorden. Finds from the site, including charcoal, helped the Archaeological Museum in Stavanger establish its age. The former Forsand municipality’s heritage plan singles it out as an unusually early find in the lowlands.\n\nThe farmhouse near the tip of the point belongs to another chapter. The owners rebuilt it and raised its height in 1895, when it probably acquired its Swiss-style features. The house has a small front veranda, and a barn, a boathouse and a separate building for work around the hearth stand nearby. At neighbouring Levik, Sissel Ivarsdatter lived until 1935 in a tenant’s cottage that shares one continuous roof with its barn. Few examples of that arrangement survive in Ryfylke.\n\nWhen the Lysefjord Bridge opened in December 1997, the mayor of Forsand chopped through a woollen cord with a replica of a bronze axe found during the excavations at Forsandmoen. The original axe was about 2,500 years old. Schoolchildren came to the ceremony with flags and packed lunches. The new steel and concrete bridge measured 640 metres from end to end and left 50 metres of clearance for vessels. With the road open, the old three-stop ferry could leave Forsand off its rounds and run straight between Oanes and Lauvvik.",
+    "nb": "Oanes ligger ytterst på neset på nordsiden av Lysefjorden, der fjorden møter Høgsfjorden. Ferjekaia vender mot Lauvvik på den andre siden av Høgsfjorden. Et lite stykke innover svinger veien mot hengebrua over Lysefjorden og videre til Forsand. Fra en båt på vei inn fra Høgsfjorden ligger det gamle gårdstunet synlig ute på neset.\n\nLike ovenfor ferjekaia fant arkeologer spor etter en boplass som trolig er over 9 500 år gammel. De undersøkte området i forbindelse med planer om en kryssing av Høgsfjorden. Blant funnene var trekull, som sammen med gjenstandene fra stedet hjalp Arkeologisk museum i Stavanger med dateringen. Kulturminneplanen for tidligere Forsand kommune trekker fram boplassen som et uvanlig tidlig funn i lavlandet.\n\nVåningshuset ytterst på neset forteller om en annen tid. Det ble bygd om og hevet i 1895, og fikk trolig sveitserpreget sitt ved den anledningen. Huset har en liten veranda på forsiden, og til tunet hører eldhus, løe og naust. På nabogården Levik bodde Sissel Ivarsdatter fram til 1935 i en husmannsstue med løe under samme tak. Det er få slike sammenbygde hus igjen i Ryfylke.\n\nDa Lysefjordbrua åpnet i desember 1997, hogg ordføreren i Forsand over en ullsnor med en kopi av en bronseøks fra utgravingene på Forsandmoen. Originalen var rundt 2 500 år gammel. Skolebarna møtte opp til åpningen med flagg og niste. Brua av stål og betong var 640 meter lang fra ende til ende og hadde en seilingshøyde på 50 meter. Med veien åpen kunne bilferja sløyfe anløpet på Forsand og gå direkte mellom Oanes og Lauvvik.",
     "links": [
+      [
+        "Forsand heritage plan and the Oanes archaeological site",
+        "Forsand kulturminneplan og boplassen på Oanes",
+        "https://lysefjorden365.com/wp-content/uploads/2023/05/forsand-kulturminneplan-2019.pdf"
+      ],
+      [
+        "Oanes farm buildings and the Sissel house",
+        "Gårdstunet på Oanes og Sisselhuset på Levik",
+        "https://lysefjorden365.com/wp-content/uploads/2023/05/forsand-kulturminneplan-2019.pdf#page=57"
+      ],
+      [
+        "Norwegian Public Roads Administration report on the opening",
+        "Vegvesenets reportasje fra bruåpningen",
+        "https://vegvesen.brage.unit.no/vegvesen-xmlui/bitstream/handle/11250/2499341/Rygjavegen%201998%20%281%29.pdf?isAllowed=y&sequence=1#page=5"
+      ],
+      [
+        "Lysefjord Bridge in Store norske leksikon",
+        "Lysefjordbrua i Store norske leksikon",
+        "https://snl.no/Lysefjorden_bru"
+      ],
+      [
+        "Oanes and Forsand heritage · NO",
+        "Kulturarven på Oanes og Forsand · NO",
+        "https://lysefjorden365.com/no/kulturarv/oanes-og-forsand/"
+      ],
       [
         "Oanes on Wikipedia",
         "Oanes på Wikipedia",
         "https://en.wikipedia.org/wiki/Oanes"
       ],
       [
-        "Oanes and Forsand heritage",
-        "Kulturarven på Oanes og Forsand",
+        "Oanes and Forsand heritage · EN",
+        "Kulturarven på Oanes og Forsand · EN",
         "https://lysefjorden365.com/cultural-heritage/oanes-og-forsand/"
       ],
       [
@@ -432,29 +802,74 @@
     ]
   },
   "Høllesli": {
-    "en": "At Høllesli, a path threads through a rock cutting before the view opens up along Lysefjorden. The curving railings follow the shape of the rock. A road first linked Høllesli and neighbouring Havn with Oanes in 1984, and a decade later it continued over Botsheia to Jørpeland.",
-    "nb": "På Høllesli går stien gjennom en skjæring i fjellet før utsikten åpner seg innover Lysefjorden. Rekkverket slynger seg langs berget. Høllesli og nabostedet Havn fikk veiforbindelse til Oanes i 1984. Ti år senere ble veien forlenget over Botsheia til Jørpeland, slik at det ble mulig å kjøre videre nordover.",
+    "en": "At Høllesli, between the Lysefjord Bridge and the Høllesli Tunnel, you walk into the rock before you get to see the fjord. The approach from the road passes through a cutting with angular sides, then opens onto slabs high above the water. Lie Øyen Arkitekter designed the approach to hide the view at first. Once out on the rock, a slim steel handrail winds between the places where you can stop and look.\n\nHøllesli and neighbouring Havn sit on the north side of the fjord, where farms had steep fields and large stretches of upland. Households made a living from both fishing and farming. The two farms have historically held upland in common around what is now one of Norway’s best-known landmarks, Preikestolen. Havn owes its name to a good natural harbour. From a boat heading out of the fjord, the slope at Høllesli is straight ahead for much of the approach.\n\nThe old farm records also tell what could come down those slopes. On 15 September 1709, a rockslide during a flood swept away a tenant holding under Høllesli. The barn survived while buildings, livestock and belongings were lost. Around 1800 a boulder came loose in another flood and destroyed a millhouse and a dwelling. According to the local history of Forsand, a child died.\n\nA road from Oanes finally reached Høllesli and Havn in 1984. Another ten years passed before it continued over Botsheia to Jørpeland. Today the viewpoint sits on that road, and the short walk through the rock gives two different perspectives on the bend in the shoreline. Look out towards the bridge and Forsand or follow the walls of the fjord back inland.",
+    "nb": "Mellom Lysefjordbrua og Hølleslitunnelen går du inn i fjellet før du får se fjorden. Gangveien fra veien går gjennom ei skjæring med kantete bergvegger og munner ut på svabergene høyt over vannet. Lie Øyen Arkitekter la inngangen slik at fjordutsikten skulle være skjult til å begynne med. Ute på berget slynger en smal håndløper i stål seg mellom steder der du kan stoppe og se deg om.\n\nHøllesli og nabogården Havn ligger på nordsida av fjorden, med bratte bakker og store heiområder. Folk levde av en kombinasjon av jordbruk og fiske. Gårdene har hatt felles hei rundt det som i dag er et av Norges mest kjente landemerker, Preikestolen. Havn har fått navnet sitt av den gode naturhavna. På vei ut fjorden har båtfolket lia ved Høllesli rett framfor seg et godt stykke.\n\nBygdehistorien forteller også hva som kunne komme ned fra fjellsida. Den 15. september 1709 gikk det et fjellskred under en flom. Det tok med seg en leilendingsplass under Høllesli. Løa sto igjen, mens de andre husene, husdyra og innboet gikk tapt. Rundt 1800 løsnet en stor stein under en ny flom og ødela et kvernhus og ei stue. Ifølge Forsandboka omkom et barn.\n\nFørst i 1984 kom veien fra Oanes fram til Høllesli og Havn. Det gikk ti år til før veien fortsatte over Botsheia til Jørpeland. I dag ligger rasteplassen ved denne veien. Den korte spaserturen gjennom skjæringa ender på berg der du kan se i begge retninger. Se utover mot Lysefjordbrua og Forsand, eller følg fjellveggene med blikket videre innover langs fjorden.",
     "links": [
       [
-        "Norwegian Scenic Routes viewpoint",
-        "Utsiktspunktet på Nasjonal turistveg",
+        "Høllesli viewpoint",
+        "Utsiktspunktet på Høllesli",
         "https://www.nasjonaleturistveger.no/en/routes/ryfylke/hollesli/"
       ],
       [
-        "History of Høllesli and Havn",
-        "Historien om Høllesli og Havn",
+        "The architect’s account of the viewpoint",
+        "Arkitektens beskrivelse av utsiktspunktet",
+        "https://murbetong.no/wp-content/uploads/2022/01/2002-h%C3%B8llesli.pdf#page=5"
+      ],
+      [
+        "History of Høllesli and Havn · EN",
+        "Historien om Høllesli og Havn · EN",
+        "https://lysefjorden365.com/cultural-heritage/hollesli/"
+      ],
+      [
+        "The Høllesli rockslides",
+        "Skredene på Høllesli",
+        "https://www.aftenbladet.no/lokalt/i/dGP6A/skred-har-tidligere-tatt-liv-i-lysefjorden"
+      ],
+      [
+        "Høllesli’s farm landscape",
+        "Kulturlandskapet på Høllesli",
+        "https://www.statsforvalteren.no/link/ec6878e2a4064aa9ac763e9dec4d3097.pdf#page=36"
+      ],
+      [
+        "History of Høllesli and Havn · NO",
+        "Historien om Høllesli og Havn · NO",
         "https://lysefjorden365.com/no/kulturarv/hollesli/"
       ]
     ]
   },
   "Hatten": {
-    "en": "Hatten, whose name means ‘the hat’, rises 406 metres above Lysefjorden. The trail starts in pine woods at Botsheia and soon forks. The branch towards the front of Hatten brings you out above the fjord, where the terrain drops away sharply. An easier trail gives you a different way back.",
-    "nb": "Hatten rager 406 meter over Lysefjorden. Turen starter i furuskogen på Botsheia, der stien snart deler seg. Tar du av mot fremsiden av Hatten, kommer du ut i åpent terreng høyt over fjorden, der fjellsiden stuper bratt ned. En lettere sti gir deg en annen vei tilbake.",
+    "en": "The climb to Hatten begins in the thin pine woods at Botsheia and soon crosses bare slabs of rock. The mountain’s name means ‘the hat’, and its highest point is 406 metres above sea level. On the fjord side, the path comes out onto a ledge below the summit. From there you can look across to the hump of Vikastakken, with the bridge and Forsand farther out towards the fjord mouth.\n\nLocal hiking accounts record how the walk changed in the 2010s. In 2015 a hiker described the older marked route, with a side trip to the edge for a view over the water. By April 2017, the same writer was back to report on the newly marked route. That one followed the fjord-facing ledges, with a few short scrambles, before turning inland towards the summit. Taking the older path down made a loop of the two approaches.\n\nThe rocks below the summit tell a longer story. In 1823 the geologist Jens Esmark found a ridge of gravel near Forsand, across the fjord. Later on the same expedition he and his student Otto Tank saw a similar ridge at the foot of a glacier high in the mountains. That likeness helped Esmark explain how ice had once reached the coast. He published his argument in 1824, drawing on a ridge that a former glacier had left behind near the mouth of Lysefjorden.\n\nHatten is also part of the longer Panorama Trail to Preikestolen BaseCamp. Farther in along the fjord, the route passes above Fantahålå, where a narrow fissure at water level opens into a sheltered cove. Local accounts remember the inlet as a hiding place for travellers avoiding the authorities. A small boat can still fit through the gap in the rock.",
+    "nb": "Turen til Hatten starter i glissen furuskog på Botsheia og går snart over blanke svaberg. Hatten når 406 meter over havet. På sida som vender mot fjorden kommer stien ut på ei fjellhylle under toppen. Herfra ser du den karakteristiske knollen på Vikastakken på den andre sida, med Lysefjordbrua og Forsand lenger ute mot fjordmunningen.\n\nLokale turskildringer viser hvordan turen endret seg i 2010-årene. I 2015 beskrev en turgåer den gamle, merkede stien med en avstikker ut til kanten for å se ned på fjorden. I april 2017 var samme skribent tilbake for å prøve den nymerkede løypa. Den fulgte fjellhyllene langs fjorden, med litt klyving underveis, før den dreide inn mot toppen. Ved å ta den gamle stien tilbake kunne de gå en rundtur.\n\nBerget nedenfor toppen forteller en historie som strekker seg mye lenger tilbake. I 1823 undersøkte geologen Jens Esmark en grusrygg ved Forsand på den andre sida av fjorden. Senere på samme reise så han og studenten Otto Tank en lignende rygg ved foten av en isbre høyt til fjells. Likheten hjalp Esmark med å forklare hvordan isen en gang hadde nådd helt ut til kysten. I 1824 la han fram teorien med grusryggen ved munningen av Lysefjorden som ett av sporene etter den gamle isbreen.\n\nHatten er også en del av den lengre Lysefjorden panoramasti mot Preikestolen BaseCamp. Lenger inne langs fjorden passerer stien ovenfor Fantahålå. Nede ved vannet går ei smal sprekk i fjellet inn til ei lun vik. I lokale fortellinger har vika vært et skjulested for reisende som ville holde seg unna myndighetene. Det er fortsatt plass til en liten båt i åpningen mellom bergveggene.",
     "links": [
       [
         "Hike to Hatten",
         "Fjelltur til Hatten",
         "https://www.fjordnorway.com/en/see-and-do/hatten"
+      ],
+      [
+        "The earlier Hatten route in 2015",
+        "Den gamle løypa til Hatten i 2015",
+        "https://turanbefalinger.com/hatten-gammel-trase/"
+      ],
+      [
+        "The new Hatten route in 2017",
+        "Den nye løypa til Hatten i 2017",
+        "https://turanbefalinger.com/hattens-nye-loype/"
+      ],
+      [
+        "Esmark’s Ice Age discovery",
+        "Esmarks oppdagelse av istiden",
+        "https://iugs-geoheritage.org/geoheritage_sites/esmark-moraine-and-otto-tanks-moraine/"
+      ],
+      [
+        "Lysefjord Panorama Trail",
+        "Lysefjorden panoramasti",
+        "https://ut.no/turforslag/1112221195"
+      ],
+      [
+        "Fantahålå local history",
+        "Historien om Fantahålå",
+        "https://lysefjorden365.com/cultural-heritage/fantahola/"
       ],
       [
         "Strand municipality’s hiking guide",
@@ -464,8 +879,8 @@
     ]
   },
   "Røssdalen": {
-    "en": "The old cart road from Øvre Espedal dates to 1913 and leads to Røssdalsvatnet. Beyond the lake, pollarded trees mark meadows where people once cut hay and gathered leafy branches for fodder. Farther up the valley, the boulders at Aslaksreset are as big as houses. The route to Indravatnet skirts the boulder field by following the other side of the river.",
-    "nb": "Den gamle kjerreveien fra Øvre Espedal ble anlagt i 1913 og fører inn til Røssdalsvatnet. Innenfor vannet står styvingstrær langs engene der folk før slo høy og sanket lauv til dyrefôr. Lenger oppe i dalen ligger Aslaksreset, ei ur med steinblokker på størrelse med hus. Stien videre til Indravatnet går utenom ura på den andre siden av elva.",
+    "en": "From Øvre Espedal a gravel road leads into Røssdalen, where the hillsides crowd in around Røssdalsvatnet. The approach follows a cart road first laid out in 1913. Beyond the gravel, part of the lakeside trail is laid with stone. At the far end the ground opens out into meadows, with woodland closing in again farther up the valley.\n\nThose meadows on the east side of the lake were once cut for hay. Small barns used to stand where there is open ground for tents today. The people gathering fodder also cut leafy branches from the trees. Several of the old pollards are still visible. Repeated cutting at the same height gave them the thickened heads that make them stand out in the valley woods.\n\nUpstream the scale of the landscape changes at Aslaksreset, a jumble of boulders, some as big as houses. The way to Indravatnet can skirt the boulder field on the other side of the river, through rough ground with roots and stones. Higher in the valley, the Fossåna stream comes down from the uplands through Fossjuvet, the deep gorge it carved on its way into the valley.\n\nThe history of protecting the valley ran through two decisions. The Espedalselva river system gained permanent protection in 1993. When Frafjordheiane became a protected landscape ten years later, a strip of scree and boulders at the entrance to Røssdalen was added after the initial proposal. The authorities included it while allowing grazing to continue. The designation also singled out the valley’s varied elm and lime woods, along with the moss communities on the rivers and flood channels. In spring, wood anemones flower on the woodland floor along the way to the meadows.",
+    "nb": "Fra Øvre Espedal går grusveien inn i Røssdalen, der dalsidene slutter tett om Røssdalsvatnet. Veien følger den gamle kjerreveien som ble anlagt i 1913. Der grusveien tar slutt, er deler av stien langs vannet steinlagt. Innenfor vannet åpner landskapet seg i vide sletter før skogen tar over igjen lenger oppe i dalen.\n\nPå østsida av vannet lå det slåtteenger. Der det i dag er åpen plass til telt, sto det før uteløer til høyet. De som sanket dyrefôr, skar også greiner med lauv fra trærne. Flere av de gamle styvingstrærne står fremdeles. Etter å ha blitt beskåret i samme høyde gang på gang fikk stammene de karakteristiske knutene som gjør trærne lette å kjenne igjen i skogen.\n\nLenger opp langs elva ligger Aslaksreset, ei ur med steinblokker som kan være på størrelse med hus. Turen fram til Indravatnet kan gå utenom ura på den andre sida av elva. Også der går stien i ulendt terreng med røtter og steiner. Høyere oppe kommer Fossåna ned fra heia og renner gjennom Fossjuvet, det dype juvet elva har skåret ut på vei ned mot dalbunnen.\n\nDalen fikk vern i to omganger. Espedalsvassdraget ble varig vernet i 1993. Ti år senere ble Frafjordheiane landskapsvernområde opprettet. Ved inngangen til Røssdalen ble et belte av ur og blokkmark tatt med under høringen. Beitingen kunne fortsette innenfor den nye grensa. Vernevedtaket framhever også den varierte alme- og lindeskogen i Røssdalen og mosesamfunnene langs elver og flomløp. På våren blomstrer hvitveisen på skogbunnen langs stien inn til slettene ved enden av vannet.",
     "links": [
       [
         "Trail and local history",
@@ -473,21 +888,71 @@
         "https://www.ryfri.no/uploads/publikasjoner/Turl%C3%B8ype-Rossdalen.pdf#page=1"
       ],
       [
+        "Aslaksreset and Indravatnet",
+        "Aslaksreset og Indravatnet",
+        "https://mellombakkarogberg.net/2023/09/11/rossdalen-indravatnet/"
+      ],
+      [
+        "Espedalselva river protection",
+        "Vern av Espedalsvassdraget",
+        "https://www.nve.no/vann-og-vassdrag/vassdragsforvaltning/verneplan-for-vassdrag/rogaland/030-2-espedalselva/"
+      ],
+      [
+        "Frafjordheiane designation",
+        "Vernevedtaket for Frafjordheiane",
+        "https://www.regjeringen.no/no/dokumenter/kronprinsregentens-resolusjon-frafjordhe/id444540/"
+      ],
+      [
+        "Spring flowers and the valley walk",
+        "Vårblomster og turen i dalen",
+        "https://www.visitnorway.com/listings/rossdalen-hike/237468/"
+      ],
+      [
+        "Hay meadows and old barns",
+        "Slåttevollene og de gamle uteløene",
+        "https://www.ecofact.no/rapporter/747-Konsekvenser%20for%20friluftsliv%20med%20endret%20utbyggingsl%C3%B8sning%20for%20Gilja%20vindkraftverk.pdf#page=39"
+      ],
+      [
         "NVE’s Espedalselva survey",
         "NVEs omtale av Espedalselva",
         "https://webfileservice.nve.no/API/PublishedFiles/Download/201600028/1700353#page=1"
-      ],
-      [
-        "Aslaksreset in the field",
-        "Gjennom Aslaksreset",
-        "https://mellombakkarogberg.net/2023/09/11/rossdalen-indravatnet/"
       ]
     ]
   },
   "Tau": {
-    "en": "In 1855 a mill and a brewery opened beside the waterfall at Tau. The brewery took its name from the older spelling of the village, Tou.",
-    "nb": "I 1855 ble det bygd mølle og bryggeri ved fossen på Tau. Bryggeriet fikk navn etter den gamle skrivemåten for stedet, Tou.",
+    "en": "At Tau, a short stretch of river did a surprising amount of work. Water running out of Krossvatnet towards the fjord powered mills, and a cluster of little red millhouses still stands beside the falls. The story of industry in this part of Ryfylke is unusually easy to trace on foot. The lake that supplied the power, the mill site and the harbour are all close together.\n\nA group of Stavanger investors founded Tou Brug in 1855. They chose Tau for the reliable flow of water, and the brewery was running by 1858. It was one of Norway’s largest at the time, with a malt house in one wing and rooms for filling and rinsing bottles in the other. The works made wheat and rye flour as well as several kinds of beer, including bock. The brewery kept the old spelling Tou when production moved to Stavanger in the early twentieth century.\n\nA mill trip could start at two or three in the morning. In an account preserved by Strand’s local history association, Barkve recalled setting off with grain by horse and cart. If an island boat with a whole load of grain arrived first, the wait could be so long that it made sense to turn for home. He also remembered a storm surge in 1921 that raised the water so high that one mill’s water-driven mechanism stopped turning.\n\nThe works shaped life beyond the mill floor. The company provided housing and a workers’ library, and made its steamship Tou available for summer outings. The former director’s house still overlooks the English-style grounds of Mølleparken, which is now open to the public beside Krossvatnet.\n\nThe ferry once took cars from Tau across to Stavanger. Since the Ryfylke Tunnel opened from nearby Solbakk in December 2019, the road has gone under the water. At its deepest point it runs 292 metres below sea level.",
+    "nb": "På Tau fikk en kort elvestrekning mye å gjøre. Vannet som renner fra Krossvatnet mot fjorden, ga kraft til kvernene. Ved fossen står det fortsatt flere små, rødmalte kvernhus. Her er det lett å se hvorfor industrien vokste fram akkurat på dette stedet i Ryfylke. Innsjøen som ga kraft, mølla og havna ligger alle innenfor et lite område.\n\nEn gruppe investorer fra Stavanger stiftet Tou Brug i 1855. De valgte Tau fordi fossen hadde god vannføring året rundt, og i 1858 var bryggeriet i drift. Det var blant landets største, med malteri i den ene fløyen og plass til tapping og flaskeskylling i den andre. Bruket leverte hvete- og rugmel og brygget flere sorter øl, blant annet bokkøl. Da bryggingen ble flyttet til Stavanger på begynnelsen av 1900-tallet, fulgte den gamle skrivemåten Tou med i navnet.\n\nEn tur til mølla kunne begynne i to- eller tretiden om natta. I en beretning som Strand historielag har tatt vare på, fortalte Barkve hvordan de dro av gårde med korn på hestekjerra. Kom det en båt fra en av øyene med en hel kornlast før dem, kunne ventetiden bli så lang at det var like greit å snu. Han husket også stormfloen i 1921. Da steg vannet så høyt at kvernkallene under et av kvernhusene sluttet å gå rundt.\n\nBruket satte preg på livet utenfor mølla også. Bedriften skaffet arbeiderne boliger og bibliotek, og stilte dampbåten Tou til rådighet for sommerturer. Den gamle direktørboligen ligger fortsatt ved det engelskinspirerte hageanlegget i Mølleparken. I dag er parken ved Krossvatnet åpen for alle.\n\nFør gikk bilferja fra Tau til Stavanger. Da Ryfylketunnelen åpnet fra Solbakk like sør for Tau i desember 2019, flyttet veiforbindelsen inn under fjorden. På det dypeste går tunnelen 292 meter under havoverflaten.",
     "links": [
+      [
+        "Old mills and oral history",
+        "Kvernhus og muntlige minner",
+        "https://www.strandhistorie.no/index.php/industriognaeringsliv/annenindustriogsann/468-vasshjulenefortregeistrand"
+      ],
+      [
+        "Strand’s heritage plan",
+        "Kulturminneplan for Strand",
+        "https://www.strand.kommune.no/_f/i9f96dbdb-ad50-458a-a72e-019cf8728a39/kulturminneplan-2018-2022.pdf#page=44"
+      ],
+      [
+        "Life at the mill",
+        "Livet ved bruket",
+        "https://www.ryfri.no/ifjordane/idsefjorden"
+      ],
+      [
+        "Tau and Mølleparken",
+        "Tau og Mølleparken",
+        "https://www.fjordnorway.com/en/attractions/tau-in-ryfylke"
+      ],
+      [
+        "The Ryfast tunnels",
+        "Ryfast-tunnelene",
+        "https://www.vegvesen.no/ryfast"
+      ],
+      [
+        "The former ferry crossing",
+        "Det tidligere ferjesambandet",
+        "https://www.ntnu.no/concept/rv13-ryfast-og-e39-eiganestunnelen"
+      ],
       [
         "Wikipedia · Tau",
         "Wikipedia · Tau",
@@ -501,40 +966,115 @@
     ]
   },
   "Stavanger": {
-    "en": "Stavanger dates its foundation to 1125, the traditional completion date of its cathedral. The city and the diocese marked their 900th anniversary together in 2025.",
-    "nb": "Stavanger regner 1125 som grunnleggingsåret sitt. Da skal domkirken ha stått ferdig. I 2025 feiret byen og bispedømmet 900 år sammen.",
+    "en": "From the head of Vågen harbour, Stavanger Cathedral rises just inland beside Breiavatnet. The city, cathedral and diocese celebrated 900 years together in 2025, taking 1125 as the traditional date for the cathedral’s completion. Archaeology suggests there was already a smaller wooden church on the site, surrounded by scattered settlement and farmland.\n\nA fire swept through the young town in 1272 and badly damaged the cathedral. The rebuilding is still visible in the stonework. Round arches belong to the older Romanesque nave, which was repaired after the fire. The pointed arches and larger windows of the Gothic choir date from the rebuilding. The two ends of the church record different moments in the same city’s history.\n\nCenturies later, Stavanger made its name overseas with a fish small enough to fit several to a tin. Workers smoked sprats, packed them in olive oil and sold them as Norwegian sardines. A machine introduced in 1905 could stamp about 20,000 tins in a day, and the growing industry brought factory jobs to many women. An old cannery on Øvre Strandgate in Gamle Stavanger now houses the Norwegian Canning Museum.\n\nThe paper labels had a life of their own. Known locally as iddisar, they were printed in thousands of designs for buyers in different countries. Children collected them and used them to decorate kites. A former museum curator recounts how fresh labels tossed into the breeze from high up on a factory building could bring children running to catch them.\n\nStavanger was already a base for North Sea exploration when oil was discovered at Ekofisk in 1969. The city campaigned to host the new state oil institutions, and in 1972 Parliament chose Stavanger for both Statoil and the Norwegian Petroleum Directorate. The petroleum museum on the waterfront opened in 1999, within walking distance of the old cannery across the harbour.",
+    "nb": "Fra bunnen av Vågen er det kort vei opp til Stavanger domkirke ved Breiavatnet. Byen, domkirken og bispedømmet feiret 900 år sammen i 2025, med 1125 som det tradisjonelle årstallet for når domkirken sto ferdig. Arkeologiske undersøkelser tyder på at det allerede lå en mindre trekirke på stedet, omgitt av spredt bosetning og beitemark.\n\nI 1272 feide en brann gjennom den unge byen og gjorde stor skade på domkirken. Gjenoppbyggingen kan fortsatt leses i murverket. Rundbuene hører til det eldre, romanske skipet, som ble satt i stand etter brannen. Spissbuene og de større vinduene i det gotiske koret stammer fra gjenoppbyggingen. De to endene av kirken forteller om hver sin tid i byens historie.\n\nFlere hundre år senere gjorde Stavanger seg kjent i utlandet med en fisk så liten at det gikk mange av den i én boks. Brislingen ble røkt, lagt i olivenolje og solgt som norske sardiner. En stansemaskin som kom i 1905, kunne lage rundt 20 000 bokser på en dag. Industrien vokste og ga mange kvinner arbeid på fabrikkene. En gammel hermetikkfabrikk i Øvre Strandgate i Gamle Stavanger huser i dag Norsk hermetikkmuseum.\n\nPapiretikettene fikk sitt eget liv. I Stavanger ble de kalt iddiser, og de fantes i tusenvis av varianter for kunder i ulike land. Ungene samlet på dem og pyntet drager med dem. En tidligere museumskonservator forteller hvordan ferske iddiser kunne bli kastet ut i vinden fra et høyt punkt på fabrikken, så ungene kom løpende for å få tak i dem.\n\nStavanger var allerede base for oljeletingen i Nordsjøen da det ble funnet olje på Ekofisk i 1969. Byen jobbet for å få de nye statlige oljeinstitusjonene til Stavanger. I 1972 vedtok Stortinget å legge både Statoil og Oljedirektoratet hit. Norsk Oljemuseum åpnet på kaia i 1999, en kort spasertur rundt Vågen fra den gamle hermetikkfabrikken.",
     "links": [
-      [
-        "Wikipedia · Stavanger",
-        "Wikipedia · Stavanger",
-        "https://en.wikipedia.org/wiki/Stavanger"
-      ],
       [
         "The city’s 900th anniversary",
         "Byens 900-årsjubileum",
         "https://www.stavanger.kommune.no/stavanger2025/om-jubileet/"
+      ],
+      [
+        "Medieval Stavanger",
+        "Stavanger i middelalderen",
+        "https://www.stavangermuseum.no/mitt-stavanger/om-1100-1200-tallet"
+      ],
+      [
+        "The cathedral and the medieval city",
+        "Domkirken og bispebyen",
+        "https://www.stavanger.kommune.no/stavangers-kulturmiljoplan/stavangers-historie/tematisk/bispebyen/"
+      ],
+      [
+        "The canning industry and the oil years",
+        "Hermetikkindustrien og oljeårene",
+        "https://www.stavangermuseum.no/mitt-stavanger/om-1900-tallet"
+      ],
+      [
+        "The old cannery at IDDIS",
+        "Den gamle hermetikkfabrikken på IDDIS",
+        "https://www.iddis.no/en/om-museet/om-iddis/"
+      ],
+      [
+        "Sardine labels and collecting",
+        "Hermetikketiketter og samletradisjoner",
+        "https://www.iddis.no/uploads/im/Sardines-and-sardine-labels-engelsk.pdf"
+      ],
+      [
+        "How Stavanger became Norway’s oil city",
+        "Slik ble Stavanger oljeby",
+        "https://www.norskolje.museum.no/forside/kunnskap/publikasjoner/boeker/stavanger-er-stedet-oljeby-1972-2002/"
+      ],
+      [
+        "Norwegian Petroleum Museum history",
+        "Historien til Norsk Oljemuseum",
+        "https://www.norskolje.museum.no/en/om-museet/history/"
+      ],
+      [
+        "Wikipedia · Stavanger",
+        "Wikipedia · Stavanger",
+        "https://en.wikipedia.org/wiki/Stavanger"
       ]
     ]
   },
   "Gilja": {
-    "en": "The broad roofs in the middle of Gilja belong to a woodworking factory. Five Gilje brothers built it here in 1948, while Norway still had postwar rationing and materials were scarce. The family name lives on in the windows and doors made here.",
-    "nb": "Under de store takene midt på Gilja ligger trevarefabrikken. I 1948, mens det ennå var rasjonering og mangel på materialer etter krigen, bygde fem brødre Gilje fabrikken her. Familienavnet lever videre på vinduene og dørene.",
+    "en": "Gilja sits upstream from Dirdal, where two roads take different ways into the mountains. One follows the valley toward Byrkjedal and onward to Hunnedalen. The other goes through the Frafjord Tunnel. Before the tunnel opened in 1999, traffic to Frafjord climbed over the mountain past the summer pastures at Giljastølen.\n\nOne name at Giljastølen, Todleiliå, recalls a hay plot that helped sustain the small tenant holding of Juabakken. In 1833 Tormod Tolleivson was born on that holding. He later wrote about the years when his family needed every scrap of winter fodder. In one lean season they fed their animals a mix of bark, heather and straw, and as a boy he took work herding livestock. He learned to make clogs for himself and ended up making them for the whole household. As an adult he managed the Stavanger dairy for several years.\n\nDuring the fighting in April 1940, the Norwegian forces set up a field hospital on Ola and Gerhardine Gilje’s farm. Five-year-old Ingrid Veen Nødland remembered sheltering with other families in an old mine, then moving uphill to a rock overhang. Gerhardine cooked semolina porridge at the opening, and the adults took care of the livestock back on the farms between the worst air raids.\n\nIn 1948 five Gilje brothers set up a woodworking factory. Its early products included windows and doors, with leather bags, clogs and a few chairs in the mix. The aim was to make windows and doors full time. A partnership with the house and cabin builder Block Watne in the late 1950s helped make that possible.\n\nThe village gathered at the tunnel portal on 10 June 1999. Fourteen children aged six to twelve walked together toward a ribbon stretched across the road and broke through it to a fanfare from Dirdalsblåsen. Children from Frafjord could now ride the bus to school and kindergarten in Dirdal through the mountain.",
+    "nb": "Gilja ligger lenger opp i dalen enn Dirdal, der to veier tar hver sin retning inn i fjellet. Den ene følger dalen videre mot Byrkjedal og Hunnedalen. Den andre går gjennom Frafjordtunnelen. Fram til tunnelen åpnet i 1999, måtte trafikken til Frafjord over fjellet forbi beitene på Giljastølen.\n\nNavnet Todleiliå på Giljastølen viser til en slåtteteig som ga vinterfôr til den vesle husmannsplassen Juabakken. Der ble Tormod Tolleivson født i 1833. Han skrev senere om årene da familien måtte ta vare på alt den kunne finne av fôr. I knappe tider fikk dyra en blanding av bark, lyng og halm, og som gutt tok han arbeid som gjeter. Han lærte å lage tresko til seg selv og endte med å lage til hele husstanden. Som voksen var han i flere år styrer ved Stavanger Meieri.\n\nUnder kampene i april 1940 opprettet de norske styrkene et feltsykehus på gården til Ola og Gerhardine Gilje. Fem år gamle Ingrid Veen Nødland husket hvordan flere familier først søkte ly i en gammel gruvegang og så flyttet seg opp til en heller. Ved åpningen kokte Gerhardine semulegrøt til alle. Mellom de verste flyangrepene gikk de voksne tilbake til gårdene for å stelle dyra.\n\nI 1948 startet fem Gilje-brødre en trevarefabrikk. I starten kom det både vinduer, dører, lærvesker, tresko og noen få jærstoler fra fabrikken. Brødrene ville etter hvert drive med vinduer og dører på heltid. Et samarbeid med hus- og hyttebyggeren Block Watne mot slutten av 1950-årene satte fart på produksjonen.\n\nVed tunnelåpningen 10. juni 1999 samlet bygdefolk og gjester seg på Gilja. Fjorten barn mellom seks og tolv år gikk i flokk mot båndet tvers over veien og brøt det mens Dirdalsblåsen spilte fanfare. Nå kunne ungene fra Frafjord ta bussen gjennom fjellet til skolen og barnehagen i Dirdal.",
     "links": [
       [
-        "The history of Gilje",
-        "Historien om Gilje",
+        "Dirdalen in Store norske leksikon",
+        "Dirdalen i Store norske leksikon",
+        "https://snl.no/Dirdalen"
+      ],
+      [
+        "Tormod Tolleivson’s life story",
+        "Tormod Tolleivsons livshistorie",
+        "https://gjesdalhistorie.no/wp-content/uploads/2015/05/En-livshistorie.pdf"
+      ],
+      [
+        "Wartime memories from Gilja",
+        "Krigsminner fra Gilja",
+        "https://gjesdalhistorie.no/wp-content/uploads/2020/06/Krigen-i-Rogaland-rev.pdf#page=16"
+      ],
+      [
+        "History of the Gilje woodworking factory",
+        "Gilje trevarefabrikks historie",
         "https://www.gilje.no/selskapet/om-gilje"
+      ],
+      [
+        "The 1999 tunnel opening",
+        "Tunnelåpningen i 1999",
+        "https://vegvesen.brage.unit.no/vegvesen-xmlui/bitstream/handle/11250/2499442/Rygjavegen%201999%20%283%29.pdf?isAllowed=y&sequence=3#page=4"
       ]
     ]
   },
   "Byrkjedal": {
-    "en": "At the bend in the road, Byrkjedalstunet began as a goat cheese dairy. Local farmers founded it in 1923. Brothers Daniel and Arne Øvstebø bought the former dairy in 1978, and a decade later they started a candle business. Today the courtyard is home to a hotel and a candle workshop.",
-    "nb": "I veisvingen ved Byrkjedalstunet startet lokale bønder et geiteysteri i 1923. Brødrene Daniel og Arne Øvstebø kjøpte det gamle ysteriet i 1978. Ti år senere ble Byrkjedal Lys etablert. I dag finner du både hotell og lysstøperi på tunet.",
+    "en": "Roads from Hunnedalen, Gloppedalen, Maudal and Dirdal meet in Byrkjedal. At the bend stands Byrkjedalstunet, a cluster of timber buildings at the foot of the Gloppedalsura boulder field. Some of the buildings were put up to resemble older houses from the surrounding valleys. Others were part of a dairy set up by local farmers in the 1920s. This was where milk from the valley’s goats was made into Byrkjedal cheese. The dairy closed in 1973 when it merged with Vikeså Meieri.\n\nBrothers Daniel and Arne Øvstebø bought the empty premises in 1978. They tried running a fish hatchery first. Meanwhile, in Sola, Reidar Wiig had been making candles in his garage and needed more space. He had passed the old dairy and got in touch with the owners. The brothers, Wiig and two other investors opened Byrkjedal Lys in the summer of 1988. Candles were poured and dipped on site, and visitors could try dipping them too.\n\nThe old dairy chimney came down in 1985, and its foundations eventually held a new bread oven. Daniel and Randi Øvstebø modelled it on a stone oven in Tollef and Jenny Dirdal’s bakehouse, making the new version a little larger. When Byrkjedalstunet opened in 1991, the oven baked ognabrød from a recipe Daniel had inherited from his maternal grandmother. The name comes from the local word for the oven.\n\nThe boulders uphill from the dairy belong to a different chapter of Byrkjedal’s history. On 22 April 1940 Norwegian soldiers held positions in Gloppedalsura against German troops advancing from Veen. The fighting ended with the Norwegian surrender in the area on 23 April. Norwegian soldiers were brought down to Byrkjedal and disarmed. A memorial plaque among the boulders marks the battle.",
+    "nb": "Veiene fra Hunnedalen, Gloppedalen, Maudal og Dirdal møtes i Byrkjedal. I svingen ved foten av Gloppedalsura ligger trehusene på Byrkjedalstunet. Flere av dem er reist etter forbilde av eldre hus fra dalførene rundt. Andre hørte til ysteriet som lokale bønder startet i 1920-årene. Her ble melk fra geitene i dalen til Byrkjedalsost. Ysteriet la ned driften i 1973 da det ble slått sammen med Vikeså Meieri.\n\nBrødrene Daniel og Arne Øvstebø kjøpte de tomme lokalene i 1978. Først prøvde de seg med yngelklekkeri. På Sola hadde Reidar Wiig laget lys i garasjen og trengte større plass. Han hadde kjørt forbi det gamle ysteriet og tok kontakt med eierne. Brødrene, Wiig og to andre investorer åpnet Byrkjedal Lys sommeren 1988. På verkstedet støpte og dyppet de lys, og besøkende fikk også prøve å dyppe sine egne.\n\nDen gamle ysteripipa ble tatt ned i 1985. På fundamentet fikk Daniel og Randi Øvstebø etter hvert bygd en steinovn til brødbaking. Ovnen i eldhuset til Tollef og Jenny Dirdal tjente som forbilde for den nye, som var litt større. Da Byrkjedalstunet åpnet i 1991, bakte de ognabrød etter en oppskrift Daniel hadde arvet fra mormora si. Navnet kommer av det lokale ordet «ogen», som betyr ovn.\n\nSteinblokkene oppe i ura hører til et annet kapittel i historien om Byrkjedal. Den 22. april 1940 holdt norske soldater stillinger i Gloppedalsura mot tyske styrker som rykket fram fra Veen. Kampene i området endte med norsk kapitulasjon 23. april. Norske soldater ble ført ned til Byrkjedal, der de måtte gi fra seg våpnene. Ei minneplate mellom steinblokkene markerer slaget.",
     "links": [
       [
-        "From dairy to hotel",
-        "Fra ysteri til hotell",
+        "Byrkjedalstunet’s history",
+        "Historien om Byrkjedalstunet",
+        "https://www.byrkjedalstunet.no/historie/"
+      ],
+      [
+        "The dairy and hotel",
+        "Ysteriet og hotellet",
         "https://www.byrkjedalstunet.no/hotelinfo/"
+      ],
+      [
+        "Rogaland’s register of regional heritage sites",
+        "Rogalands oversikt over kulturmiljø av regional interesse",
+        "https://www.rogfk.no/_f/p1/i81199030-479c-4604-a3ee-b34b4fb6bffc/gjesdal-kommune_kulturmiljo-av-regional-interesse.pdf#page=19"
+      ],
+      [
+        "Gjesdal’s account of the battle",
+        "Gjesdal kommunes omtale av slaget",
+        "https://www.gjesdal.kommune.no/_f/p21/i6d9db19e-d098-418d-b37f-d68295c65e9f/lavopplosningkulturminneplanvedtattkommunestyre030912oppdatert120214.pdf#page=70"
+      ],
+      [
+        "The 1940 fighting in southern Norway",
+        "Kampene i Sør-Norge i 1940",
+        "https://snl.no/kampene_i_S%C3%B8r-Norge_i_1940"
       ]
     ]
   }
