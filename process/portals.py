@@ -17,7 +17,10 @@ for w in tunnels:
     g=w['geometry']
     for line in [g,g[::-1]]:
         start=node(line[0])
-        if start in seen or start not in surface:continue
+        # Include isolated far mouths of short public tunnels. Private
+        # underground access shafts without a surface connection remain hidden.
+        if start in seen:continue
+        if start not in surface and (inside[start]!=1 or w['tags'].get('access') in ('private','no')):continue
         seen.add(start)
         x,z=local(line[0])
         if not (0<x<45000 and 0<z<36000):continue

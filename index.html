@@ -61,8 +61,9 @@ section{max-height:calc(90dvh - 60px);overflow:auto}
 @media(max-width:360px){h1{font-size:24px}}
 header>div:first-child{text-shadow:0 0 5px #fffef7,0 0 12px #fffef7,0 0 20px #fffef7}
 #tags{position:fixed;inset:0;pointer-events:none}
-#tags span{position:absolute;transform:translate(-50%,calc(-100% - var(--rise)));background:#133631ed;color:white;white-space:nowrap;border-radius:6px;padding:4px 8px;font:550 12px system-ui;box-shadow:0 1px 6px #142c2838}
-#tags span:before,#tags span:after{content:"";position:absolute;left:50%;transform:translateX(-50%);background:#fffbee;box-shadow:0 0 2px #132c28}
+#tags span:hover,#tags span:focus-visible{outline:2px solid #fffef7;cursor:pointer}
+#tags span{pointer-events:auto;touch-action:manipulation;position:absolute;transform:translate(-50%,calc(-100% - var(--rise)));background:#133631ed;color:white;white-space:nowrap;border-radius:6px;padding:4px 8px;font:550 12px system-ui;box-shadow:0 1px 6px #142c2838}
+#tags span:before,#tags span:after{pointer-events:none;content:"";position:absolute;left:50%;transform:translateX(-50%);background:#fffbee;box-shadow:0 0 2px #132c28}
 #tags span:before{top:100%;width:1.5px;height:var(--rise)}
 #tags span:after{top:calc(100% + var(--rise) - 3px);width:6px;height:6px;border-radius:50%}
 #tags span.beyond{background:#445552ed;padding-left:24px}
@@ -82,7 +83,7 @@ header>div:first-child{text-shadow:0 0 5px #fffef7,0 0 12px #fffef7,0 0 20px #ff
 </div><button id="lang">Norsk</button></header>
 <div id="places"><button data-site="preikestolen">Preikestolen · 1 m</button> <button data-site="kjerag">Kjerag · 1 m</button><button id="back" hidden>← Lysefjord</button></div>
 <img id="preview" src="./land.webp?v=4" alt="Lysefjord">
-<div id="message"></div><label id="loading"><span id="loadingLabel">Loading…</span><progress value="0" max="14"></progress></label>
+<div id="message"></div><label id="loading"><span id="loadingLabel">Loading…</span><progress value="0" max="15"></progress></label>
 <nav><button id="plus">+</button><button id="minus">−</button><button id="leftTurn" aria-keyshortcuts="Q">↶</button><button id="rightTurn" aria-keyshortcuts="E">↷</button><button id="home"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M2 9L10 2L18 9M4 8V18H8V12H12V18H16V8"/></svg></button></nav>
 <footer>
 <details><summary id="settings" aria-keyshortcuts="L" data-scale="1×"></summary><section>
@@ -110,7 +111,7 @@ header>div:first-child{text-shadow:0 0 5px #fffef7,0 0 12px #fffef7,0 0 20px #ff
 <dialog><b id="model"></b>
 <p><a href="./buildings.json" download>Buildings · simplified footprints</a> · <a href="./ferries.js" download>Ferry routes</a> · <a href="./portals.json" download>Tunnel entrances</a> · <a href="./roads.json" download>Roads · © OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · 18 Dec 2026</p>
 <p>© Kartverket · <a href="https://ws.geonorge.no/stedsnavn/v1/">SSR</a> · <a href="https://kartkatalog.geonorge.no/no/metadata/d1422d17-6d95-4ef1-96ab-8af31744dd63">Turrutebasen</a> · 18 Dec 2026 · Clipped and reprojected · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
-<p>Roof details, road markings, tunnel geometry and vessel movements are illustrative. Ferry routes derived from OpenStreetMap.</p>
+<p>Roof details, road markings, tunnel geometry and vessel movements are illustrative. Lysebotn quay, ferry routes and roads derived from OpenStreetMap.</p>
 <p>Contains modified Copernicus Sentinel data (2025) · Sentinel-2, 17 August 2025 · 10 m</p><p>1 m · © <a href="https://www.kartverket.no/api-og-data/terrengdata">Kartverket</a> · Nasjonal høydemodell DTM, 2026</p>
 <p>Terrain produced using <a href="https://doi.org/10.5270/ESA-c5d3d65">Copernicus WorldDEM-30</a> © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p>
 <p>Land cover adapted from <a href="https://doi.org/10.5281/zenodo.7254221">ESA WorldCover 2021</a> v200 © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
@@ -123,6 +124,6 @@ window.showFallback=function(){
   message.innerHTML='<button onclick="location.reload()">Retry 3D · Prøv igjen</button>'
 }
 setTimeout(window.showFallback,15000)
-import('./map.js?v=38').catch(function(error){console.error(error);window.showFallback()})
+import('./map.js?v=39').catch(function(error){console.error(error);window.showFallback()})
 </script>
 </html>

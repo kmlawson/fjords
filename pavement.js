@@ -36,16 +36,44 @@ export function pavement(camera,controls){
     })
     last=''
   }
+  // The orbit target may be far behind a visible hillside. Intersect a
+  // small grid of camera rays with the actual terrain to locate the paint.
+  function footprint(mesh){
+    camera.updateMatrixWorld()
+    const pos=mesh.geometry.attributes.position
+    const direction=camera.getWorldDirection(new T.Vector3())
+    const start=new T.Vector3()
+    const limits=new T.Box2()
+    for(const x of [-.85,0,.85])for(const y of [-.85,0,.85]){
+      start.set(x,y,0).unproject(camera)
+      const end=-start.y/direction.y
+      const begin=end+1.95*mesh.scale.y/direction.y
+      for(let t=begin;t<=end+.026;t+=.025){
+        const u=start.x+direction.x*t+22.5,v=start.z+direction.z*t+18
+        if(u<0||v<0||u>45||v>36)continue
+        const h=pos.getY(Math.round(v*20)*901+Math.round(u*20))
+        if(start.y+direction.y*t<=h*mesh.scale.y){
+          limits.expandByPoint(new T.Vector2(u*1000,v*1000))
+          break
+        }
+      }
+    }
+    return limits
+  }
   function update(mesh,enabled){
     const span=(camera.right-camera.left)*1000/camera.zoom
     region.w=enabled?1-T.MathUtils.smoothstep(span,650,1550):0
     if(!region.w)return
     const [west,north]=origin(mesh)
     const {width,height}=mesh.geometry.parameters
-    const size=span>600?2048:1024
+    const bounds=footprint(mesh)
+    const centre=bounds.isEmpty()?new T.Vector2((controls.target.x+west+width/2)*1000,(controls.target.z+north+height/2)*1000):bounds.getCenter(new T.Vector2())
+    const extent=bounds.getSize(new T.Vector2())
+    const desired=Math.max(span,extent.x,extent.y)*1.6
+    const size=desired>2048?4096:desired>1024?2048:desired>512?1024:512
     const step=size/4
-    const x=step*Math.round((controls.target.x+west+width/2)*1000/step)-size/2
-    const z=step*Math.round((controls.target.z+north+height/2)*1000/step)-size/2
+    const x=step*Math.round(centre.x/step)-size/2
+    const z=step*Math.round(centre.y/step)-size/2
     const show=document.querySelector('#buildings').checked
     const key=[x,z,size,show].join('/')
     if(key===last)return
@@ -75,6 +103,18 @@ export function pavement(camera,controls){
     for(const p of nearby)stroke(p,p.width,p.gravel?'#a59679':p.width<6?'#888585':'#69696a')
     for(const p of nearby)if(!p.gravel&&p.width>=6)stroke(p,p.width-.5,'#c5c1af')
     for(const p of nearby)if(!p.gravel&&p.width>=6)stroke(p,p.width-.87,'#69696a')
+    // Narrow, weathered wheel tracks and a lighter worn centre on gravel.
+    for(const p of nearby){
+      if(p.gravel){
+        stroke(p,p.width*.74,'#99896e')
+        stroke(p,p.width*.32,'#afa083')
+      }else if(p.width>=6){
+        for(const fraction of [.78,.32]){
+          stroke(p,p.width*fraction,'#626366')
+          stroke(p,p.width*fraction-.62,'#6c6c6c')
+        }
+      }
+    }
     ctx.setLineDash([3,6])
     for(const p of nearby)if(!p.gravel&&p.width>=7)stroke(p,.21,'#efd07a')
     ctx.setLineDash([])

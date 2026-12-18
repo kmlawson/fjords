@@ -1,4 +1,4 @@
-import {pavement} from './pavement.js'
+import {pavement} from './pavement.js?v=2'
 import * as T from './vendor/three.module.min.js'
 import {origin} from './landscape.js'
 
@@ -9,7 +9,7 @@ function drape(mesh,lines,hiking){
   const [west,north]=origin(mesh)
   const cell=width*1000/w
   const heights=mesh.geometry.attributes.position
-  const starts=[],ends=[],styles=[],surfaces=[],widths=[],caps=[]
+  const starts=[],ends=[],styles=[],surfaces=[],caps=[]
   const portals=new Set()
   if(!hiking)for(const b of mesh.userData.bores?.value||[]){
     if(b.x||b.y)portals.add(Math.round(b.x)+50000*Math.round(b.y))
@@ -25,7 +25,6 @@ function drape(mesh,lines,hiking){
     const finish=hiking?0:({asphalt:1,paved:1,concrete:2,'concrete:plates':2,gravel:3,fine_gravel:3,
       compacted:3,pebblestone:3,unpaved:4,sand:4,ground:4,grass:4,bare_rock:4,wood:4})[surface]||(kind==='track'?4:0)
     const stroke=hiking?1.05:({primary:1.65,secondary:1.5,tertiary:1.4,track:1.1,service:1.15})[kind]||1.3
-    const metres=({primary:7.5,secondary:7,tertiary:6,track:3,service:3.6,residential:5})[kind]||4.5
     const color=hiking?new T.Color('#ffae48'):new T.Color(['#a69e90','#777777','#bcb7a9','#b7a383','#9f875f'][finish])
     for(let k=2;k<points.length;k+=2){
       const x=(points[k-2]-west*1000)/cell,y=(points[k-1]-north*1000)/cell
@@ -43,7 +42,6 @@ function drape(mesh,lines,hiking){
         starts.push(...vertex(x+dx*t,y+dy*t))
         ends.push(...vertex(x+dx*u,y+dy*u))
         surfaces.push(finish)
-        widths.push(metres)
         const length=cell*Math.hypot(dx,dy)
         caps.push(portals.has(points[k-2]+50000*points[k-1])?t*length:100,
                   portals.has(points[k]+50000*points[k+1])?(1-u)*length:100)
@@ -54,7 +52,7 @@ function drape(mesh,lines,hiking){
   const geo=new T.InstancedBufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute([0,-1,0,1,-1,0,1,1,0,0,1,0],3))
   geo.setIndex([0,1,2,0,2,3])
-  for(const [name,data,size] of [['cap',caps,2],['metres',widths,1],['finish',surfaces,1],['startPoint',starts,3],['endPoint',ends,3],['styleInfo',styles,4]])
+  for(const [name,data,size] of [['cap',caps,2],['finish',surfaces,1],['startPoint',starts,3],['endPoint',ends,3],['styleInfo',styles,4]])
     geo.setAttribute(name,new T.InstancedBufferAttribute(new Float32Array(data),size))
   geo.instanceCount=starts.length/3
   return geo
@@ -88,7 +86,7 @@ function lineLayer(hiking,grain,enhanced,casing=false){
     vertexShader:`
     uniform bool enhanced;
     attribute vec2 cap;
-    attribute float finish,metres;
+    attribute float finish;
     attribute vec3 startPoint,endPoint;
     attribute vec4 styleInfo;
     uniform vec2 viewport;
@@ -107,13 +105,8 @@ function lineLayer(hiking,grain,enhanced,casing=false){
 
       trim=enhanced?cap*pixelsPerMetre:vec2(1000.);
       style=styleInfo;
-      if(enhanced && IS_TRAIL==0){
-        // Project a horizontal cross-section of the road into screen pixels.
-        vec2 along=normalize(endPoint.xz-startPoint.xz);
-        vec4 crossRoad=projectionMatrix*modelViewMatrix*vec4(-along.y,0.,along.x,0.);
-        float projected=abs(dot(crossRoad.xy*viewport*.0005,vec2(-dir.y,dir.x)));
-        style.w=max(style.w,metres*mix(pixelsPerMetre,projected,.35));
-      }
+      // Only the terrain texture supplies metre-scale width. The fallback
+      // stays thin, including when a cliff occludes the centre of the view.
       float pad=style.w*.5+.7+float(CASING)*.55;
       vec2 shift=vec2(position.x*2.-1.,position.y)*pad;
       distancePx=vec2(lengthPx*position.x,0.)+shift;

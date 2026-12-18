@@ -1,9 +1,9 @@
-import {structures} from './structures.js?v=5'
+import {structures} from './structures.js?v=6'
 import {buildings} from './buildings.js?v=3'
-import {roads} from './roads.js?v=9'
-import {fleet} from './boats.js?v=2'
-import {labels} from './layers.js?v=4'
-import {surfaceGLSL,scenery,origin} from './landscape.js?v=11'
+import {roads} from './roads.js?v=10'
+import {fleet} from './boats.js?v=3'
+import {labels} from './layers.js?v=5'
+import {surfaceGLSL,scenery,origin} from './landscape.js?v=12'
 import {contours,contourLabels} from './contours.js?v=3'
 import {sunlight} from './sunlight.js'
 import {keyboard} from './navigation.js?v=3'
@@ -129,6 +129,7 @@ async function start(){
   motion.onchange=()=>draw()
   const slopes=fallback(128,255,128)
   const vegetation=fallback(135,135,135)
+  const quay=fallback(0,0,0)
   const habitat=fallback(0,0,160)
   const enhanced={value:!$('#plain').checked}
   const fineRelief=fallback(128,128,128)
@@ -147,17 +148,33 @@ async function start(){
   grain.needsUpdate=true
   const roadLayer=roads(scene,draw,done,grain,enhanced,camera,controls)
   const drawBuildings=buildings(scene,draw,done,roadLayer.paint)
-  const drawLabels=labels(camera)
+  const drawLabels=labels(camera,(point,[east,up,south,span,offsetZ=0,offsetY=0])=>{
+    if(!controls.enabled)return
+    following=null
+    panel.open=false
+    controls.target.copy(point)
+    // Frame Kjerag's kilometre-high face below its inland summit.
+    if(!patch){
+      controls.target.z+=offsetZ
+      controls.target.y+=offsetY*land.scale.y
+    }
+    camera.position.set(east,up,south).setLength(100).add(point)
+    const width=camera.right-camera.left
+    camera.zoom=Math.min(controls.maxZoom,Math.max(camera.zoom*1.3,width/span))
+    camera.updateProjectionMatrix()
+    controls.update()
+    draw()
+  })
   const drawHeights=contourLabels(camera)
   $('#labels').onchange=draw
   const applyContours=contours(draw,camera)
   const material=new T.MeshBasicMaterial({map,side:T.DoubleSide})
   material.onBeforeCompile=shader=>{
-    Object.assign(shader.uniforms,{bores:land.userData.bores,boreCount:land.userData.boreCount,shore:{value:shore},enhanced,fineRelief,grain:{value:grain}})
+    Object.assign(shader.uniforms,{quay,bores:land.userData.bores,boreCount:land.userData.boreCount,shore:{value:shore},enhanced,fineRelief,grain:{value:grain}})
     // Use the continuous, terrain-checked shoreline in both modes.
     shader.vertexShader='attribute float nearBore; varying float testBore; varying vec3 terrainPoint;\n'+shader.vertexShader.replace(
       '#include <begin_vertex>', '#include <begin_vertex>\nterrainPoint=position; testBore=nearBore;')
-    shader.fragmentShader='uniform vec4 bores[40]; uniform int boreCount; varying float testBore; varying vec3 terrainPoint; uniform sampler2D shore, fineRelief, grain; uniform bool enhanced;\n'+shader.fragmentShader.replace(
+    shader.fragmentShader='uniform vec4 bores[64]; uniform int boreCount; varying float testBore; varying vec3 terrainPoint; uniform sampler2D quay,shore, fineRelief, grain; uniform bool enhanced;\n'+shader.fragmentShader.replace(
       '#include <map_fragment>', `
       #include <map_fragment>
       if(testBore>.5 && boreCount>0){
@@ -173,6 +190,12 @@ async function start(){
       vec2 size=vec2(textureSize(shore,0));
       vec2 uvShore=(vMapUv*(size-1.)+.5)/size;
       float coverage=texture2D(shore,uvShore).r;
+      vec2 local=(terrainPoint.xz*1000.+vec2(22500.,18000.)-vec2(35400.,6900.))/vec2(1400.,1200.);
+      if(textureSize(quay,0).x>1){
+        vec2 border=min(local,1.-local);
+        float mask=smoothstep(0.,.12,min(border.x,border.y));
+        coverage=mix(coverage,texture2D(quay,vec2(local.x,1.-local.y)).r,mask);
+      }
       float feather=clamp(fwidth(coverage)*.7,.055,.5);
       float water=smoothstep(.5-feather,.5+feather,coverage);
       vec3 normalRaw=cross(dFdx(terrainPoint),dFdy(terrainPoint));
@@ -281,7 +304,7 @@ async function start(){
       #include <color_fragment>`)
   }
   function moving(){
-    return motion.checked&&enhanced.value&&controls.enabled&&!document.hidden
+    return motion.checked&&!document.hidden
   }
   let following,previousFrame=0
   function animate(now){
@@ -289,7 +312,7 @@ async function start(){
     const elapsed=now-previousFrame
     if(elapsed<1000/20)return
     previousFrame=now
-    if(!moving()||document.querySelector('dialog[open]'))return
+    if(!moving())return
     const dt=Math.min(elapsed/1000,.12)
     clockWater.value+=dt
     boats(!patch,dt)
@@ -330,14 +353,14 @@ async function start(){
   addEventListener('resize',resize)
   resize()
   // The shoreline and water shader work even if a land texture is unavailable.
-  const optional={'habitat.png':habitat,'normals.webp':slopes,'vegetation.webp':vegetation,
+  const optional={'lysebotn-shore.png':quay,'habitat.png':habitat,'normals.webp':slopes,'vegetation.webp':vegetation,
     'canopy.webp':canopyMap,'relief.webp':fineRelief}
   for(const [name,uniform] of Object.entries(optional)){
     new T.TextureLoader().loadAsync('./'+name+(name==='canopy.webp'?'?v=3':'')).then(tex=>{
       if(uniform===canopyMap){
         tex.colorSpace=T.SRGBColorSpace
         tex.wrapS=tex.wrapT=T.RepeatWrapping
-      }else if(uniform===fineRelief||uniform===vegetation)tex.format=T.RedFormat
+      }else if(uniform===quay||uniform===fineRelief||uniform===vegetation)tex.format=T.RedFormat
       tex.anisotropy=4
       uniform.value=tex
       draw()
@@ -348,7 +371,7 @@ async function start(){
     }).catch(error=>console.warn('Optional terrain layer unavailable',name,error)).finally(done)
   }
   $('#plain').onchange=e=>{
-    motion.disabled=$('#trees').disabled=e.target.checked
+    $('#trees').disabled=e.target.checked
     enhanced.value=!e.target.checked
     draw()
   }
@@ -470,7 +493,7 @@ async function start(){
     }
   }
   const view=new URLSearchParams(location.search).get('view')
-  if(Object.hasOwn(boats.views,view)&&motion.checked&&enhanced.value){
+  if(Object.hasOwn(boats.views,view)&&motion.checked){
     following=boats.views[view]
     controls.addEventListener('start',()=>{following=null})
     addEventListener('keydown',e=>{if(/^[wasd]$/i.test(e.key))following=null})

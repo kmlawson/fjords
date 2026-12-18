@@ -20,7 +20,7 @@ export function structures(land,draw,done,grain){
   // bore tests to the small set of grid cells intersecting a tunnel mouth.
   const mask=new T.BufferAttribute(new Uint8Array(land.geometry.attributes.position.count),1)
   land.geometry.setAttribute('nearBore',mask)
-  const bores=Array.from({length:40},()=>new T.Vector4())
+  const bores=Array.from({length:64},()=>new T.Vector4())
   land.userData.bores={value:bores}
   land.userData.boreCount={value:0}
   const group=new T.Group()
@@ -40,7 +40,7 @@ export function structures(land,draw,done,grain){
     return p+a*(q-p)+b*(r-p)+Math.max(0,a+b-1)*(p-q-r+s)
   }
   Promise.all(['models/bridge','models/portal','portals'].map(async name=>{
-    const response=await fetch('./'+name+'.json?v=2')
+    const response=await fetch('./'+name+'.json?v=3')
     if(!response.ok)throw Error(name)
     return response.json()
   })).then(([deck,arch,{portals}])=>{
@@ -98,26 +98,40 @@ export function structures(land,draw,done,grain){
     lane([[3797,44.2,20634,4],[3780,45.4,20619,4],[3772,46,20609,4],[3772,46,20601,4]])
     lane([...approach(0),[3792,46,20582,4],[3808,46,20562,4],[3821,ground(3821,20541)+.2,20541,1]])
     lane([...approach(1),[3795,46,20589,4],[3811,46,20570,4],[3822,44,20552,4],[3831,ground(3831,20534)+.3,20534,2],[3835,ground(3835,20524)+.2,20524,1]])
-    // Blend the exposed backs of Nibetunnelen into a rocky cutting.
+    // Embed each shell in a rock cutting. Its outside edge drops below the
+    // actual terrain, even when the 50 m mesh slopes away behind the portal.
     function cutting(x,y,z,angle,width){
-      function ring(depth,spread,top){
-        return Array.from({length:25},(_,i)=>{
-          const a=Math.PI*i/24
+      const sin=Math.sin(angle),cos=Math.cos(angle)
+      function ring(depth,spread,top,blend){
+        return Array.from({length:33},(_,i)=>{
+          const a=Math.PI*i/32
           const side=(width+spread)*Math.cos(a)
-          const h=i===0||i===24?-14:1+top*Math.sin(a)
-          const d=depth+.4*Math.sin(i*1.7)
-          return [x+side*Math.cos(angle)-d*Math.sin(angle),y+h,z-side*Math.sin(angle)-d*Math.cos(angle)]
+          const d=depth+Math.min(1,depth*.17)*Math.sin(i*1.7)
+          const u=x+side*cos-d*sin,v=z-side*sin-d*cos
+          const floor=ground(T.MathUtils.clamp(u,0,44999),T.MathUtils.clamp(v,0,35999))
+          const crown=Math.sin(a)**.65
+          const height=y+2.3+top*crown
+          const lip=height+(floor-1-height)*Math.max(blend,1-Math.min(1,crown*3))
+          const h=i===0||i===32?Math.min(y-3,floor-2):Math.max(lip,depth<=6?y+2.5+5.25*Math.sin(a):-100)
+          return [u,h,v]
         })
       }
-      const rings=[ring(2,0,7.4),ring(5,3,9.6),ring(11,9,12),ring(23,19,8),ring(33,20,-10)]
+      const rings=[ring(1.25,.3,5.9,0),ring(3,2,7.4,0),ring(6,5,9.6,0),
+        ring(10,8,11,.09),ring(16,12,12,.35),ring(25,17,11,.77),ring(33,20,9,1)]
       for(let i=1;i<rings.length;i++){
         const a=rings[i-1],b=rings[i]
-        for(let j=0;j<24;j++)quad(a[j],a[j+1],b[j+1],b[j],[0x78776b,0x737365,0x828074,0x7b7c6c][(i+j)%4])
+        for(let j=0;j<32;j++)quad(a[j],a[j+1],b[j+1],b[j],i<4?0x78766b:0x727360)
       }
     }
     cutting(centre.x,49,centre.z,yaw,7.4)
-    const west=portals.find(([x,z])=>Math.hypot(x-3618,z-20649)<3)
-    if(west)cutting(west[0],ground(west[0],west[1]),west[1],west[2],5.4)
+    function portalHeight(x,z){
+      return Math.hypot(x-4172.44,z-21124.49)<1?44:ground(x,z)
+    }
+    for(const portal of portals){
+      if(pair.includes(portal))continue
+      const [x,z,angle]=portal
+      cutting(x,portalHeight(x,z),z,angle,5.2)
+    }
     junction.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
     junction.setAttribute('color',new T.Float32BufferAttribute(colors,3))
     const paving=material.clone()
@@ -129,6 +143,11 @@ export function structures(land,draw,done,grain){
         '#include <color_fragment>',`
         #include <color_fragment>
         vec2 coord=roadPoint.xz+roadPoint.y*vec2(.57,.92);
+        if(diffuseColor.r>diffuseColor.b && diffuseColor.g>diffuseColor.b){
+          vec3 normal=normalize(cross(dFdx(roadPoint),dFdy(roadPoint)));
+          float rough=texture2D(grain,coord/390.).r-.5;
+          diffuseColor.rgb*=.79+.26*abs(normal.y)+.35*rough;
+        }
         diffuseColor.rgb*=.96+.23*(texture2D(grain,coord/118.).r-.5)
                              +.17*(texture2D(grain,coord/760.).r-.5);`)
     }
@@ -144,7 +163,7 @@ export function structures(land,draw,done,grain){
         return
       }
       const [x,z,angle]=portal
-      const y=Math.abs(x-4172.44)<.1&&Math.abs(z-21124.49)<.1?44:ground(x,z)
+      const y=portalHeight(x,z)
       if(count<bores.length){
         bores[count++].set(x,z,Math.sin(angle),Math.cos(angle))
         const k=Math.floor(x/50)+901*Math.floor(z/50)

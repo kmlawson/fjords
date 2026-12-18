@@ -154,7 +154,12 @@ vec3 landscape(vec3 base,vec3 p,float water,vec2 uv,float faceUp){
     vec2 q=(pos-roadRegion.xy)/roadRegion.z;
     float fade=1.-smoothstep(.42,.49,max(abs(q.x-.5),abs(q.y-.5)));
     vec4 road=texture2D(roadPaint,q);
-    float fleck=field(pos/.24)*.28+field(pos/1.8)*.12+field(pos/12.)*.13;
+    float grit=field(pos/.16)*.44+field(pos/.46)*.19;
+    float fleck=grit+field(pos/1.8)*.16+field(pos/12.)*.19;
+    // Irregular aggregate and occasional narrow seams in weathered asphalt.
+    float seam=abs(field(pos/vec2(3.7,6.3))+.12*field(pos/1.3));
+    float nearView=1.-smoothstep(.25,.9,max(length(dFdx(pos)),length(dFdy(pos))));
+    fleck-=.18*nearView*(1.-smoothstep(.001,.017,seam));
     vec3 paving=pow(road.rgb,vec3(2.2))*(1.+fleck)*clamp(.91+.17*n.x+.14*n.z,.65,1.12);
     float bank=1.-smoothstep(.18,.34,road.r);
     result=mix(result,paving,road.a*fade*roadRegion.w*(1.-bank*.48));

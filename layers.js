@@ -12,17 +12,35 @@ const places={
   Håheller:[28372,8765], Oanes:[2442,22797], Høllesli:[3955,19449],
   Fossmork:[12728,15359], Kallali:[21359,12104]
 }
-export function labels(camera){
+// View from the water or valley entrance. X east, Z south, span in km.
+const angles={
+  Preikestolen:[.14, .53,1,3.1],Kjerag:[-.12,.47,-1,5.4,-.55,-.38],Lysebotn:[-1,.61,.28,2.3],
+  Jørpeland:[-.95,.86,.34,3.6],Flørli:[-.2,.62,-1,2.4],Røssdalen:[-1,.84,.15,4],
+  Forsand:[-1,.68,-.36,3],Dirdal:[-.6,.7,-1,3],Frafjord:[-1,.63,.1,3.2],
+  Helle:[-.45,.65,1,2.6],Lauvvik:[.8,.7,-1,2.2],Høle:[-1,.9,.18,4],
+  Songesand:[.13,.68,1,2.8],Kjeragbolten:[-.5,.48,-1,2.7],Øygardsstølen:[-.8,.72,-1,3],
+  Hatten:[.45,.62,1,3],Jenafjell:[-.96,.72,.4,3.6],Bratteli:[.2,.66,1,3],
+  Håheller:[.35,.56,1,2.8],Oanes:[-.3,.6,1,2.4],Høllesli:[.8,.55,1,2.8],
+  Fossmork:[-.65,.65,-1,3],Kallali:[.15,.68,-1,3]
+}
+export function labels(camera,focus){
   const layer=document.querySelector('#tags')
   const tags=Object.entries(places).map(([name,coords])=>{
     const el=document.createElement('span')
     el.textContent=name
+    el.tabIndex=0
+    el.setAttribute('role','button')
+    const point=new T.Vector3()
+    el.onclick=()=>focus(point,angles[name])
+    el.onkeydown=e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}
+    }
     if(coords[0]<0){
       el.className='beyond'
       el.textContent+=' · 1.3 km'
     }
     layer.append(el)
-    return {el,coords}
+    return {el,coords,point}
   })
   return (mesh,visible)=>{
     layer.hidden=!visible
@@ -34,7 +52,7 @@ export function labels(camera){
     const point=new T.Vector3()
     const small=innerWidth<600
     camera.updateMatrixWorld()
-    for(const [i,{el,coords}] of tags.entries()){
+    for(const [i,{el,coords,point:anchor}] of tags.entries()){
       el.hidden=true
       if(width>1&&i>=(small?5:8)&&camera.zoom<(i<13?(small?1.65:1.2):2))continue
       const beyond=coords[0]<0
@@ -46,7 +64,8 @@ export function labels(camera){
       const z=j=>positions.getY(k+j)
       const elevation=z(0)+(z(1)-z(0))*fx+(z(w+1)-z(0))*fy+
         Math.max(0,fx+fy-1)*(z(0)-z(1)-z(w+1)+z(w+2))
-      point.set(x-width/2,elevation*mesh.scale.y,y-height/2).project(camera)
+      anchor.set(x-width/2,elevation*mesh.scale.y,y-height/2)
+      point.copy(anchor).project(camera)
       const px=(1+point.x)*innerWidth/2,py=(1-point.y)*innerHeight/2
       let angle=0
       if(beyond){
@@ -55,7 +74,7 @@ export function labels(camera){
       }
       const radius=el.textContent.length*(small?3.3:3.9)+(beyond?22:11)
       if(px<radius||px>innerWidth-radius||py<35||py>innerHeight)continue
-      for(const rise of small?[24,57,90]:[35,72,109]){
+      for(const rise of small?[24,57,90,123,156]:[35,72,109]){
         const r={left:px-radius,right:px+radius,top:py-rise-26,bottom:py-rise+4}
         if(r.top<4||occupied.some(b=>b.left<r.right&&b.right>r.left&&b.top<r.bottom&&b.bottom>r.top))continue
         occupied.push(r)

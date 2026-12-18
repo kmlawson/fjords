@@ -1,3 +1,4 @@
+import {cruise} from './cruise.js'
 import {routes} from './ferries.js'
 import * as T from './vendor/three.module.min.js'
 
@@ -109,12 +110,25 @@ export function fleet(scene,camera,time,done){
   scene.add(group)
   for(const [id,name] of [[1,'Rygerelektra'],[4,'Ryfylke'],[5,'Sveio']])
     loadFerry(group.children[id],name).catch(error=>console.warn('Ferry model unavailable',error)).finally(done)
+  const cruiseLength=cruise.getLength()
+  let travelled=14875
   const angles=courses.map(c=>c[6])
   const update=(visible,dt)=>{
     group.visible=visible
-    if(!visible)return
+
     const metresPerPixel=1000*(camera.right-camera.left)/camera.zoom/innerWidth
     group.children.forEach((boat,i)=>{
+      if(i===1){
+        const point=cruise.getPointAt(travelled/cruiseLength)
+        const nearFalls=Math.hypot(point.x+10605,point.z+5220)
+        const speed=3.2+6.1*T.MathUtils.smoothstep(nearFalls,250,1100)
+        const tangent=cruise.getTangentAt(travelled/cruiseLength)
+        boat.position.copy(point).multiplyScalar(.001)
+        boat.rotation.y=-Math.atan2(tangent.z,tangent.x)
+        boat.scale.setScalar(.001*boat.userData.size)
+        travelled=(travelled+speed*dt)%cruiseLength
+        return
+      }
       if(i>=courses.length){
         const trip=crossings[i-courses.length]
         const {path,direction,wake}=trip
