@@ -8,7 +8,11 @@ function drape(mesh,lines,hiking){
   const [west,north]=origin(mesh)
   const cell=width*1000/w
   const heights=mesh.geometry.attributes.position
-  const starts=[],ends=[],styles=[],surfaces=[]
+  const starts=[],ends=[],styles=[],surfaces=[],widths=[],caps=[]
+  const portals=new Set()
+  if(!hiking)for(const b of mesh.userData.bores?.value||[]){
+    if(b.x||b.y)portals.add(Math.round(b.x)+50000*Math.round(b.y))
+  }
   function vertex(x,y){
     const i=Math.max(0,Math.min(w-1,Math.floor(x))),j=Math.max(0,Math.min(h-1,Math.floor(y)))
     const fx=x-i,fy=y-j,k=j*(w+1)+i
@@ -20,7 +24,8 @@ function drape(mesh,lines,hiking){
     const finish=hiking?0:({asphalt:1,paved:1,concrete:2,'concrete:plates':2,gravel:3,fine_gravel:3,
       compacted:3,pebblestone:3,unpaved:4,sand:4,ground:4,grass:4,bare_rock:4,wood:4})[surface]||(kind==='track'?4:0)
     const stroke=hiking?1.05:({primary:1.65,secondary:1.5,tertiary:1.4,track:1.1,service:1.15})[kind]||1.3
-    const color=hiking?new T.Color('#ffae48'):new T.Color(['#a69e90','#98958e','#bcb7a9','#b7a383','#9f875f'][finish])
+    const metres=({primary:7.5,secondary:7,tertiary:6,track:3,service:3.6,residential:5})[kind]||4.5
+    const color=hiking?new T.Color('#ffae48'):new T.Color(['#a69e90','#777777','#bcb7a9','#b7a383','#9f875f'][finish])
     for(let k=2;k<points.length;k+=2){
       const x=(points[k-2]-west*1000)/cell,y=(points[k-1]-north*1000)/cell
       const dx=(points[k]-points[k-2])/cell,dy=(points[k+1]-points[k-1])/cell
@@ -37,6 +42,10 @@ function drape(mesh,lines,hiking){
         starts.push(...vertex(x+dx*t,y+dy*t))
         ends.push(...vertex(x+dx*u,y+dy*u))
         surfaces.push(finish)
+        widths.push(metres)
+        const length=cell*Math.hypot(dx,dy)
+        caps.push(portals.has(points[k-2]+50000*points[k-1])?t*length:100,
+                  portals.has(points[k]+50000*points[k+1])?(1-u)*length:100)
         styles.push(color.r,color.g,color.b,stroke)
       }
     }
@@ -44,7 +53,7 @@ function drape(mesh,lines,hiking){
   const geo=new T.InstancedBufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute([0,-1,0,1,-1,0,1,1,0,0,1,0],3))
   geo.setIndex([0,1,2,0,2,3])
-  for(const [name,data,size] of [['finish',surfaces,1],['startPoint',starts,3],['endPoint',ends,3],['styleInfo',styles,4]])
+  for(const [name,data,size] of [['cap',caps,2],['metres',widths,1],['finish',surfaces,1],['startPoint',starts,3],['endPoint',ends,3],['styleInfo',styles,4]])
     geo.setAttribute(name,new T.InstancedBufferAttribute(new Float32Array(data),size))
   geo.instanceCount=starts.length/3
   return geo
@@ -76,15 +85,15 @@ function lineLayer(hiking,grain,enhanced,casing=false){
     transparent:true,depthWrite:false,side:T.DoubleSide,
     uniforms:{enhanced,grain:{value:grain},viewport:{value:new T.Vector2()},},
     vertexShader:`
-
-
-    attribute float finish;
+    uniform bool enhanced;
+    attribute vec2 cap;
+    attribute float finish,metres;
     attribute vec3 startPoint,endPoint;
     attribute vec4 styleInfo;
     uniform vec2 viewport;
     varying vec4 style;
     varying vec3 sampleAt;
-    varying vec2 roadVector;
+    varying vec2 roadVector,trim;
     varying vec2 distancePx;
     varying float lengthPx;
     void main(){
@@ -95,15 +104,23 @@ function lineLayer(hiking,grain,enhanced,casing=false){
       dir/=max(lengthPx,.00001);
       float pixelsPerMetre=projectionMatrix[0][0]*viewport.x*.0005;
 
-      float pad=styleInfo.w*.5+.7+float(CASING)*.55;
+      trim=enhanced?cap*pixelsPerMetre:vec2(1000.);
+      style=styleInfo;
+      if(enhanced && IS_TRAIL==0){
+        // Project a horizontal cross-section of the road into screen pixels.
+        vec2 along=normalize(endPoint.xz-startPoint.xz);
+        vec4 crossRoad=projectionMatrix*modelViewMatrix*vec4(-along.y,0.,along.x,0.);
+        float projected=abs(dot(crossRoad.xy*viewport*.0005,vec2(-dir.y,dir.x)));
+        style.w=max(style.w,metres*mix(pixelsPerMetre,projected,.35));
+      }
+      float pad=style.w*.5+.7+float(CASING)*.55;
       vec2 shift=vec2(position.x*2.-1.,position.y)*pad;
       distancePx=vec2(lengthPx*position.x,0.)+shift;
       gl_Position=mix(a,b,position.x);
       gl_Position.xy+=(dir*shift.x+vec2(-dir.y,dir.x)*shift.y)*2./viewport;
       gl_Position.z-=clamp(.9/(projectionMatrix[0][0]*viewport.x),.00006,.012)*.012;
       // Keep the screen-space shoulders from sinking into the uphill face.
-      gl_Position.z-=min(4.,(IS_TRAIL==0?2.4:0.)/pixelsPerMetre)*.000008;
-      style=styleInfo;
+      gl_Position.z-=min(6.,(IS_TRAIL==0?max(2.4,style.w*.75):0.)/pixelsPerMetre)*.000008;
       sampleAt=vec3(startPoint.xz*1000.,finish);
       roadVector=(endPoint-startPoint).xz*1000.;
     }`,
@@ -113,10 +130,11 @@ function lineLayer(hiking,grain,enhanced,casing=false){
     uniform bool enhanced;
     varying vec4 style;
     varying vec3 sampleAt;
-    varying vec2 roadVector;
+    varying vec2 roadVector,trim;
     varying vec2 distancePx;
     varying float lengthPx;
     void main(){
+      if(distancePx.x< -trim.x || distancePx.x>lengthPx+trim.y)discard;
       float d=length(vec2(distancePx.x-clamp(distancePx.x,0.,lengthPx),distancePx.y));
       float radius=style.w*.5+float(CASING)*.55;
       float alpha=1.-smoothstep(radius-.42,radius+.43,d);
@@ -134,7 +152,7 @@ function lineLayer(hiking,grain,enhanced,casing=false){
           vec2 p=sampleAt.xy+roadVector*t;
           float wear=texture2D(grain,p/2400.).r-.5;
           float grit=texture2D(grain,p/450.).r-.5;
-          ink*=1.+(.36*wear+.24*grit)*(sampleAt.z>2.5?1.45:1.);
+          ink*=1.+(.46*wear+.32*grit)*(sampleAt.z>2.5?1.45:1.);
         }
       #endif
       gl_FragColor=vec4(ink,alpha);

@@ -16,6 +16,13 @@ function model({parts}){
 }
 
 export function structures(land,draw,done,grain){
+  // Pass nearby tunnel coordinates to the terrain shader. Restrict per-pixel
+  // bore tests to the small set of grid cells intersecting a tunnel mouth.
+  const mask=new T.BufferAttribute(new Uint8Array(land.geometry.attributes.position.count),1)
+  land.geometry.setAttribute('nearBore',mask)
+  const bores=Array.from({length:40},()=>new T.Vector4())
+  land.userData.bores={value:bores}
+  land.userData.boreCount={value:0}
   const group=new T.Group()
   group.scale.setScalar(.001)
   group.position.set(-22.5,0,-18)
@@ -107,6 +114,7 @@ export function structures(land,draw,done,grain){
     }
     group.add(new T.Mesh(junction,paving))
     const mouths=new T.InstancedMesh(model(arch),material,portals.length)
+    let count=0
     portals.forEach((portal,i)=>{
       const index=pair.indexOf(portal)
       if(index>=0){
@@ -117,8 +125,15 @@ export function structures(land,draw,done,grain){
       }
       const [x,z,angle]=portal
       const y=Math.abs(x-4172.44)<.1&&Math.abs(z-21124.49)<.1?44:ground(x,z)
+      if(count<bores.length){
+        bores[count++].set(x,z,Math.sin(angle),Math.cos(angle))
+        const k=Math.floor(x/50)+901*Math.floor(z/50)
+        for(let u=-1;u<=2;u++)for(let v=-1;v<=2;v++)mask.setX(k+u+v*901,1)
+      }
       mouths.setMatrixAt(i,new T.Matrix4().makeRotationY(angle).setPosition(x,y,z))
     })
+    mask.needsUpdate=true
+    group.userData.count=count
     group.add(mouths)
     land.add(group)
     draw()
@@ -129,6 +144,7 @@ export function structures(land,draw,done,grain){
     if(group.visible!==visible){
       for(const [i,original,graded] of cut)heights.setY(i,visible?graded:original)
       heights.needsUpdate=true
+      land.userData.boreCount.value=visible?group.userData.count:0
       group.visible=visible
     }
     return visible

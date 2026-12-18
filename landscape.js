@@ -45,7 +45,9 @@ vec3 landscape(vec3 base,vec3 p,float water,vec2 uv,float faceUp){
   vec2 pos=(offsetKm+vec2(uv.x,1.-uv.y)*extent)*1000.;
   vec3 cover=texture2D(habitat,vec2(pos.x/45000.,1.-pos.y/36000.)).rgb;
   float green=texture2D(vegetation,vec2(pos.x/45000.,1.-pos.y/36000.)).r;
-  float forest=cover.r*smoothstep(.28,.8,up)*smoothstep(.18,.54,green);
+  vec2 regionalUV=vec2(pos.x/45000.,1.-pos.y/36000.);
+  float greenness=mix(green,texture2D(vegetation,regionalUV,1.5).r,.45);
+  float forest=cover.r*smoothstep(.28,.78,up)*smoothstep(.15,.51,greenness);
   float stone=max(cover.g,1.-smoothstep(.35,.87,up));
   float broad=field(pos/34.);
   vec2 face=vec2(pos.x+.53*pos.y,pos.y*.7-pos.x*.31+p.y*1030.);
@@ -55,9 +57,9 @@ vec3 landscape(vec3 base,vec3 p,float water,vec2 uv,float faceUp){
   float value=dot(base,vec3(.2126,.7152,.0722));
   vec3 land=max(vec3(.005),mix(vec3(value),base,1.24));
   land*=vec3(1.045,1.055,1.025);
-  land=mix(land,land*vec3(.92,1.24,.79)+vec3(.009,.018,.003),forest);
+  land=mix(land,land*vec3(.82,.91,.87)+vec3(.002,.006,.004),forest);
   land*=clamp(1.+.20*broad+.23*field(face/1.3)+.20*field(face/.26)
-    +stone*(.54*layers+.36*cracks)+forest*.72*canopy,.44,1.64);
+    +stone*(.54*layers+.36*cracks)+forest*.22*canopy,.44,1.64);
   // Sample the exposed rock in vertical planes. Projecting a photo down
   // onto a near-vertical wall would stretch a single pixel across the face.
   float cliff=1.-smoothstep(.35,.86,up);
@@ -108,14 +110,19 @@ vec3 landscape(vec3 base,vec3 p,float water,vec2 uv,float faceUp){
     vec4 thicket=crownSample(turned.yx*.86+.31,(turn*shift).yx*.86,strength);
     surface=mix(surface,stand,smoothstep(-.16,.12,field(pos/63.)));
     surface=mix(surface,thicket,smoothstep(.04,.27,field(pos/113.)));
-    vec3 crowns=surface.rgb*mix(1.,.68+.62*surface.a,strength);
-    float edge=smoothstep(.18,.82,forest+.26*canopy);
-    float angle=clamp(1.+.38*n.x+.32*n.z,.42,1.38);
-    // Preserve the local satellite hue and brightness across stands.
-    vec3 palette=max(vec3(.012),mix(base,land,.35));
-    vec3 bed=palette*clamp(crowns/vec3(.105,.156,.073),vec3(.21),vec3(2.35));
-    bed*=angle*1.1;
-    land=mix(land,bed,edge*.95);
+    // Use the surrounding stand for colour. Limit bright rock and road
+    // pixels bleeding into the canopy, and light individual crowns separately.
+    vec3 standColour=texture2D(map,uv,1.6).rgb;
+    vec3 source=mix(standColour,base,.24);
+    vec3 weights=vec3(.2126,.7152,.0722);
+    float lum=dot(source,weights);
+    vec3 hue=clamp(source/max(.025,lum),vec3(.56,.88,.39),vec3(1.13,1.27,1.));
+    vec3 palette=mix(vec3(.79,1.12,.68),hue,.42)*(.028+.161*lum/(lum+.17));
+    float crown=dot(surface.rgb,weights)/.14;
+    float relief=mix(1.,.83+.33*surface.a,strength);
+    float shade=clamp(1.+.19*n.x+.16*n.z,.72,1.25);
+    vec3 bed=palette*shade*relief*clamp(.22+.78*crown,.29,1.72);
+    land=mix(land,bed,smoothstep(.08,.68,forest));
   }
   vec2 wave=mat2(.88,.475,-.475,.88)*pos;
   float t=clockWater;
@@ -162,15 +169,15 @@ function model(type){
     }
   }
   if(type===2){
-    add(new T.IcosahedronGeometry(.28).scale(.92,1.12,.9).translate(0,.26,0),0x547543)
-    add(new T.IcosahedronGeometry(.22).scale(.89,1.12,1).translate(.045,.46,0),0x72904e)
+    add(new T.IcosahedronGeometry(.28).scale(.92,1.12,.9).translate(0,.26,0),0x405637)
+    add(new T.IcosahedronGeometry(.22).scale(.89,1.12,1).translate(.045,.46,0),0x5c7049)
   }else{
     add(new T.CylinderGeometry(.014,.025,.75,4).translate(0,.25,0),type?0x755944:0xe2dccc)
     if(type){
       for(let j=0;j<3;j++)add(new T.ConeGeometry(.235-j*.045,.51,6).translate(0,.39+j*.16,0),[0x234c39,0x30583d,0x406849][j])
     }else{
-      add(new T.IcosahedronGeometry(.29).scale(1,1.12,.9).translate(.04,.56,0),0x648441)
-      add(new T.IcosahedronGeometry(.22).scale(.95,1.17,1).translate(-.06,.75,.03),0x86a44c)
+      add(new T.IcosahedronGeometry(.29).scale(1,1.12,.9).translate(.04,.56,0),0x4a6039)
+      add(new T.IcosahedronGeometry(.22).scale(.95,1.17,1).translate(-.06,.75,.03),0x718458)
     }
   }
   const geo=new T.BufferGeometry()

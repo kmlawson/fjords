@@ -1,9 +1,9 @@
-import {structures} from './structures.js?v=3'
+import {structures} from './structures.js?v=4'
 import {buildings} from './buildings.js?v=2'
-import {roads} from './roads.js?v=7'
+import {roads} from './roads.js?v=8'
 import {fleet} from './boats.js'
 import {labels} from './layers.js?v=4'
-import {surfaceGLSL,scenery,origin} from './landscape.js?v=8'
+import {surfaceGLSL,scenery,origin} from './landscape.js?v=10'
 import {contours,contourLabels} from './contours.js?v=3'
 import {sunlight} from './sunlight.js'
 import {keyboard} from './navigation.js?v=3'
@@ -153,13 +153,23 @@ async function start(){
   const applyContours=contours(draw,camera)
   const material=new T.MeshBasicMaterial({map,side:T.DoubleSide})
   material.onBeforeCompile=shader=>{
-    Object.assign(shader.uniforms,{shore:{value:shore},enhanced,fineRelief,grain:{value:grain}})
+    Object.assign(shader.uniforms,{bores:land.userData.bores,boreCount:land.userData.boreCount,shore:{value:shore},enhanced,fineRelief,grain:{value:grain}})
     // Use the continuous, terrain-checked shoreline in both modes.
-    shader.vertexShader='varying vec3 terrainPoint;\n'+shader.vertexShader.replace(
-      '#include <begin_vertex>', '#include <begin_vertex>\nterrainPoint=position;')
-    shader.fragmentShader='varying vec3 terrainPoint; uniform sampler2D shore, fineRelief, grain; uniform bool enhanced;\n'+shader.fragmentShader.replace(
+    shader.vertexShader='attribute float nearBore; varying float testBore; varying vec3 terrainPoint;\n'+shader.vertexShader.replace(
+      '#include <begin_vertex>', '#include <begin_vertex>\nterrainPoint=position; testBore=nearBore;')
+    shader.fragmentShader='uniform vec4 bores[40]; uniform int boreCount; varying float testBore; varying vec3 terrainPoint; uniform sampler2D shore, fineRelief, grain; uniform bool enhanced;\n'+shader.fragmentShader.replace(
       '#include <map_fragment>', `
       #include <map_fragment>
+      if(testBore>.5 && boreCount>0){
+        vec2 metres=terrainPoint.xz*1000.+vec2(22500.,18000.);
+        for(int i=0;i<boreCount;i++){
+          vec4 bore=bores[i];
+          vec2 delta=metres-bore.xy;
+          float along=dot(delta,bore.zw);
+          float side=dot(delta,vec2(bore.w,-bore.z));
+          if(along>=-4.99 && along<.98 && abs(side)<4.39)discard;
+        }
+      }
       vec2 size=vec2(textureSize(shore,0));
       vec2 uvShore=(vMapUv*(size-1.)+.5)/size;
       float coverage=texture2D(shore,uvShore).r;
