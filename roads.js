@@ -187,6 +187,10 @@ export function roads(scene,draw,done,grain,enhanced,camera,controls){
           const response=await fetch('./'+id+'.json?v=2')
           if(!response.ok)throw Error(response.status)
           const data=await response.json()
+          if(hiking){
+            const valley=await fetch('./ross-paths.json')
+            if(valley.ok)data.push(...await valley.json())
+          }
           state.data=hiking?data:data.lines
           if(!hiking)state.cleared=clearance(data.lines)
         }catch(err){
@@ -206,7 +210,7 @@ export function roads(scene,draw,done,grain,enhanced,camera,controls){
     paint.uniforms.roadRegion.value.w=0
     for(const {line,edge,toggle,hiking,data,cache} of layers){
       line.visible=!!data&&toggle.checked
-      if(!hiking)document.querySelector('#osm').hidden=!line.visible
+      document.querySelector('#osm').hidden=!layers.some(l=>l.toggle.checked&&l.data)
       if(edge)edge.visible=line.visible&&enhanced.value
       if(!line.visible)continue
       const useDeck=bridge&&!hiking

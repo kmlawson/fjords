@@ -126,6 +126,11 @@ vec3 landscape(vec3 base,vec3 p,float water,vec2 uv,float faceUp){
     vec3 bed=palette*shade*relief*clamp(.22+.78*crown,.29,1.72);
     land=mix(land,bed,smoothstep(.08,.68,forest));
   }
+  vec2 debris=(pos-vec2(18754.,21411.))/vec2(207.,91.);
+  if(dot(debris,debris)<1.8){
+    float rubble=1.-smoothstep(.36,1.04,length(debris)+.29*field(pos/31.)+.16*canopy);
+    land=mix(land,vec3(.082,.078,.062)*(.98+.55*canopy+.36*field(pos/.33)),rubble*.71);
+  }
   vec2 wave=mat2(.88,.475,-.475,.88)*pos;
   float t=clockWater;
   float wind=field((wave+vec2(1.4,.42)*t)/vec2(260.,65.))+.55*field(wave/vec2(110.,22.));

@@ -1,11 +1,11 @@
-import {summits} from './summit.js'
+import {summits} from './summit.js?v=2'
 import {traffic} from './traffic.js?v=2'
 import {structures} from './structures.js?v=6'
 import {buildings} from './buildings.js?v=7'
-import {roads} from './roads.js?v=13'
+import {roads} from './roads.js?v=14'
 import {fleet} from './boats.js?v=3'
 import {labels} from './layers.js?v=6'
-import {surfaceGLSL,scenery,origin} from './landscape.js?v=15'
+import {surfaceGLSL,scenery,origin} from './landscape.js?v=16'
 import {contours,contourLabels} from './contours.js?v=3'
 import {sunlight} from './sunlight.js?v=2'
 import {keyboard} from './navigation.js?v=5'
@@ -604,7 +604,7 @@ async function start(){
     draw()
   }
   const architecture={
-    farms:[3800,23200,880],tractor:[3605,23165,106],forsandkirke:[3836,23325,88],hengjanefossen:[11905,12805,155],kjeragfossen:[32210,9430,1920],stream:[9051,14904,88],
+    ross:[18823,21419,93],rossdalen:[18010,21420,4300],farms:[3800,23200,880],tractor:[3605,23165,106],forsandkirke:[3836,23325,88],hengjanefossen:[11905,12805,155],kjeragfossen:[32210,9430,1920],stream:[9051,14904,88],
     songesand:[17303,10964,323],basecamp:[6527,13430,107],parking:[6531,13377,310],hytte:[6541,13525,110],
     lookout:[36302,8374,81],dirdal:[8786,31783,92],wharf:[8186,30812,132],
     frafjord:[14128,30510,210],marina:[14076,29876,115],village:[36148,7411,281],
@@ -612,13 +612,17 @@ async function start(){
     steelworks:[805,10023,390],hotel:[1074,10012,105],lodge:[36130,7454,156],
     chapel:[36995,7085,87],lauvvik:[1332,23944,134],'oanes-quay':[2513,22722,128]
   }
+  if(view==='rossdalen'||view==='ross'){
+    $('#trails').checked=true
+    $('#trails').onchange()
+  }
   if(Object.hasOwn(architecture,view)){
     const [x,z,span]=architecture[view]
     const u=x/50,v=z/50,k=Math.floor(v)*901+Math.floor(u),a=u%1,b=v%1
     const y=(h[k]+a*(h[k+1]-h[k])+b*(h[k+901]-h[k])+Math.max(0,a+b-1)*(h[k]-h[k+1]-h[k+901]+h[k+902]))/1000
     controls.target.set(x/1000-22.5,y+.005,z/1000-18)
     if(view==="kjeragfossen")controls.target.y=.48
-    const angles={church:[-48,32,75],forsandkirke:[-75,34,-65],hengjanefossen:[48,33,87],stream:[90,22,-18],kjeragfossen:[-24,74,-92],songesand:[-12,37,93],basecamp:[54,39,83],parking:[10,125,37],hytte:[58,43,87],switchbacks:[16,75,-80],lookout:[-24,47,-90],dirdal:[-12,54,-90],wharf:[-36,31,-93],frafjord:[-89,90,-15],marina:[95,43,-23],village:[94,52,-23]}
+    const angles={ross:[95,34,12],rossdalen:[0,110,40],church:[-48,32,75],forsandkirke:[-75,34,-65],hengjanefossen:[48,33,87],stream:[90,22,-18],kjeragfossen:[-24,74,-92],songesand:[-12,37,93],basecamp:[54,39,83],parking:[10,125,37],hytte:[58,43,87],switchbacks:[16,75,-80],lookout:[-24,47,-90],dirdal:[-12,54,-90],wharf:[-36,31,-93],frafjord:[-89,90,-15],marina:[95,43,-23],village:[94,52,-23]}
     camera.position.copy(controls.target).add(new T.Vector3(...(angles[view]||[-46,58,80])))
     camera.zoom=Math.min(controls.maxZoom,camera.right*2000/Math.max(span,span*.61*innerWidth/innerHeight))
     camera.updateProjectionMatrix()

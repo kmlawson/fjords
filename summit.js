@@ -1,3 +1,4 @@
+import {scree} from './ross.js'
 import tractors from './fields.js'
 import * as T from './vendor/three.module.min.js'
 
@@ -300,6 +301,7 @@ function sampler(mesh){
 
 export function summits(scene,land,camera,time){
   const region=group(scene,-22.5,0,-18),height=sampler(land)
+  const rocks=scree(region,height)
   const machines=tractors.map(([x,z,angle],i)=>{
     const tractor=group(region,x,height(x,z)+.07,z)
     tractor.rotation.order='YXZ'
@@ -339,6 +341,7 @@ export function summits(scene,land,camera,time){
   return (patch,on)=>{
     const span=2000*camera.right/camera.zoom
     for(const machine of machines)machine.visible=span<1400
+    rocks.visible=span<2700
     region.visible=on&&!patch&&span<4800
     region.scale.set(.001,.001*land.scale.y,.001)
     for(const item of Object.values(cache))item.g.visible=false
