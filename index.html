@@ -28,8 +28,12 @@ a{color:inherit}
 @media(max-aspect-ratio:4/5){nav{top:auto;bottom:15%;flex-direction:row;right:50%;transform:translateX(50%)}}
 #preview{position:fixed;inset:0;margin:auto;width:80vw;height:60vh;object-fit:contain;pointer-events:none}
 #message button{pointer-events:auto}
+#places{position:fixed;top:calc(4% + clamp(68px,6vw,98px));left:4%}
+#places button{font-size:13px;padding:0 10px}
+[hidden]{display:none}
 </style>
 <header><div><small>Rogaland · 59° N</small><h1>Lysefjorden</h1></div><button id="lang">Norsk</button></header>
+<div id="places"><button data-site="preikestolen">Preikestolen · 1 m</button> <button data-site="kjerag">Kjerag · 1 m</button><button id="back" hidden>← Lysefjorden</button></div>
 <img id="preview" src="./land.webp" alt="Lysefjorden">
 <div id="message">Loading 3D…</div>
 <nav><button id="plus">+</button><button id="minus">−</button><button id="home">↺</button></nav>
@@ -41,6 +45,7 @@ a{color:inherit}
 <button id="info"></button>
 </footer>
 <dialog><b id="model"></b>
+<p>1 m · © <a href="https://www.kartverket.no/api-og-data/terrengdata">Kartverket</a> · Nasjonal høydemodell DTM, 2026</p>
 <p>Terrain produced using <a href="https://doi.org/10.5270/ESA-c5d3d65">Copernicus WorldDEM-30</a> © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p>
 <p>Land cover adapted from <a href="https://doi.org/10.5281/zenodo.7254221">ESA WorldCover 2021</a> v200 © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
 <form method=dialog><button id="close"></button></form></dialog>
@@ -51,6 +56,6 @@ window.showFallback=function(){
   message.innerHTML='<button onclick="location.reload()">Retry 3D · Prøv igjen</button>'
 }
 setTimeout(window.showFallback,15000)
-import('./map.js?v=3').catch(function(error){console.error(error);window.showFallback()})
+import('./map.js?v=4').catch(function(error){console.error(error);window.showFallback()})
 </script>
 </html>

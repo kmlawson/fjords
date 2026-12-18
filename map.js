@@ -83,10 +83,77 @@ async function start(){
   $('#message').remove()
   $('input').oninput=e=>{
     land.scale.y=Number(e.target.value)
+    if(patch){
+      const delta=controls.target.y*(land.scale.y/patch.scale.y-1)
+      controls.target.y+=delta
+      camera.position.y+=delta
+      patch.scale.y=land.scale.y
+      controls.update()
+    }
     $('output').value=land.scale.y+'×'
     draw()
   }
-  $('#home').onclick=()=>controls.reset()
+  // Close-ups use local kilometre coordinates, with one vertex per metre.
+  let patch
+  const buttons=[...document.querySelectorAll('[data-site]')]
+  function overview(){
+    if(patch){
+      scene.remove(patch)
+      patch.geometry.dispose()
+      patch.material.map.dispose()
+      patch.material.dispose()
+      patch=null
+    }
+    land.visible=true
+    buttons.forEach(b=>b.hidden=false)
+    $('#back').hidden=true
+    controls.maxZoom=32
+    controls.reset()
+    draw()
+  }
+  $('#back').onclick=overview
+  $('#home').onclick=overview
+  for(const button of buttons)button.onclick=async()=>{
+    buttons.forEach(b=>b.disabled=true)
+    const label=button.textContent
+    button.textContent='…'
+    try{
+      const path='./detail/'+button.dataset.site
+      const [bytes,texture]=await Promise.all([
+        fetch(path+'.bin').then(r=>r.arrayBuffer()),
+        new T.TextureLoader().loadAsync(path+'.webp')
+      ])
+      const heights=new Uint16Array(bytes)
+      if(heights.length!==1001*1001)throw Error('Invalid 1 m tile')
+      const surface=new T.PlaneGeometry(1,1,1000,1000)
+      surface.rotateX(-Math.PI/2)
+      for(let i=0;i<heights.length;i++)surface.attributes.position.setY(i,heights[i]/20000)
+      texture.colorSpace=T.SRGBColorSpace
+      texture.anisotropy=4
+      patch=new T.Mesh(surface,new T.MeshBasicMaterial({map:texture,side:T.DoubleSide}))
+      scene.add(patch)
+      land.visible=false
+      buttons.forEach(b=>b.hidden=true)
+      $('#back').hidden=false
+      const preik=button.dataset.site==='preikestolen'
+      $('input').value=1
+      $('input').dispatchEvent(new Event('input'))
+      controls.target.set(0,preik ? .36 : .72,0)
+      camera.position.copy(controls.target).add(preik?new T.Vector3(45,75,50):new T.Vector3(-45,85,-45))
+      controls.maxZoom=600
+      camera.zoom=(camera.right-camera.left)/Math.max(1.65,2.04*innerWidth/innerHeight)
+      camera.updateProjectionMatrix()
+      controls.update()
+      draw()
+    }catch(error){
+      console.error(error)
+      overview()
+      alert('Unable to load 1 m terrain · Kunne ikke laste terrenget')
+    }finally{
+      button.textContent=label
+      buttons.forEach(b=>b.disabled=false)
+    }
+  }
   for(const [id,factor] of [['plus',1.5],['minus',1/1.5]]){
     $('#'+id).onclick=()=>{
       camera.zoom=T.MathUtils.clamp(camera.zoom*factor,controls.minZoom,controls.maxZoom)
