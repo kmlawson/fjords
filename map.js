@@ -295,7 +295,7 @@ async function start(){
       $('#enhancement').hidden=true
       land.visible=false
       buttons.forEach(b=>b.hidden=true)
-      $('#back').textContent='← Lysefjorden  /  '+label
+      $('#back').textContent='← Lysefjord  /  '+label
       $('#back').hidden=false
       const url=new URL(location.href)
       url.searchParams.set('view',button.dataset.site)

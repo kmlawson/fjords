@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
-<title>Lysefjorden · Rogaland</title>
+<title>Lysefjord · Rogaland</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}
@@ -49,9 +49,9 @@ section{max-height:calc(90dvh - 60px);overflow:auto}
 #tip{display:none;background:#193e39;color:white;border-radius:12px;padding:10px;font-size:13px}
 #enhancement:hover #tip,#enhancement:focus-within #tip{display:block}
 </style>
-<header><div><small>Rogaland · 59° N</small><h1>Lysefjorden</h1></div><button id="lang">Norsk</button></header>
-<div id="places"><button data-site="preikestolen">Preikestolen · 1 m</button> <button data-site="kjerag">Kjerag · 1 m</button><button id="back" hidden>← Lysefjorden</button></div>
-<img id="preview" src="./land.webp?v=4" alt="Lysefjorden">
+<header><div><small>Rogaland · 59° N</small><h1>Lysefjord</h1></div><button id="lang">Norsk</button></header>
+<div id="places"><button data-site="preikestolen">Preikestolen · 1 m</button> <button data-site="kjerag">Kjerag · 1 m</button><button id="back" hidden>← Lysefjord</button></div>
+<img id="preview" src="./land.webp?v=4" alt="Lysefjord">
 <div id="message">Loading 3D…</div>
 <nav><button id="plus">+</button><button id="minus">−</button><button id="home">↺</button></nav>
 <footer>
@@ -82,6 +82,6 @@ window.showFallback=function(){
   message.innerHTML='<button onclick="location.reload()">Retry 3D · Prøv igjen</button>'
 }
 setTimeout(window.showFallback,15000)
-import('./map.js?v=12').catch(function(error){console.error(error);window.showFallback()})
+import('./map.js?v=13').catch(function(error){console.error(error);window.showFallback()})
 </script>
 </html>
