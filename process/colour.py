@@ -44,10 +44,11 @@ overview=shade(rgb.resize(size),z,12.5,.55)
 overview.save('surface.webp',quality=85)
 overview.paste((37,85,108),(0,0,*size),Image.open('shore.png').resize(size))
 overview.resize((900,720)).save('land.webp',quality=82)
-for name,x,y in [('preikestolen',337900,6541400),('kjerag',361400,6545700)]:
+for name,x,y in [('preikestolen',337900,6541400),('kjerag',361000,6546100)]:
+    w=1801 if name=="kjerag" else 1001
     u,v=(x-329000)/10,(6556000-y-1000)/10
-    tile=rgb.resize((1001,1001),Image.Resampling.BICUBIC,(u-.05,v-.05,u+100.05,v+100.05))
-    z=np.fromfile('detail/'+name+'.bin','<u2').reshape(1001,1001).astype('f')/20
+    tile=rgb.resize((w,1001),Image.Resampling.BICUBIC,(u-.05,v-.05,u+(w-1)/10+.05,v+100.05))
+    z=np.fromfile('detail/'+name+'.bin','<u2').reshape(1001,w).astype('f')/20
     tile=shade(tile,z,1,.64)
-    tile.paste((37,85,108),(0,0,1001,1001),Image.fromarray(z<.5))
+    tile.paste((37,85,108),(0,0,w,1001),Image.fromarray(z<.5))
     tile.save('detail/'+name+'.webp',quality=94)

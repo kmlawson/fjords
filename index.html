@@ -31,6 +31,7 @@ progress{accent-color:#24594d;width:105px;margin-left:10px}
 #preview{position:fixed;inset:0;margin:auto;width:80vw;height:60vh;object-fit:contain;pointer-events:none}
 #message button{pointer-events:auto}
 #places{position:fixed;top:calc(4% + clamp(68px,6vw,98px));left:4%}
+#summitViews{margin-top:5px}
 #places button{font-size:13px;padding:0 10px}
 [hidden]{display:none}
  .locator{position:fixed;transform:translate(-50%,-50%);width:var(--size);height:var(--size);border:3px solid #ffcb55;border-radius:5px;background:#ffbb3326;box-shadow:0 0 0 2px #50321d99,0 0 0 8px #ffcb5533;font-size:0;pointer-events:none}
@@ -96,9 +97,9 @@ header>div:first-child{text-shadow:0 0 5px #fffef7,0 0 12px #fffef7,0 0 20px #ff
 <label id="spacing"><svg width="16" height="10" aria-hidden="true"><path d="M2 2L8 8 14 2" stroke="currentColor" stroke-width="2" fill="none"/></svg>
 <select id="interval"><option value="10">10 m</option><option value="20">20 m</option><option value="25">25 m</option><option value="50">50 m</option><option value="100" selected>100 m</option><option value="200">200 m</option></select></label>
 </div><button id="lang">Norsk</button></header>
-<div id="places"><button data-site="preikestolen">Preikestolen · 1 m</button> <button data-site="kjerag">Kjerag · 1 m</button><button id="back" hidden>← Lysefjord</button></div>
+<div id="places"><button data-site="preikestolen">Preikestolen · 1 m</button> <button data-site="kjerag">Kjerag · 1 m</button><button id="back" hidden>← Lysefjord</button><div id="summitViews" hidden><button data-scene="bolt">Kjeragbolten</button> <button data-scene="jump" id="jumpView"></button> <button data-scene="falls" id="fallView"></button><button data-scene="picnic" id="picnicView"></button></div></div>
 <img id="preview" src="./land.webp?v=4" alt="Lysefjord">
-<div id="message"></div><label id="loading"><span id="loadingLabel">Loading…</span><progress value="0" max="15"></progress></label>
+<div id="message"></div><label id="loading"><span id="loadingLabel">Loading…</span><progress value="0" max="16"></progress></label>
 <nav><button id="plus">+</button><button id="minus">−</button><button id="leftTurn" aria-keyshortcuts="Q">↶</button><button id="rightTurn" aria-keyshortcuts="E">↷</button><button id="home"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M2 9L10 2L18 9M4 8V18H8V12H12V18H16V8"/></svg></button><button id="sun" aria-controls="sunFields" aria-expanded="false" title="Time and sunlight"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></svg></button></nav>
 <section id="sunFields" hidden>
 <div class="timeRow"><b id="sunTitle"></b><button id="offSun">Off</button></div>
@@ -128,7 +129,7 @@ header>div:first-child{text-shadow:0 0 5px #fffef7,0 0 12px #fffef7,0 0 20px #ff
 <p><a href="./buildings.json" download>Buildings · simplified footprints</a> · <a href="./ferries.js" download>Ferry routes</a> · <a href="./portals.json" download>Tunnel entrances</a> · <a href="./roads.json" download>Roads · © OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · 18 Dec 2026</p>
 <p>© Kartverket · <a href="https://ws.geonorge.no/stedsnavn/v1/">SSR</a> · <a href="https://kartkatalog.geonorge.no/no/metadata/d1422d17-6d95-4ef1-96ab-8af31744dd63">Turrutebasen</a> · 18 Dec 2026 · Clipped and reprojected · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 <p><a href="https://github.com/kmlawson/fjords/blob/main/building-references.md">Building photos and model notes</a></p>
-<p>Roof details, Frafjord quay edges, cars, road markings, tunnel geometry and vessel movements are illustrative. Lysebotn quay, ferry routes and roads derived from OpenStreetMap.</p>
+<p>Visitors, waterfall paths and flow, roof details, Frafjord quay edges, cars, road markings, tunnel geometry and vessel movements are illustrative. Lysebotn quay, ferry routes and roads derived from OpenStreetMap.</p>
 <p>Contains modified Copernicus Sentinel data (2025) · Sentinel-2, 17 August 2025 · 10 m</p><p>1 m · © <a href="https://www.kartverket.no/api-og-data/terrengdata">Kartverket</a> · Nasjonal høydemodell DTM, 2026</p>
 <p>Terrain produced using <a href="https://doi.org/10.5270/ESA-c5d3d65">Copernicus WorldDEM-30</a> © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p>
 <p>Land cover adapted from <a href="https://doi.org/10.5281/zenodo.7254221">ESA WorldCover 2021</a> v200 © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
@@ -141,6 +142,6 @@ window.showFallback=function(){
   message.innerHTML='<button onclick="location.reload()">Retry 3D · Prøv igjen</button>'
 }
 setTimeout(window.showFallback,15000)
-import('./map.js?v=42').catch(function(error){console.error(error);window.showFallback()})
+import('./map.js?v=43').catch(function(error){console.error(error);window.showFallback()})
 </script>
 </html>

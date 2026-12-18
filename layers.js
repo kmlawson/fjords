@@ -1,20 +1,20 @@
 import * as T from './vendor/three.module.min.js'
-import {origin} from './landscape.js'
+import {origin} from './landscape.js?v=15'
 
 // Kartverket SSR representative points in metres from the regional NW corner.
 const places={
-  Preikestolen:[9382,14033], Kjerag:[32096,11126], Lysebotn:[36138,7405],
+  Preikestolen:[9382,14033], Kjerag:[32837,9430], Lysebotn:[36138,7405],
   Jørpeland:[1135,9680], Flørli:[23212,11553], Røssdalen:[18291,21711], Forsand:[4230,23106],
   Dirdal:[8301,30998], Frafjord:[15573,30298], Helle:[6591,27693],
   Lauvvik:[1375,24186], Høle:[-1308,23724],
   Songesand:[17319,10934], Kjeragbolten:[32881,9702], Øygardsstølen:[36394,8501],
   Hatten:[5711,16932], Jenafjell:[39034,5772], Bratteli:[13861,10892],
   Håheller:[28372,8765], Oanes:[2442,22797], Høllesli:[3955,19449],
-  Fossmork:[12728,15359], Kallali:[21359,12104]
+  Fossmork:[12728,15359], Kallali:[21359,12104],mountain:[32096,11126]
 }
 // View from the water or valley entrance. X east, Z south, span in km.
 const angles={
-  Preikestolen:[.14, .53,1,3.1],Kjerag:[-.12,.47,-1,5.4,-.55,-.38],Lysebotn:[-1,.61,.28,2.3],
+  Preikestolen:[.14, .53,1,3.1],Kjerag:[-.23,.55,-1,2.85,.15,-.12],mountain:[-.2,.62,-1,4.4,-.75,-.18],Lysebotn:[-1,.61,.28,2.3],
   Jørpeland:[-.95,.86,.34,3.6],Flørli:[-.2,.62,-1,2.4],Røssdalen:[-1,.84,.15,4],
   Forsand:[-1,.68,-.36,3],Dirdal:[-.6,.7,-1,3],Frafjord:[-1,.63,.1,3.2],
   Helle:[-.45,.65,1,2.6],Lauvvik:[.8,.7,-1,2.2],Høle:[-1,.9,.18,4],
@@ -31,7 +31,7 @@ export function labels(camera,focus){
     el.tabIndex=0
     el.setAttribute('role','button')
     const point=new T.Vector3()
-    el.onclick=()=>focus(point,angles[name])
+    el.onclick=()=>focus(point,angles[name],name)
     el.onkeydown=e=>{
       if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}
     }
@@ -40,7 +40,7 @@ export function labels(camera,focus){
       el.textContent+=' · 1.3 km'
     }
     layer.append(el)
-    return {el,coords,point}
+    return {el,coords,point,name}
   })
   return (mesh,visible)=>{
     layer.hidden=!visible
@@ -52,9 +52,15 @@ export function labels(camera,focus){
     const point=new T.Vector3()
     const small=innerWidth<600
     camera.updateMatrixWorld()
-    for(const [i,{el,coords,point:anchor}] of tags.entries()){
+    for(const [i,{el,coords,point:anchor,name}] of tags.entries()){
       el.hidden=true
-      if(width>1&&i>=(small?5:8)&&camera.zoom<(i<13?(small?1.65:1.2):2))continue
+      if(height===1&&camera.zoom>400)continue
+      if(name==='Kjerag')el.textContent=camera.zoom>12?'Nesatindane':'Kjerag'
+      if(name==='mountain'){
+        if(camera.zoom<=12)continue
+        el.textContent=document.documentElement.lang==='nb'?'Kjerag · fjell':'Kjerag · mountain'
+      }
+      if(height>1&&i>=(small?5:8)&&camera.zoom<(i<13?(small?1.65:1.2):2))continue
       const beyond=coords[0]<0
       const x=Math.max(0,coords[0])/1000-west,y=coords[1]/1000-north
       if(x<0||y<0||x>=width||y>=height)continue

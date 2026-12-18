@@ -1,6 +1,6 @@
 import {parking} from './basecamp.js'
 import * as T from './vendor/three.module.min.js'
-import {origin} from './landscape.js'
+import {origin} from './landscape.js?v=15'
 
 // A moving, metre-scaled road texture. Stroke each path as a whole so joins
 // and terrain subdivisions cannot leave end caps across the pavement.

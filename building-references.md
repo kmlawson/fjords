@@ -1,6 +1,6 @@
 # Buildings around Lysefjord
 
-The map uses 178 selected [OpenStreetMap](https://www.openstreetmap.org/copyright) outlines. The [catalogue](process/landmarks.py) groups the source way IDs by architectural style. Heights, roof pitches, window spacing and finishes are visual estimates. The links below lead to the original photographs. No photo textures are distributed with the map.
+The map uses 180 selected [OpenStreetMap](https://www.openstreetmap.org/copyright) outlines. The [catalogue](process/landmarks.py) groups the source way IDs by architectural style. Heights, roof pitches, window spacing and finishes are visual estimates. The links below lead to the original photographs. No photo textures are distributed with the map.
 
 ## Lysebotn
 
@@ -28,3 +28,8 @@ The map uses 178 selected [OpenStreetMap](https://www.openstreetmap.org/copyrigh
 * [Frafjord marina](https://kmlawson.github.io/fjords/?view=marina) and [southern boathouses](https://kmlawson.github.io/fjords/?view=frafjord) — red tile roofs and coloured trim follow the marina photographs. The southern finishes and both quay edges are illustrative.
 * [Preikestolen basecamp](https://kmlawson.github.io/fjords/?view=basecamp) — the folded roof and entrance, [turf-roofed cabins](https://kmlawson.github.io/fjords/?view=hytte) and [parking](https://kmlawson.github.io/fjords/?view=parking) use supplied photographs and mapped building and road positions. Parking boundaries, spaces and occupancy are illustrative.
 * [Songesand](https://kmlawson.github.io/fjords/?view=songesand) — white houses, red timber, pale boathouse roof and outbuilding finishes estimated from the supplied fjord view.
+
+## Churches from supplied photographs
+
+- [Forsand kyrkje](https://kmlawson.github.io/fjords/?view=forsandkirke) uses the white timber nave, square tower, glazed link and modern hall visible in the four supplied views.
+- [Jørpeland kirke](https://kmlawson.github.io/fjords/?view=church) uses the stepped concrete roofline, high window bands and detached bell tower visible in the two supplied views.

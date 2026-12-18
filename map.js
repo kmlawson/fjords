@@ -1,10 +1,11 @@
+import {summits} from './summit.js'
 import {traffic} from './traffic.js?v=2'
 import {structures} from './structures.js?v=6'
-import {buildings} from './buildings.js?v=6'
-import {roads} from './roads.js?v=12'
+import {buildings} from './buildings.js?v=7'
+import {roads} from './roads.js?v=13'
 import {fleet} from './boats.js?v=3'
-import {labels} from './layers.js?v=5'
-import {surfaceGLSL,scenery,origin} from './landscape.js?v=13'
+import {labels} from './layers.js?v=6'
+import {surfaceGLSL,scenery,origin} from './landscape.js?v=15'
 import {contours,contourLabels} from './contours.js?v=3'
 import {sunlight} from './sunlight.js?v=2'
 import {keyboard} from './navigation.js?v=5'
@@ -21,10 +22,11 @@ function translate(nb){
     buildingLabel:['Buildings · estimated heights','Bygninger · anslåtte høyder'],
     roadLabel:['Roads','Veier'],
     placeLabel:['Place names','Stedsnavn'],trailLabel:['Walking paths','Turstier'],
-    motionLabel:['Water, boats and traffic','Vann, båter og trafikk'],
+    motionLabel:['Water, boats, traffic and visitors','Vann, båter, trafikk og besøkende'],
     treeLabel:['Forest canopy and trees','Skogdekke og trær'],
     tip:['Switch off enhanced surfaces and 10 m relief shading. Shorelines stay smooth. Trees, rock textures, boats and ripples are illustrative. Water colour does not measure depth.',
       'Slå av detaljert tekstur og 10 m skyggerelieff. Strandlinjene forblir glatte. Trær, steinteksturer, båter og krusninger er illustrasjoner. Vannfargen viser ikke dybde.'],
+    picnicView:['Picnic','Piknik'],jumpView:['BASE jumpers','BASE-hoppere'],fallView:['Waterfall','Foss'],
     sunTitle:['Clear sky sunlight','Sollys ved klarvær'],dateTitle:['Date','Dato'],timeTitle:['Time in Norway','Norsk tid'],
     trueScale:['1× True scale','1× Naturlig'],relief:['2× Suggested','2× Anbefalt'],
     vertical:['Vertical exaggeration','Høydeoverdrivelse'],close:['Close','Lukk'],
@@ -131,6 +133,7 @@ async function start(){
   const slopes=fallback(128,255,128)
   const vegetation=fallback(135,135,135)
   const quay=fallback(0,0,0)
+  const fields=fallback(0,0,0)
   const habitat=fallback(0,0,160)
   const enhanced={value:!$('#plain').checked}
   const fineRelief=fallback(128,128,128)
@@ -149,8 +152,10 @@ async function start(){
   grain.needsUpdate=true
   const roadLayer=roads(scene,draw,done,grain,enhanced,camera,controls)
   const drawBuildings=buildings(scene,draw,done,roadLayer.paint)
-  const drawLabels=labels(camera,(point,[east,up,south,span,offsetZ=0,offsetY=0])=>{
+  const drawLabels=labels(camera,(point,[east,up,south,span,offsetZ=0,offsetY=0],name)=>{
     if(!controls.enabled)return
+    if(patch&&name==='Kjeragbolten'){visit("bolt");return}
+    if(patch&&name==='Preikestolen'){visit("picnic");return}
     following=null
     panel.open=false
     controls.target.copy(point)
@@ -296,7 +301,7 @@ async function start(){
   }
   function applyLandscape(shader,mesh,regional){
     const {width,height}=mesh.geometry.parameters
-    Object.assign(shader.uniforms,roadLayer.uniforms,{clockWater,canopyMap,slopes,vegetation,wooded,exposure:regional?fineRelief:{value:mesh.userData.exposure},habitat,enhanced,grain:{value:grain},extent:{value:new T.Vector2(width,height)},offsetKm:{value:new T.Vector2(...origin(mesh))}})
+    Object.assign(shader.uniforms,roadLayer.uniforms,{clockWater,canopyMap,slopes,vegetation,wooded,exposure:regional?fineRelief:{value:mesh.userData.exposure},fields,habitat,enhanced,grain:{value:grain},extent:{value:new T.Vector2(width,height)},offsetKm:{value:new T.Vector2(...origin(mesh))}})
     if(!regional){
       shader.vertexShader='varying vec3 terrainPoint;\n'+shader.vertexShader.replace(
         '#include <begin_vertex>', '#include <begin_vertex>\nterrainPoint=position;')
@@ -313,6 +318,7 @@ async function start(){
       ${regional?'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.245,.218),landing*.55);':''}
       #include <color_fragment>`)
   }
+  const summit=summits(scene,land,camera,clockWater)
   const cars=traffic(scene,land)
   function drive(dt){
     cars(!patch&&enhanced.value&&camera.zoom>14&&roadLayer.lines,dt)
@@ -330,6 +336,7 @@ async function start(){
     const dt=Math.min(elapsed/1000,.12)
     drive(dt)
     clockWater.value+=dt
+    summit(patch,enhanced.value)
     boats(!patch,dt)
     if(following&&!patch){
       camera.position.sub(controls.target).add(following.position)
@@ -342,6 +349,7 @@ async function start(){
   requestAnimationFrame(animate)
   function draw(){
     drive(0)
+    summit(patch,enhanced.value)
     boats(moving()&&!patch,0)
     roadLayer.update(patch||land,showStructures(!patch&&enhanced.value&&$('#roads').checked))
     drawBuildings(patch||land,enhanced.value)
@@ -369,7 +377,7 @@ async function start(){
   addEventListener('resize',resize)
   resize()
   // The shoreline and water shader work even if a land texture is unavailable.
-  const optional={'lysebotn-shore.png':quay,'habitat.png':habitat,'normals.webp':slopes,'vegetation.webp':vegetation,
+  const optional={'fields.png':fields,'lysebotn-shore.png':quay,'habitat.png':habitat,'normals.webp':slopes,'vegetation.webp':vegetation,
     'canopy.webp':canopyMap,'relief.webp':fineRelief}
   for(const [name,uniform] of Object.entries(optional)){
     new T.TextureLoader().loadAsync('./'+name+(name==='canopy.webp'?'?v=3':'')).then(tex=>{
@@ -453,6 +461,7 @@ async function start(){
     land.visible=true
     buttons.forEach(b=>b.hidden=false)
     $('#back').hidden=true
+    $('#summitViews').hidden=true
     controls.maxZoom=820
     controls.reset()
     share()
@@ -471,14 +480,15 @@ async function start(){
     try{
       const path='./detail/'+button.dataset.site
       const [bytes,texture,exposure]=await Promise.all([
-        fetch(path+'.bin').then(r=>r.arrayBuffer()),
-        new T.TextureLoader().loadAsync(path+'.webp?v=3'),
-        new T.TextureLoader().loadAsync(path+'-exposure.webp'),
-        pending?null:locate(button.dataset.site)
+        fetch(path+'.bin?v=2').then(r=>r.arrayBuffer()),
+        new T.TextureLoader().loadAsync(path+'.webp?v=4'),
+        new T.TextureLoader().loadAsync(path+'-exposure.webp?v=2'),
+        pending||initialScene?null:locate(button.dataset.site)
       ])
       const heights=new Uint16Array(bytes)
-      if(heights.length!==1001*1001)throw Error('Invalid 1 m tile')
-      const surface=new T.PlaneGeometry(1,1,1000,1000)
+      const cols=button.dataset.site==='kjerag'?1800:1000
+      if(heights.length!==1001*(cols+1))throw Error('Invalid 1 m tile')
+      const surface=new T.PlaneGeometry(cols/1000,1,cols,1000)
       surface.rotateX(-Math.PI/2)
       for(let i=0;i<heights.length;i++)surface.attributes.position.setY(i,heights[i]/20000)
       surface.computeVertexNormals()
@@ -504,8 +514,10 @@ async function start(){
       patch.scale.y=land.scale.y
       controls.target.set(0,(preik ? .34 : .53)*patch.scale.y,0)
       camera.position.copy(controls.target).add(preik?new T.Vector3(45,75,50):new T.Vector3(-45,85,-45))
-      controls.maxZoom=1600
-      camera.zoom=(camera.right-camera.left)/Math.max(1.65,(2.04+.65*(patch.scale.y-1))*innerWidth/innerHeight)
+      controls.maxZoom=15000
+      $('#summitViews').hidden=false
+      for(const b of document.querySelectorAll('[data-scene]'))b.hidden=(b.dataset.scene==='picnic')!==preik
+      camera.zoom=(camera.right-camera.left)/Math.max(preik?1.65:2.08,(2.04+.65*(patch.scale.y-1))*innerWidth/innerHeight)
       camera.updateProjectionMatrix()
       controls.update()
       light()
@@ -516,8 +528,10 @@ async function start(){
     }finally{
       document.querySelector('.locator')?.remove()
       controls.enabled=true
-      if(patch)restore()
+      if(patch&&pending)restore()
+      else if(patch&&initialScene)visit(initialScene)
       else pending=false
+      initialScene=null
       share()
       draw()
       lock.forEach(el=>el.disabled=false)
@@ -525,7 +539,25 @@ async function start(){
       buttons.forEach(b=>b.disabled=false)
     }
   }
+  const scenes={
+    bolt:[475.7,981.05,406.75,10,-19,95,-91],
+    picnic:[475,622,453,23,19,68,70],
+    jump:[235,794,335,115,-51,27,-90],
+    falls:[-138,485,112,1850,-54,36,-90]
+  }
+  function visit(id){
+    if(!patch||!Object.hasOwn(scenes,id))return
+    const [x,y,z,span,east,up,south]=scenes[id]
+    controls.target.set((x-500)/1000,y/1000*patch.scale.y,(z-(id==='picnic'?500:100))/1000)
+    camera.position.copy(controls.target).add(new T.Vector3(east,up,south))
+    camera.zoom=Math.min(controls.maxZoom,camera.right*2000/(span*Math.max(1,innerWidth/innerHeight*.69)))
+    camera.updateProjectionMatrix()
+    controls.update()
+    draw()
+  }
+  for(const b of document.querySelectorAll('[data-scene]'))b.onclick=()=>visit(b.dataset.scene)
   const view=new URLSearchParams(location.search).get('view')
+  let initialScene=Object.hasOwn(scenes,view)?view:null
   const saved=location.hash.startsWith('#camera=')?location.hash.slice(8).split(',').map(Number):[]
   const valid=saved.length===7&&saved.every(Number.isFinite)&&saved.slice(0,3).every(n=>Math.abs(n)<1000)&&
     Math.abs(saved[3])<=Math.PI+.001&&saved[4]>=0&&saved[4]<=Math.PI/2&&saved[5]>0&&saved[6]>=1&&saved[6]<=5
@@ -572,10 +604,11 @@ async function start(){
     draw()
   }
   const architecture={
+    farms:[3800,23200,880],tractor:[3605,23165,106],forsandkirke:[3836,23325,88],hengjanefossen:[11905,12805,155],kjeragfossen:[32210,9430,1920],stream:[9051,14904,88],
     songesand:[17303,10964,323],basecamp:[6527,13430,107],parking:[6531,13377,310],hytte:[6541,13525,110],
     lookout:[36302,8374,81],dirdal:[8786,31783,92],wharf:[8186,30812,132],
     frafjord:[14128,30510,210],marina:[14076,29876,115],village:[36148,7411,281],
-    switchbacks:[36850,7820,980],schools:[535,9050,370],fjelltun:[463,9110,190],church:[1075,9247,110],
+    switchbacks:[36850,7820,980],schools:[535,9050,370],fjelltun:[463,9110,190],church:[1075,9247,83],
     steelworks:[805,10023,390],hotel:[1074,10012,105],lodge:[36130,7454,156],
     chapel:[36995,7085,87],lauvvik:[1332,23944,134],'oanes-quay':[2513,22722,128]
   }
@@ -584,7 +617,8 @@ async function start(){
     const u=x/50,v=z/50,k=Math.floor(v)*901+Math.floor(u),a=u%1,b=v%1
     const y=(h[k]+a*(h[k+1]-h[k])+b*(h[k+901]-h[k])+Math.max(0,a+b-1)*(h[k]-h[k+1]-h[k+901]+h[k+902]))/1000
     controls.target.set(x/1000-22.5,y+.005,z/1000-18)
-    const angles={songesand:[-12,37,93],basecamp:[54,39,83],parking:[10,125,37],hytte:[58,43,87],switchbacks:[16,75,-80],lookout:[-24,47,-90],dirdal:[-12,54,-90],wharf:[-36,31,-93],frafjord:[-89,90,-15],marina:[95,43,-23],village:[94,52,-23]}
+    if(view==="kjeragfossen")controls.target.y=.48
+    const angles={church:[-48,32,75],forsandkirke:[-75,34,-65],hengjanefossen:[48,33,87],stream:[90,22,-18],kjeragfossen:[-24,74,-92],songesand:[-12,37,93],basecamp:[54,39,83],parking:[10,125,37],hytte:[58,43,87],switchbacks:[16,75,-80],lookout:[-24,47,-90],dirdal:[-12,54,-90],wharf:[-36,31,-93],frafjord:[-89,90,-15],marina:[95,43,-23],village:[94,52,-23]}
     camera.position.copy(controls.target).add(new T.Vector3(...(angles[view]||[-46,58,80])))
     camera.zoom=Math.min(controls.maxZoom,camera.right*2000/Math.max(span,span*.61*innerWidth/innerHeight))
     camera.updateProjectionMatrix()
@@ -599,7 +633,8 @@ async function start(){
     controls.update()
     draw()
   }
-  const detail=buttons.find(button=>button.dataset.site===view)
+  const tile=initialScene?(initialScene==='picnic'?'preikestolen':'kjerag'):view
+  const detail=buttons.find(button=>button.dataset.site===tile)
   if(detail)detail.click()
   else restore()
   for(const [id,factor] of [['plus',1.5],['minus',1/1.5]]){

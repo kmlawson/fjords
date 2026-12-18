@@ -1,6 +1,6 @@
-import {pavement} from './pavement.js?v=3'
+import {pavement} from './pavement.js?v=4'
 import * as T from './vendor/three.module.min.js'
-import {origin} from './landscape.js'
+import {origin} from './landscape.js?v=15'
 
 // Subdivide the source centrelines at every grid and triangle boundary.
 // Adjacent vertices then lie on one terrain plane, even on a steep incline.

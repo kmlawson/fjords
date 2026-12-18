@@ -3,13 +3,13 @@ import * as T from './vendor/three.module.min.js'
 // Coordinates in kilometres from the NW corner of the regional map.
 export function origin(mesh){
   if(!mesh.userData.coords)return [0,0]
-  return mesh.userData.coords[0]<59?[8.9,13.6]:[32.4,9.3]
+  return mesh.userData.coords[0]<59?[8.9,13.6]:[32,8.9]
 }
 
 // Multiscale surface variation in metres. The coastal colour ramp depicts
 // distance from shore, not measured depths.
 export const surfaceGLSL=`
-uniform sampler2D habitat,exposure,canopyMap,vegetation,slopes;
+uniform sampler2D fields,habitat,exposure,canopyMap,vegetation,slopes;
 varying vec3 smoothNormal;
 uniform bool wooded;
 uniform sampler2D roadPaint;
@@ -42,7 +42,7 @@ vec4 crownSample(vec2 uv,vec2 shift,float strength){
   return prev;
 }
 vec3 landscape(vec3 base,vec3 p,float water,vec2 uv,float faceUp){
-  vec3 n=extent.x>1.?normalize(texture2D(slopes,uv).rgb*2.-1.):normalize(smoothNormal);
+  vec3 n=extent.y>1.?normalize(texture2D(slopes,uv).rgb*2.-1.):normalize(smoothNormal);
   float up=clamp(n.y,0.,1.);
   vec2 pos=(offsetKm+vec2(uv.x,1.-uv.y)*extent)*1000.;
   vec3 cover=texture2D(habitat,vec2(pos.x/45000.,1.-pos.y/36000.)).rgb;
@@ -149,8 +149,28 @@ vec3 landscape(vec3 base,vec3 p,float water,vec2 uv,float faceUp){
   float resolve=1.-smoothstep(.9,3.1,fwidth(phase));
   float wash=nearEdge*(.12+crest*.42*resolve)*smoothstep(-.31,.36,wind+ripple);
   sea=mix(sea,vec3(.58,.81,.78),wash);
+  vec4 crops=texture2D(fields,regionalUV);
+  if(crops.r>.02 && extent.y>1. && water<.5){
+    vec2 attr=crops.gb/max(.01,crops.r);
+    float bearing=attr.y*3.141593;
+    vec2 across=vec2(-sin(bearing),cos(bearing));
+    float ripe=smoothstep(.18,.78,attr.x);
+    float pixel=max(length(dFdx(pos)),length(dFdy(pos)));
+    float swath=dot(pos,across)+.38*field(pos/51.);
+    float furrow=cos(swath*.87)*.063+cos(swath*1.74)*.025;
+    float row=sin(swath*8.)*(1.-smoothstep(.13,.56,pixel));
+    float wheel=abs(fract(swath/14.)-.5)*14.;
+    float track=1.-smoothstep(.07,.24+pixel*.55,abs(wheel-.86));
+    float breeze=sin(dot(pos,vec2(.31,.16))-1.33*clockWater+2.4*field(pos/24.));
+    float heads=field(pos/.46+vec2(breeze*.11,0.));
+    vec3 grass=mix(land,vec3(.105,.253,.055)*luminosity,.4);
+    vec3 grainGold=mix(land,vec3(.598,.369,.091)*luminosity,.68);
+    vec3 crop=mix(grass,grainGold,ripe);
+    crop*=1.+(furrow+.055*row-.14*track+.14*heads+ripe*(.065*breeze+.03*row*breeze))*(1.-smoothstep(1.,6.,pixel));
+    land=mix(land,crop,smoothstep(.08,.87,crops.r));
+  }
   vec3 result=mix(land,sea,water);
-  if(roadRegion.w>0. && extent.x>1.){
+  if(roadRegion.w>0. && extent.y>1.){
     vec2 q=(pos-roadRegion.xy)/roadRegion.z;
     float fade=1.-smoothstep(.42,.49,max(abs(q.x-.5),abs(q.y-.5)));
     vec4 road=texture2D(roadPaint,q);
@@ -163,6 +183,18 @@ vec3 landscape(vec3 base,vec3 p,float water,vec2 uv,float faceUp){
     vec3 paving=pow(road.rgb,vec3(2.2))*(1.+fleck)*clamp(.91+.17*n.x+.14*n.z,.65,1.12);
     float bank=1.-smoothstep(.18,.34,road.r);
     result=mix(result,paving,road.a*fade*roadRegion.w*(1.-bank*.48));
+  }
+  if(extent.y<1.1 && water<.5){
+    // Fine granite grain and joints in metre space, including vertical faces.
+    vec2 plane=vec2(p.x+.38*p.z,p.z-.35*p.x+p.y)*1000.;
+    float grit=field(plane/.075);
+    float mottling=field(plane/1.84)+.55*field(plane/.43);
+    float jointLine=abs(field(plane/vec2(9.,4.))+.047*mottling);
+    float dark=1.-smoothstep(.001,.009,jointLine);
+    float nearRock=1.-smoothstep(.06,.68,max(length(dFdx(plane)),length(dFdy(plane))));
+    vec3 grey=mix(vec3(.33,.31,.29),vec3(.46,.44,.413),mottling+.5);
+    result=mix(result,grey*(.73+.23*n.y+.13*n.z),nearRock*.49);
+    result*=1.+nearRock*(.64*grit+.39*mottling-.36*dark);
   }
   return result;
 }
@@ -245,6 +277,7 @@ export function scenery(scene,camera,image){
       const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
       for(let i=0;i<(close?23500:detail?6800:1500);i++){
         const x=cell%width+rand(),y=Math.floor(cell/width)+rand()
+        if(x>=width)continue
         const index=(Math.floor((top+y)*50)*2250+Math.floor((left+x)*50))*4
         const u=x*n/width,v=y*m/height,a=Math.floor(u),b=Math.floor(v)
         const k=3*(b*(n+1)+a),row=3*(n+1)

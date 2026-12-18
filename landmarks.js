@@ -27,6 +27,85 @@ export function landmarks(data,catalogue,sample,width,height){
       lower.forEach((p,i)=>face(tint,[.55,.76,.91,.63][i],p,lower[(i+1)%4],upper[(i+1)%4],upper[i]))
       face(tint,1,...upper)
     }
+    if(kind==='church'){
+      const concrete='c4bfb3',glass='43515a',slate='505961'
+      // Stepped concrete shells with glazing recessed under the roof edges.
+      for(let band=-3;band<=3;band++){
+        const i=Math.abs(band),sign=Math.sign(band)
+        const x=sign*(3.4+i*3.55-1.775),half=i?1.775:3.4
+        const z=12.4-i*2.35,back=-12.1+i*.2
+        const peak=15-i*2.52,eave=peak-1.12
+        block(x,-2,(z+back)/2,half*2,eave+1.99,z-back,concrete)
+        const left=x-half,right=x+half
+        const a=[left,eave,back],b=[right,eave,back],c=[right,eave,z],d=[left,eave,z]
+        const ridge=i?x-sign*half:x
+        const r=[ridge,peak,z],s=[ridge,peak,back]
+        face(concrete,.9,d,c,r)
+        face(concrete,.66,a,b,s)
+        if(band>=0)face(slate,.98,r,c,b,s)
+        if(band<=0)face(slate,.69,d,r,s,a)
+        if(i){
+          const outside=x+sign*(half+.055)
+          block(outside,eave-1.3,(z+back)/2,.11,1.15,z-back-.53,glass)
+          block(outside,.2,z-.48,.16,eave-1.5,.69,glass)
+          for(let u=back+.6;u<z;u+=2.65)block(outside+sign*.075,eave-1.32,u,.12,1.22,.09,'afa99e')
+          block(outside,eave-.17,(z+back)/2,.26,.28,z-back+.2,concrete)
+          if(i===3)for(let k=0;k<12;k++)block(outside,.54+k*.34,(z+back)/2,.17,.28,z-back-.43,'83694e')
+        }
+        for(let u=left+.17;u<right;u+=.35)block(u,.16,z+.017,.024,eave-.23,.04,'9b978f')
+      }
+      block(1.87,9.75,12.51,.15,2.27,.16,'47433e')
+      block(1.87,11.25,12.51,1.27,.15,.16,'47433e')
+      block(0,.3,13.22,5.1,3.15,1.67,wall)
+      block(0,.38,14.12,2.4,2.5,.15,'403933')
+      block(0,3.5,13.98,7,.38,3.56,concrete)
+      for(let j=0;j<5;j++)block(0,-1.5,14.45+j*.4,6+j*.24,1.93-j*.15,.48,'77736e')
+      for(const u of [-1,1])for(const v of [-1,1])
+        block(-7+u*1.48,-3,18+v*1.48,.82,25,1.09,wall,.52)
+      for(const y of [5,11,16])block(-7,y,18,3.3,.26,3.34,'4e4b43')
+      for(let j=0;j<3;j++)block(-7,11.6+j*1.42,18,1.45-j*.18,.94,1.36-j*.16,'66553c',.46)
+      continue
+    }
+    if(kind==='forsand'){
+      const white='f9f8f1',slate='555856',pane='293842'
+      block(-2,-1.6,1,21.7,8.6,11.5,wall)
+      for(const side of [-1,1]){
+        const z=1+side*6.04
+        face(roof,side>0?.65:1,[-13.23,12,1],[9.12,12,1],[9.12,7,z],[-13.23,7,z])
+        face(wall,.89,[side>0?8.85:-12.85,7,-4.75],[side>0?8.85:-12.85,12,1],[side>0?8.85:-12.85,7,6.75])
+        block(-2,6.84,z,22.35,.19,.17,white)
+        for(let y=.5;y<6.9;y+=.24)block(-2,y,1+side*5.76,21.7,.024,.036,'c8c6bb')
+        for(const x of [-10,-5,0,5]){
+          block(x,1.05,1+side*5.8,1.72,4.63,.14,white)
+          block(x,1.22,1+side*5.9,1.43,4.28,.1,pane)
+          for(let y=1.61;y<5.5;y+=.39)block(x,y,1+side*5.97,1.47,.05,.05,white)
+          for(const offset of [-.38,0,.38])block(x+offset,1.21,1+side*5.97,.06,4.3,.05,white)
+        }
+      }
+      block(10.78,-1,1.1,4.3,14.4,4.58,white)
+      for(let y=.4;y<13.35;y+=.24)block(10.78,y,1.1,4.34,.025,4.62,'ccc9bd')
+      for(const [y,w] of [[13.4,5.1],[16.42,3.94]]){
+        block(10.78,y-.22,1.1,w,.22,w,white)
+        block(10.78,y,1.1,w,1.12,w,slate,y<15?.62:.03)
+      }
+      block(10.78,14.1,1.1,3.19,2.16,3.19,white)
+      for(const s of [-1,1]){
+        block(10.78+s*1.61,14.74,1.1,.06,.95,.67,pane)
+        block(10.78,14.74,1.1+s*1.61,.67,.95,.06,pane)
+      }
+      block(10.78,17.51,1.1,.08,2.12,.08,slate)
+      block(10.78,18.88,1.1,1.64,.09,.08,slate)
+      block(10.06,18.88,1.1,.34,.34,.06,slate)
+      for(const y of [4.95,8]){
+        block(13,y,1.1,.14,1.67,.96,pane)
+        block(13.09,y,1.1,.07,1.67,.07,white)
+        for(let i=1;i<4;i++)block(13.09,y+i*.41,1.1,.07,.07,.96,white)
+      }
+      block(13,.22,1.1,.17,3,2.28,'d6d5cb')
+      block(13.24,3.22,1.1,.8,.16,2.6,slate)
+      for(let j=0;j<4;j++)block(13.2+j*.42,-1.5,1.1,.46,1.82-j*.15,4.3,'8e8d84')
+      continue
+    }
     if(kind==='basecamp'){
       basecamp(face,block)
       // Picnic benches sit on the local terrain rather than the lodge floor.
@@ -95,6 +174,10 @@ export function landmarks(data,catalogue,sample,width,height){
         for(let y=.55;y<h-.25;y+=.29)panel(0,len,y,.027,'6e5a4c',.022)
         panel(0,.14,.28,h-.28,trim)
         panel(len-.14,.14,.28,h-.28,trim)
+      }
+      if(kind==='annex'){
+        if(len>16)for(let t=1;t<9;t+=1.5)panel(t,.69,1.7,3.6,'42515a')
+        return
       }
       if(kind==='dirdal'&&len>12){
         for(let i=0;i<5;i++){
@@ -217,10 +300,6 @@ export function landmarks(data,catalogue,sample,width,height){
       block(-8,9,7.8,4.8,10,4.8,'457c70',.04)
       block(-8,19,7.8,.14,1.7,.14,'42382f')
       block(-8.5,20,7.8,1.1,.14,.14,'42382f')
-    }else if(kind==='church'){
-      for(const x of [-12,-9])for(const z of [15,18])block(x,-2,z,.65,18,.65,wall)
-      block(-10.5,16,16.5,4,.6,4,wall)
-      for(const y of [10,13])block(-10.5,y,16.5,1.7,1.7,1.7,'50493f',.48)
     }else if(kind==='steel'){
       for(let x=-length*.35;x<length*.43;x+=18)if(fits(x,0,12,4)){
         block(x,h,0,12,rise+1.1,4,'89989b')

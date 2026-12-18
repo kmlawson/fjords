@@ -21,7 +21,7 @@ for x,y in [(337900,6541400),(361400,6545700)]:
 # Multi-scale exposure of the 1 m terrain. Compare each point to the
 # surrounding slopes to darken recesses and bring out convex ledges.
 for name in ['preikestolen','kjerag']:
-    h=np.fromfile('detail/'+name+'.bin','<u2').reshape(1001,1001).astype('f')/20
+    h=np.fromfile('detail/'+name+'.bin','<u2').reshape(1001,-1).astype('f')/20
     light=np.zeros_like(h)
     for radius,weight in [(2,.25),(10,.32),(36,.43)]:
         smooth=gaussian_filter(h,radius)
