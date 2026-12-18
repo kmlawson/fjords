@@ -2,7 +2,7 @@ import {roads} from './roads.js?v=2'
 import {fleet} from './boats.js'
 import {labels} from './layers.js?v=2'
 import {surfaceGLSL,scenery,origin} from './landscape.js?v=6'
-import {contours,contourLabels} from './contours.js?v=2'
+import {contours,contourLabels} from './contours.js?v=3'
 import {sunlight} from './sunlight.js'
 import {keyboard} from './navigation.js'
 import * as T from './vendor/three.module.min.js'
@@ -115,7 +115,7 @@ async function start(){
   const drawLabels=labels(camera)
   const drawHeights=contourLabels(camera)
   $('#labels').onchange=draw
-  const applyContours=contours(draw)
+  const applyContours=contours(draw,camera)
   const material=new T.MeshBasicMaterial({map,side:T.DoubleSide})
   material.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,{shore:{value:shore},enhanced,fineRelief,smoothCoast,grain:{value:grain}})

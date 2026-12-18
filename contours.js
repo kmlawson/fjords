@@ -1,6 +1,12 @@
 import * as T from './vendor/three.module.min.js'
+// Use the ground span rather than raw camera zoom, which resets for close-ups.
+function fade(camera){
+  const span=(camera.right-camera.left)/camera.zoom
+  return T.MathUtils.smoothstep(Math.log2(span),-3,4.5)
+}
+
 // Evaluate elevations in local metres, before the display exaggeration transform.
-export function contours(draw){
+export function contours(draw,camera){
   const toggle=document.querySelector('#contours')
   const interval=document.querySelector('#interval')
   const spacing={value:0}
@@ -13,10 +19,11 @@ export function contours(draw){
   interval.onchange=()=>update(true)
   return (shader,regional)=>{
     shader.uniforms.contourStep=spacing
+    shader.uniforms.contourFade={get value(){return .12+.88*fade(camera)}}
     shader.uniforms.lineScale={value:Math.min(2,devicePixelRatio)}
     shader.vertexShader='varying float elevationM;\n'+shader.vertexShader.replace(
       '#include <begin_vertex>', '#include <begin_vertex>\nelevationM=position.y*1000.;')
-    shader.fragmentShader='varying float elevationM; uniform float contourStep,lineScale;\n'+shader.fragmentShader.replace(
+    shader.fragmentShader='varying float elevationM; uniform float contourStep,lineScale,contourFade;\n'+shader.fragmentShader.replace(
       '#include <color_fragment>',`
       #include <color_fragment>
       if(contourStep>0.){
@@ -24,13 +31,13 @@ export function contours(draw){
         float band=floor(level+.5);
         float slope=fwidth(level);
         float major=1.-step(.5,mod(band,5.));
-        float thickness=mix(.63,1.12,major)*lineScale;
+        float thickness=mix(.56,.94,major)*lineScale;
         float dist=abs(level-band)/max(.000001,slope);
         float line=1.-smoothstep(thickness-.48,thickness+.48,dist);
         // Fade unresolved lines instead of aliasing on steep or distant slopes.
         line*=(1.-smoothstep(.22,.53,slope*lineScale))*step(1.,band)*step(.000001,slope);
         ${regional?'line*=1.-water;':''}
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.),line*mix(.42,.72,major));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.91,.86,.74),line*mix(.28,.48,major)*contourFade);
       }`)
   }
 }
@@ -43,6 +50,9 @@ export function contourLabels(camera){
   return (mesh,visible)=>{
     layer.replaceChildren()
     if(!visible||document.querySelector('#contours').getAttribute('aria-pressed')!=='true')return
+    const opacity=fade(camera)
+    layer.style.opacity=String(.92*opacity)
+    if(opacity<.03)return
     const step=Number(document.querySelector('#interval').value)
     const {width,height,widthSegments:w,heightSegments:h}=mesh.geometry.parameters
     const pos=mesh.geometry.attributes.position.array

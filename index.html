@@ -66,7 +66,7 @@ header>div:first-child{text-shadow:0 0 5px #fffef7,0 0 12px #fffef7,0 0 20px #ff
 @media(max-width:600px){#tags span{font-size:10px;padding:3px 6px}}
 #osm{position:fixed;bottom:3px;right:4%;background:#fffef7db;font-size:11px;border-radius:5px;padding:2px 5px}
 #elevations{position:fixed;inset:0;pointer-events:none}
-#elevations span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:600 11px system-ui;font-variant-numeric:tabular-nums;color:white;background:#162a25b0;border-radius:4px;padding:1px 5px;box-shadow:0 0 0 1px #ffffff40}
+#elevations span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:600 11px system-ui;font-variant-numeric:tabular-nums;color:#f5efdf;background:#162a2590;border-radius:4px;padding:1px 5px;box-shadow:0 0 0 1px #ffffff40}
 </style>
 <div id="elevations"></div>
 <div id="tags"></div>
@@ -115,6 +115,6 @@ window.showFallback=function(){
   message.innerHTML='<button onclick="location.reload()">Retry 3D · Prøv igjen</button>'
 }
 setTimeout(window.showFallback,15000)
-import('./map.js?v=22').catch(function(error){console.error(error);window.showFallback()})
+import('./map.js?v=23').catch(function(error){console.error(error);window.showFallback()})
 </script>
 </html>
