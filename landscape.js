@@ -9,16 +9,20 @@ export function origin(mesh){
 // Multiscale surface variation in metres. The coastal colour ramp depicts
 // distance from shore, not measured depths.
 export const surfaceGLSL=`
-uniform sampler2D habitat,exposure,canopyMap;
+uniform sampler2D habitat,exposure,canopyMap,vegetation,slopes;
+varying vec3 smoothNormal;
 uniform bool wooded;
 uniform float clockWater;
 uniform vec2 offsetKm;
 uniform vec2 extent;
 float field(vec2 p){return texture2D(grain,p/256.).r-.5;}
-vec3 landscape(vec3 base,vec3 p,float water,vec2 uv,float up){
+vec3 landscape(vec3 base,vec3 p,float water,vec2 uv,float faceUp){
+  vec3 n=extent.x>1.?normalize(texture2D(slopes,uv).rgb*2.-1.):normalize(smoothNormal);
+  float up=clamp(n.y,0.,1.);
   vec2 pos=(offsetKm+vec2(uv.x,1.-uv.y)*extent)*1000.;
   vec3 cover=texture2D(habitat,vec2(pos.x/45000.,1.-pos.y/36000.)).rgb;
-  float forest=cover.r*smoothstep(.28,.8,up);
+  float green=texture2D(vegetation,vec2(pos.x/45000.,1.-pos.y/36000.)).r;
+  float forest=cover.r*smoothstep(.28,.8,up)*smoothstep(.18,.54,green);
   float stone=max(cover.g,1.-smoothstep(.35,.87,up));
   float broad=field(pos/34.);
   vec2 face=vec2(pos.x+.53*pos.y,pos.y*.7-pos.x*.31+p.y*1030.);
@@ -33,19 +37,40 @@ vec3 landscape(vec3 base,vec3 p,float water,vec2 uv,float up){
     +stone*(.54*layers+.36*cracks)+forest*.72*canopy,.44,1.64);
   // Sample the exposed rock in vertical planes. Projecting a photo down
   // onto a near-vertical wall would stretch a single pixel across the face.
-  vec3 n=normalize(cross(dFdx(p),dFdy(p)));
-  if(n.y<0.)n=-n;
   float cliff=1.-smoothstep(.35,.86,up);
-  vec2 wall=vec2(mix(pos.y,pos.x,step(abs(n.x),abs(n.z))),p.y*1000.);
-  float fold=field(wall/vec2(54.,31.));
-  float bedding=wall.y+.13*pos.x-.06*pos.y+fold*10.+2.*layers;
-  float strata=field(vec2(wall.x/12.,bedding/2.4));
-  float fissure=field(vec2((wall.x+wall.y*.22)/2.3,wall.y/16.)+fold);
+  // Cross-fade two fixed vertical projections as the rock face turns.
+  // Interpolating the UVs themselves would smear the pattern on bends.
+  float blend=smoothstep(.18,.82,abs(n.z)/(abs(n.x)+abs(n.z)+.00001));
+  float height=p.y*1000.;
+  vec2 eastWall=vec2(pos.y,height),northWall=vec2(pos.x,height);
+  float fold=mix(field(eastWall/vec2(54.,31.)),field(northWall/vec2(54.,31.)),blend);
+  float bedding=height+.13*pos.x-.06*pos.y+fold*10.+2.*layers;
+  float strata=mix(field(vec2(pos.y/12.,bedding/2.4)),field(vec2(pos.x/12.,bedding/2.4)),blend);
+  float fissure=mix(field(vec2((pos.y+height*.22)/2.3,height/16.)+fold),
+                    field(vec2((pos.x+height*.22)/2.3,height/16.)+fold),blend);
   float shade=.82+.36*dot(n,normalize(vec3(.5,1.,.65)));
   vec3 granite=mix(vec3(.163,.169,.182),vec3(.415,.366,.303),clamp(.52+fold+strata*.4,0.,1.));
-  granite*=shade*clamp(.92+.50*strata+.41*fissure+.29*cracks+.12*field(wall/.35),.35,1.5);
+  granite*=shade*clamp(.92+.32*strata+.37*fissure+.22*cracks+.10*field(face/.35),.35,1.5);
   float localLight=texture2D(exposure,uv).r;
   granite*=clamp(1.+(localLight-.5)*1.65,.33,1.65);
+  // Broken bedrock, heath and open pasture follow the local vegetation
+  // signal. Fine mottling and seams are illustrative, never mesh displacement.
+  float detail=field(pos/6.)*.11+field(pos/1.65)*.068+cracks*.042;
+  float growth=green+detail;
+  float bare=1.-smoothstep(.20,.48,growth);
+  float heath=smoothstep(.28,.52,growth)*(1.-smoothstep(.59,.78,growth));
+  float highland=smoothstep(.11,.55,p.y);
+  vec3 earth=mix(vec3(.28,.141,.055),vec3(.21,.23,.078),
+    smoothstep(.37,.64,growth+.16*broad));
+  float luminosity=clamp(.45+2.25*value,.52,1.4);
+  land=mix(land,earth*luminosity*(1.+.44*canopy),heath*(.13+.38*highland));
+  vec3 slab=mix(vec3(.21,.226,.234),vec3(.42,.39,.34),
+    smoothstep(-.36,.4,broad+.5*layers));
+  float joint=1.-smoothstep(.01,.085,abs(field(face/vec2(17.,6.))+.19*layers));
+  slab*=luminosity*(1.+.23*layers-.26*joint+.18*cracks);
+  land=mix(land,slab,bare*.56);
+  float ledge=smoothstep(.32,.73,growth)*smoothstep(.08,.54,up);
+  granite=mix(granite,land*.79,ledge*.73);
   land=mix(land,granite,cliff*.98);
   if(wooded){
     vec2 canopyUV=(pos+vec2(broad,field(pos/69.))*11.)/512.;
@@ -90,7 +115,7 @@ vec3 landscape(vec3 base,vec3 p,float water,vec2 uv,float up){
 }
 `
 
-// Low-poly models with baked face lighting, drawn as three instanced batches.
+// Low-poly models with baked face lighting, drawn as two instanced batches.
 function model(type){
   const vertices=[],colors=[]
   function add(g,c){
@@ -107,8 +132,7 @@ function model(type){
       }
     }
   }
-  if(type===2)add(new T.DodecahedronGeometry(1).scale(1,.74,.89).translate(0,.15,0),0xaaa69c)
-  else{
+  {
     add(new T.CylinderGeometry(.014,.025,.75,4).translate(0,.25,0),type?0x755944:0xe2dccc)
     if(type){
       for(let j=0;j<3;j++)add(new T.ConeGeometry(.235-j*.045,.51,6).translate(0,.39+j*.16,0),[0x234c39,0x30583d,0x406849][j])
@@ -130,7 +154,7 @@ export function scenery(scene,camera,image){
   const ctx=canvas.getContext('2d')
   ctx.drawImage(image,0,0)
   const pixels=ctx.getImageData(0,0,image.width,image.height).data
-  const batches=[0,1,2].map(type=>{
+  const batches=[0,1].map(type=>{
     const mesh=new T.InstancedMesh(model(type),new T.MeshBasicMaterial({vertexColors:true}),8500)
     mesh.frustumCulled=false
     scene.add(mesh)
@@ -141,8 +165,8 @@ export function scenery(scene,camera,image){
   return (mesh,on,trees)=>{
     const close=!!mesh.userData.coords
     const span=(camera.right-camera.left)/camera.zoom
-    const show=on&&(close||span<7)
-    batches.forEach((b,i)=>b.visible=show&&(trees||i===2))
+    const show=on&&trees&&(close||span<7)
+    batches.forEach(b=>b.visible=show)
     if(!show)return
     const {width,height,widthSegments:n,heightSegments:m}=mesh.geometry.parameters
     const pos=mesh.geometry.attributes.position.array
@@ -173,16 +197,14 @@ export function scenery(scene,camera,image){
         const slope=Math.hypot(dx,dz)*n/width
         if(z<.002||pixels[index+2]>1||slope>1.2)continue
         const cover=pixels[index]/255
-        const forest=cover>rand()
+        if(cover<=rand())continue
         // Fill the interior with the canopy material. Concentrate silhouettes
         // in transition cells where the mapped forest opens into clearings.
-        if(forest&&cover>.9&&rand()>.025)continue
-        const type=forest?(rand()<.32?1:0):2
-
-        if(type===2&&rand()>.035+.28*pixels[index+1]/255+.11*slope)continue
+        if(cover>.9&&rand()>.025)continue
+        const type=rand()<.32?1:0
         const batch=batches[type]
         if(batch.count>=8500)continue
-        const size=type===2?(.38+2.1*rand()**3)*(close?1:2.6):(3+rand()*6)*(close?1:1.08)
+        const size=(3+rand()*6)*(close?1:1.08)
         obj.position.set(x-width/2,z*scale,y-height/2)
         obj.rotation.set(0,rand()*6.28,0)
         obj.scale.set(.68+rand()*.54,1,.74+rand()*.49).multiplyScalar(size*.001)

@@ -1,8 +1,8 @@
 import {roads} from './roads.js'
 import {fleet} from './boats.js'
 import {labels,paths} from './layers.js'
-import {surfaceGLSL,scenery,origin} from './landscape.js?v=4'
-import {contours} from './contours.js'
+import {surfaceGLSL,scenery,origin} from './landscape.js?v=6'
+import {contours,contourLabels} from './contours.js?v=2'
 import {sunlight} from './sunlight.js'
 import {keyboard} from './navigation.js'
 import * as T from './vendor/three.module.min.js'
@@ -18,8 +18,8 @@ function translate(nb){
     placeLabel:['Place names','Stedsnavn'],trailLabel:['Walking paths','Turstier'],
     motionLabel:['Water motion and boats','Vannbevegelse og båter'],
     treeLabel:['Forest canopy and trees','Skogdekke og trær'],
-    tip:['Switch off enhanced surfaces, shore smoothing and 10 m relief shading. Trees, rocks, boats and ripples are illustrative. Water colour does not measure depth.',
-      'Slå av detaljert tekstur, jevne strandlinjer og 10 m skyggerelieff. Trær, steiner, båter og krusninger er illustrasjoner. Vannfargen viser ikke dybde.'],
+    tip:['Switch off enhanced surfaces, shore smoothing and 10 m relief shading. Trees, rock textures, boats and ripples are illustrative. Water colour does not measure depth.',
+      'Slå av detaljert tekstur, jevne strandlinjer og 10 m skyggerelieff. Trær, steinteksturer, båter og krusninger er illustrasjoner. Vannfargen viser ikke dybde.'],
     sunTitle:['Clear sky sunlight','Sollys ved klarvær'],dateTitle:['Date','Dato'],timeTitle:['Time in Norway','Norsk tid'],
     trueScale:['1× True scale','1× Naturlig'],relief:['2× Suggested','2× Anbefalt'],
     vertical:['Vertical exaggeration','Høydeoverdrivelse'],close:['Close','Lukk'],
@@ -92,6 +92,8 @@ async function start(){
   motion.checked=!reduce.matches
   reduce.onchange=()=>{motion.checked=!reduce.matches;draw()}
   motion.onchange=()=>draw()
+  const slopes={value:shore}
+  const vegetation={value:shore}
   const habitat={value:shore}
   const enhanced={value:false}
   const fineRelief={value:shore}
@@ -111,6 +113,7 @@ async function start(){
   grain.needsUpdate=true
   const roadLayer=roads(camera,controls,draw)
   const drawLabels=labels(camera)
+  const drawHeights=contourLabels(camera)
   const applyPaths=paths(draw)
   $('#labels').onchange=draw
   const applyContours=contours(draw)
@@ -220,12 +223,14 @@ async function start(){
   }
   function applyLandscape(shader,mesh,regional){
     const {width,height}=mesh.geometry.parameters
-    Object.assign(shader.uniforms,{clockWater,canopyMap,wooded,exposure:regional?fineRelief:{value:mesh.userData.exposure},habitat,enhanced,grain:{value:grain},extent:{value:new T.Vector2(width,height)},offsetKm:{value:new T.Vector2(...origin(mesh))}})
+    Object.assign(shader.uniforms,{clockWater,canopyMap,slopes,vegetation,wooded,exposure:regional?fineRelief:{value:mesh.userData.exposure},habitat,enhanced,grain:{value:grain},extent:{value:new T.Vector2(width,height)},offsetKm:{value:new T.Vector2(...origin(mesh))}})
     if(!regional){
       shader.vertexShader='varying vec3 terrainPoint;\n'+shader.vertexShader.replace(
         '#include <begin_vertex>', '#include <begin_vertex>\nterrainPoint=position;')
       shader.fragmentShader='varying vec3 terrainPoint; uniform sampler2D grain; uniform bool enhanced;\n'+shader.fragmentShader
     }
+    shader.vertexShader='varying vec3 smoothNormal;\n'+shader.vertexShader.replace(
+      '#include <begin_vertex>', '#include <begin_vertex>\nsmoothNormal=normal;')
     shader.fragmentShader=shader.fragmentShader.replace('void main() {',surfaceGLSL+'\nvoid main() {').replace(
       '#include <color_fragment>', `
       ${regional?'':`float water=1.-smoothstep(.00005,.0005,terrainPoint.y);
@@ -256,6 +261,7 @@ async function start(){
     renderScenery?.(patch||land,enhanced.value&&controls.enabled,$('#trees').checked)
     renderer.render(scene,camera)
     drawLabels(patch||land,controls.enabled&&$("#labels").checked)
+    drawHeights(patch||land,controls.enabled)
   }
   $('#trees').onchange=()=>{wooded.value=$('#trees').checked;draw()}
   function resize(){
@@ -275,15 +281,17 @@ async function start(){
   addEventListener('resize',resize)
   resize()
   // Keep the base view usable while the optional layers stream in.
-  Promise.all(['relief.webp','smooth-shore.png','habitat.png','canopy.webp'].map(async name=>{
+  Promise.all(['relief.webp','smooth-shore.png','habitat.png','canopy.webp','vegetation.webp','normals.webp'].map(async name=>{
     const tex=await new T.TextureLoader().loadAsync('./'+name+(name==='canopy.webp'?'?v=2':''))
     if(name==='canopy.webp'){
       tex.colorSpace=T.SRGBColorSpace
       tex.wrapS=tex.wrapT=T.RepeatWrapping
-    }else if(name!=='habitat.png')tex.format=T.RedFormat
+    }else if(name!=='habitat.png'&&name!=='normals.webp')tex.format=T.RedFormat
     tex.anisotropy=4
     return tex
-  })).then(([fine,coast,cover,canopy])=>{
+  })).then(([fine,coast,cover,canopy,green,normals])=>{
+    slopes.value=normals
+    vegetation.value=green
     canopyMap.value=canopy
     habitat.value=cover
     renderScenery=scenery(scene,camera,cover.image)
@@ -375,6 +383,7 @@ async function start(){
       const surface=new T.PlaneGeometry(1,1,1000,1000)
       surface.rotateX(-Math.PI/2)
       for(let i=0;i<heights.length;i++)surface.attributes.position.setY(i,heights[i]/20000)
+      surface.computeVertexNormals()
       texture.colorSpace=T.SRGBColorSpace
       texture.anisotropy=4
       patch=new T.Mesh(surface,new T.MeshBasicMaterial({map:texture,side:T.DoubleSide}))
