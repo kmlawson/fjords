@@ -5,7 +5,8 @@ function translate(nb){
   document.documentElement.lang=nb?'nb':'en'
   const strings={
     lang:['Norsk','English'], settings:['View controls','Visning'], info:['Map data','Kartdata'],
-    vertical:['Vertical scale','Høydeskala'],close:['Close','Lukk'],
+    trueScale:['1× True scale','1× Naturlig'],relief:['2× Suggested','2× Anbefalt'],
+    vertical:['Vertical exaggeration','Høydeoverdrivelse'],close:['Close','Lukk'],
     model:['Regional surface model · 50 m mesh · No seabed data','Regional overflatemodell · 50 m rutenett · Ingen dybdedata'],
     help:['Drag to rotate and tilt. Scroll or pinch to zoom. Pan with two fingers or the right mouse button.',
       'Dra for å rotere og vippe. Rull eller knip for å zoome. Flytt kartet med to fingre eller høyre museknapp.']
@@ -40,7 +41,7 @@ async function start(){
   controls.zoomToCursor=true
   const [data,map,shore]=await Promise.all([
     fetch('./height.bin').then(r=>r.arrayBuffer()),
-    new T.TextureLoader().loadAsync('./surface.webp'),
+    new T.TextureLoader().loadAsync('./surface.webp?v=2'),
     new T.TextureLoader().loadAsync('./shore.png')
   ])
   const h=new Uint16Array(data)
@@ -63,7 +64,7 @@ async function start(){
       float coverage=texture2D(shore,uvShore).r;
       float feather=clamp(fwidth(coverage)*.7,.055,.5);
       float water=smoothstep(.5-feather,.5+feather,coverage);
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.0185,.147,.205),water);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.024,.080,.122),water);
       `)
   }
   const land=new T.Mesh(geo,material)
@@ -154,6 +155,12 @@ async function start(){
   resize()
   $('#preview').remove()
   $('#message').remove()
+  function setScale(value){
+    $('input').value=value
+    $('input').dispatchEvent(new Event('input'))
+  }
+  $('#trueScale').onclick=()=>setScale(1)
+  $('#relief').onclick=()=>setScale(2)
   $('input').oninput=e=>{
     land.scale.y=Number(e.target.value)
     if(patch){
@@ -164,6 +171,9 @@ async function start(){
       controls.update()
     }
     $('output').value=land.scale.y+'×'
+    $('#settings').dataset.scale=$('output').value
+    $('#trueScale').setAttribute('aria-pressed',land.scale.y===1)
+    $('#relief').setAttribute('aria-pressed',land.scale.y===2)
     draw()
   }
   // Close-ups use local kilometre coordinates, with one vertex per metre.
@@ -194,19 +204,19 @@ async function start(){
     draw()
   }
   $('#back').onclick=overview
-  $('#home').onclick=overview
+  $('#home').onclick=()=>{overview();setScale(1)}
   for(const button of buttons)button.onclick=async()=>{
     buttons.forEach(b=>b.disabled=true)
     const label=button.textContent
     controls.enabled=false
-    const lock=[...document.querySelectorAll('nav button,input')]
+    const lock=[...document.querySelectorAll('nav button,input,.presets button')]
     lock.forEach(el=>el.disabled=true)
     button.textContent=label+' …'
     try{
       const path='./detail/'+button.dataset.site
       const [bytes,texture]=await Promise.all([
         fetch(path+'.bin').then(r=>r.arrayBuffer()),
-        new T.TextureLoader().loadAsync(path+'.webp'),
+        new T.TextureLoader().loadAsync(path+'.webp?v=2'),
         locate(button.dataset.site)
       ])
       const heights=new Uint16Array(bytes)
@@ -227,12 +237,11 @@ async function start(){
       url.searchParams.set('view',button.dataset.site)
       history.replaceState(null,'',url)
       const preik=button.dataset.site==='preikestolen'
-      $('input').value=1
-      $('input').dispatchEvent(new Event('input'))
-      controls.target.set(0,preik ? .34 : .53,0)
+      patch.scale.y=land.scale.y
+      controls.target.set(0,(preik ? .34 : .53)*patch.scale.y,0)
       camera.position.copy(controls.target).add(preik?new T.Vector3(45,75,50):new T.Vector3(-45,85,-45))
       controls.maxZoom=600
-      camera.zoom=(camera.right-camera.left)/Math.max(1.65,2.04*innerWidth/innerHeight)
+      camera.zoom=(camera.right-camera.left)/Math.max(1.65,(2.04+.65*(patch.scale.y-1))*innerWidth/innerHeight)
       camera.updateProjectionMatrix()
       controls.update()
       draw()
