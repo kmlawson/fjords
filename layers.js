@@ -2,7 +2,7 @@ import * as T from './vendor/three.module.min.js'
 import {origin} from './landscape.js?v=15'
 
 // Kartverket SSR representative points in metres from the regional NW corner.
-const places={
+export const places={
   Lysefjord:[15500,12050],
   Preikestolen:[9436,14063], Kjerag:[32837,9430], Lysebotn:[36138,7405],
   Jørpeland:[1135,9680], Flørli:[23212,11553], Røssdalen:[18291,21711], Forsand:[4230,23106],
@@ -25,7 +25,7 @@ const angles={
   Håheller:[.35,.56,1,2.8],Oanes:[-.3,.6,1,2.4],Høllesli:[.8,.55,1,2.8],
   Fossmork:[-.65,.65,-1,3],Kallali:[.15,.68,-1,3]
 }
-export function labels(camera,focus){
+export function labels(camera,minZoom,focus){
   const layer=document.querySelector('#tags')
   const tags=Object.entries(places).map(([name,coords])=>{
     const el=document.createElement('span')
@@ -57,7 +57,7 @@ export function labels(camera,focus){
     camera.updateMatrixWorld()
     for(const [i,{el,coords,point:anchor,name}] of tags.entries()){
       el.hidden=true
-      if(name==='Lysefjord'&&(height===1||camera.zoom>2.8))continue
+      if(name==='Lysefjord'&&(height===1||camera.zoom>minZoom+1e-6))continue
       if(height===1&&camera.zoom>400)continue
       if(name==='Kjerag')el.textContent=camera.zoom>12?'Nesatindane':'Kjerag'
       if(name==='mountain'){
@@ -86,8 +86,11 @@ export function labels(camera,focus){
       if(px<radius||px>innerWidth-radius||py<35||py>innerHeight)continue
       for(const rise of small?[24,57,90,123,156]:[35,72,109]){
         const r={left:px-radius,right:px+radius,top:py-rise-26,bottom:py-rise+4}
-        if(r.top<4||occupied.some(b=>b.left<r.right&&b.right>r.left&&b.top<r.bottom&&b.bottom>r.top))continue
-        occupied.push(r)
+        // Reserve the leader and its anchor in both collision directions.
+        const stem={left:px-6,right:px+6,top:py-rise,bottom:py+6}
+        const overlaps=q=>occupied.some(b=>b.left<q.right&&b.right>q.left&&b.top<q.bottom&&b.bottom>q.top)
+        if(r.top<4||overlaps(r)||overlaps(stem))continue
+        occupied.push(r,stem)
         el.style.cssText='left:'+px+'px;top:'+py+'px;--rise:'+rise+'px;--angle:'+angle+'rad'
         el.hidden=false
         break

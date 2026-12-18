@@ -19,7 +19,7 @@ export function contours(draw,camera){
   interval.onchange=()=>update(true)
   return (shader,regional)=>{
     shader.uniforms.contourStep=spacing
-    shader.uniforms.contourFade={get value(){return .12+.88*fade(camera)}}
+    shader.uniforms.contourFade={get value(){return .48+.52*fade(camera)}}
     shader.uniforms.lineScale={value:Math.min(2,devicePixelRatio)}
     shader.vertexShader='varying float elevationM;\n'+shader.vertexShader.replace(
       '#include <begin_vertex>', '#include <begin_vertex>\nelevationM=position.y*1000.;')
@@ -51,8 +51,7 @@ export function contourLabels(camera){
     layer.replaceChildren()
     if(!visible||document.querySelector('#contours').getAttribute('aria-pressed')!=='true')return
     const opacity=fade(camera)
-    layer.style.opacity=String(.92*opacity)
-    if(opacity<.03)return
+    layer.style.opacity=String(.5+.42*opacity)
     const step=Number(document.querySelector('#interval').value)
     const {width,height,widthSegments:w,heightSegments:h}=mesh.geometry.parameters
     const pos=mesh.geometry.attributes.position.array

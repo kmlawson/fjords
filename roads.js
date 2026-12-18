@@ -20,7 +20,8 @@ function drape(mesh,lines,hiking){
     const a=heights.getY(k),b=heights.getY(k+1),c=heights.getY(k+w+1),d=heights.getY(k+w+2)
     return [x*cell/1000-width/2,a+fx*(b-a)+fy*(c-a)+Math.max(0,fx+fy-1)*(a-b-c+d),y*cell/1000-height/2]
   }
-  for(const record of lines){
+  const feature=[]
+  for(const [id,record] of lines.entries()){
     const [kind,surface,,points]=hiking?['path','',false,record]:record
     const finish=hiking?0:({asphalt:1,paved:1,concrete:2,'concrete:plates':2,gravel:3,fine_gravel:3,
       compacted:3,pebblestone:3,unpaved:4,sand:4,ground:4,grass:4,bare_rock:4,wood:4})[surface]||(kind==='track'?4:0)
@@ -41,6 +42,7 @@ function drape(mesh,lines,hiking){
         if(u-t<1e-7||x+dx*mid<0||x+dx*mid>w||y+dy*mid<0||y+dy*mid>h)continue
         starts.push(...vertex(x+dx*t,y+dy*t))
         ends.push(...vertex(x+dx*u,y+dy*u))
+        feature.push(record.sourceIndex??id)
         surfaces.push(finish)
         const length=cell*Math.hypot(dx,dy)
         caps.push(portals.has(points[k-2]+50000*points[k-1])?t*length:100,
@@ -54,6 +56,7 @@ function drape(mesh,lines,hiking){
   geo.setIndex([0,1,2,0,2,3])
   for(const [name,data,size] of [['cap',caps,2],['finish',surfaces,1],['startPoint',starts,3],['endPoint',ends,3],['styleInfo',styles,4]])
     geo.setAttribute(name,new T.InstancedBufferAttribute(new Float32Array(data),size))
+  geo.userData.feature=new Uint32Array(feature)
   geo.instanceCount=starts.length/3
   return geo
 }
@@ -205,7 +208,7 @@ export function roads(scene,draw,grain,enhanced,camera,controls){
     return state
   })
   const modeled=new WeakMap()
-  return {paint,get lines(){return layers[0].toggle.checked?layers[0].data:null},uniforms:paint.uniforms,get cleared(){return layers[0].toggle.checked?layers[0].cleared:null},update(mesh,bridge,near){
+  return {paint,layers,get lines(){return layers[0].toggle.checked?layers[0].data:null},uniforms:paint.uniforms,get cleared(){return layers[0].toggle.checked?layers[0].cleared:null},update(mesh,bridge,near){
     const road=layers[0]
     if(near&&!road.near&&road.toggle.checked&&!road.data&&!road.pending)queueMicrotask(road.toggle.onchange)
     road.near=near
@@ -218,10 +221,11 @@ export function roads(scene,draw,grain,enhanced,camera,controls){
       const useDeck=bridge&&!hiking
       const active=useDeck?modeled:cache
       if(!active.has(mesh)){
-        const lines=useDeck?data.flatMap(record=>{
+        const lines=useDeck?data.flatMap((record,id)=>{
+          record.sourceIndex=id
           const p=record[3]
           // Replace the bridge and junction only up to the two merge points.
-          if(p[0]===3721&&p[1]===20635)return [[...record.slice(0,3),p.slice(-6),record[4]]]
+          if(p[0]===3721&&p[1]===20635)return [Object.assign([...record.slice(0,3),p.slice(-6),record[4]],{sourceIndex:id})]
           if(p.some((x,i)=>i%2===0&&((x===3799&&p[i+1]===20637)||(x===3772&&p[i+1]===20601))))return []
           return [record]
         }):data

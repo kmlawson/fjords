@@ -1,12 +1,12 @@
 import {sections,sectionMode} from './terrain-sections.js'
-import island from './island.js'
 import {traffic} from './traffic.js?v=2'
-import {structures} from './structures.js?v=7'
-import {roads} from './roads.js?v=15'
+import {structures} from './structures.js?v=8'
+import {roads} from './roads.js?v=16'
 import {fleet} from './boats.js?v=4'
-import {labels} from './layers.js?v=8'
+import {inspectMap} from './inspect.js'
+import {labels,places} from './layers.js?v=9'
 import {surfaceGLSL,scenery,origin} from './landscape.js?v=17'
-import {contours,contourLabels} from './contours.js?v=3'
+import {contours,contourLabels} from './contours.js?v=4'
 import {sunlight} from './sunlight.js?v=2'
 import {keyboard} from './navigation.js?v=5'
 import * as T from './vendor/three.module.min.js'
@@ -30,8 +30,8 @@ function translate(nb){
     trueScale:['1× True scale','1× Naturlig'],relief:['2× Suggested','2× Anbefalt'],
     vertical:['Vertical exaggeration','Høydeoverdrivelse'],close:['Close','Lukk'],
     model:['Regional surface model · 50 m mesh · No seabed data','Regional overflatemodell · 50 m rutenett · Ingen dybdedata'],
-    help:['Drag to rotate and tilt. Scroll or pinch to zoom. Pan with two fingers or the right mouse button. WASD pans, Q/E rotates, +/− zooms and ↑/↓ tilts the camera. L toggles this panel.',
-      'Dra for å rotere og vippe. Rull eller knip for å zoome. Flytt kartet med to fingre eller høyre museknapp. WASD flytter, Q/E roterer, +/− zoomer og ↑/↓ vipper kameraet. L åpner og lukker panelet.']
+    help:['Drag to rotate and tilt. Scroll or pinch to zoom. Pan with two fingers or the right mouse button. WASD pans, Q/E rotates, +/− zooms and ↑/↓ tilts the camera. L toggles this panel. Right-click for coordinates and local details. Select a walking path for route information.',
+      'Dra for å rotere og vippe. Rull eller knip for å zoome. Flytt kartet med to fingre eller høyre museknapp. WASD flytter, Q/E roterer, +/− zoomer og ↑/↓ vipper kameraet. L åpner og lukker panelet. Høyreklikk for koordinater og stedsinformasjon. Velg en tursti for rutedetaljer.']
   }
   for(const [id,values] of Object.entries(strings)) $('#'+id).textContent=values[+nb]
   for(const [id,en,no] of [['plus','Zoom in','Zoom inn'],['minus','Zoom out','Zoom ut'],['leftTurn','Rotate left (Q)','Roter mot venstre (Q)'],['rightTurn','Rotate right (E)','Roter mot høyre (E)'],['home','Reset view','Tilbakestill']]){
@@ -110,7 +110,7 @@ async function start(){
   const [data,map,shore]=await Promise.all([
     fetch('./height.bin').then(r=>r.arrayBuffer()),
     new T.TextureLoader().loadAsync('./overview/surface.webp'),
-    new T.TextureLoader().loadAsync('./smooth-shore.png?v=2')
+    new T.TextureLoader().loadAsync('./smooth-shore.png?v=3')
   ].map(p=>p.then(value=>{done();return value})))
   const h=new Uint16Array(data)
   const geo=new T.PlaneGeometry(45,36,900,720)
@@ -171,7 +171,7 @@ async function start(){
   grain.magFilter=T.LinearFilter
   grain.needsUpdate=true
   const roadLayer=roads(scene,draw,grain,enhanced,camera,controls)
-  const drawLabels=labels(camera,(point,[east,up,south,span,offsetZ=0,offsetY=0],name)=>{
+  const drawLabels=labels(camera,controls.minZoom,(point,[east,up,south,span,offsetZ=0,offsetY=0],name)=>{
     if(!controls.enabled)return
     if(patch&&name==='Kjeragbolten'){visit("bolt");return}
     if(patch&&name==='Preikestolen'){visit("picnic");return}
@@ -249,21 +249,6 @@ async function start(){
   }
   const land=new T.Mesh(geo,material)
   scene.add(land)
-  // A small island lost to the flat lake pixels of the regional DEM.
-  const isle=new T.PlaneGeometry(.17,.20,17,20)
-  isle.rotateX(-Math.PI/2)
-  const tint=[]
-  island.flat().forEach((rise,i)=>{
-    isle.attributes.position.setY(i,(rise-5)*.0001)
-    const shade=.67+.32*Math.sin(i*4.67)**2
-    const color=new T.Color(rise>36?0x536544:0x837966).multiplyScalar(shade)
-    tint.push(color.r,color.g,color.b)
-  })
-  isle.setAttribute('color',new T.Float32BufferAttribute(tint,3))
-  isle.computeVertexNormals()
-  const outcrop=new T.Mesh(isle,new T.MeshStandardMaterial({vertexColors:true}))
-  outcrop.position.set(6.18-22.5,.041,2.505-18)
-  land.add(outcrop)
   const showStructures=structures(land,refresh,grain)
   // Trace every boundary vertex so the cut faces meet the relief exactly.
   function solid(mesh,base){
@@ -477,7 +462,7 @@ async function start(){
   let fullHabitat
   const upgraded=new Set()
   async function texture(name,uniform,full){
-    const tex=await new T.TextureLoader().loadAsync((full?'./':'./overview/')+name)
+    const tex=await new T.TextureLoader().loadAsync((full?'./':'./overview/')+name+(name==='habitat.png'?'?v=2':''))
     if(!full&&upgraded.has(name)){tex.dispose();return}
     if(full)upgraded.add(name)
     if(uniform===canopyMap){
@@ -547,6 +532,7 @@ async function start(){
     if(controls.enabled&&event.button===0)anchor()
   },true)
   keyboard(camera,controls,anchor)
+  inspectMap(renderer.domElement,camera,controls,()=>patch||land,roadLayer,shore,quay,places,origin)
   const light=sunlight(()=>patch||land,draw)
   const buttons=[...document.querySelectorAll('[data-site]')]
   function overview(){

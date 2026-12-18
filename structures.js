@@ -49,6 +49,7 @@ export function structures(land,draw,grain){
     bridge.position.set(3985.889,0,20880.512)
     bridge.rotation.y=-Math.atan2(487.963,373.112)
     group.add(bridge)
+    land.userData.bridge=bridge
     // Approximate the road cut only while the model is visible. Preserve the
     // original samples for the plain map and when the roads are switched off.
     const junction=new T.BufferGeometry(),vertices=[],colors=[]
