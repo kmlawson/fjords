@@ -34,6 +34,7 @@ export function labels(camera,minZoom,focus){
     const el=document.createElement('span')
     el.textContent=name
     if(name==='Lysefjord')el.className='fjord'
+    el.dataset.place=name
     el.tabIndex=0
     el.setAttribute('role','button')
     const point=new T.Vector3()
