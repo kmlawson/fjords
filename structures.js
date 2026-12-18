@@ -15,16 +15,21 @@ function model({parts}){
   return geometry
 }
 
-export function structures(land,draw,done){
+export function structures(land,draw,done,grain){
   const group=new T.Group()
   group.scale.setScalar(.001)
   group.position.set(-22.5,0,-18)
   const material=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
   const heights=land.geometry.attributes.position
+  const cut=[[3700,20600,62],[3700,20650,49],[3750,20600,41],[3750,20650,40],
+    [3800,20600,39],[3800,20650,20],[3800,20550,44]].map(([x,z,y])=>{
+    const i=x/50+901*z/50
+    return [i,heights.getY(i),y/1000]
+  })
   function ground(x,z){
     const u=x/50,v=z/50,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j
     const k=i+j*901
-    const [p,q,r,s]=[0,1,901,902].map(n=>heights.getY(k+n)*1000)
+    const [p,q,r,s]=[0,1,901,902].map(n=>(cut.find(([index])=>index===k+n)?.[2]??heights.getY(k+n))*1000)
     return p+a*(q-p)+b*(r-p)+Math.max(0,a+b-1)*(p-q-r+s)
   }
   Promise.all(['models/bridge','models/portal','portals'].map(async name=>{
@@ -36,22 +41,68 @@ export function structures(land,draw,done){
     bridge.position.set(3985.889,0,20880.512)
     bridge.rotation.y=-Math.atan2(487.963,373.112)
     group.add(bridge)
-    // Tie the northwest deck end into the approach on the coarse regional mesh.
-    const end=new T.Vector3(3799.333,44,20636.53)
-    const start=new T.Vector3(3785,ground(3785,20609),20609)
-    const ramp=new T.Mesh(new T.BoxGeometry(12.3,3,start.distanceTo(end)+1),new T.MeshBasicMaterial({color:0x696d70}))
-    ramp.position.lerpVectors(start,end,.5)
-    ramp.lookAt(end)
-    ramp.position.y-=1.45
-    group.add(ramp)
+    // Approximate the road cut only while the model is visible. Preserve the
+    // original samples for the plain map and when the roads are switched off.
+    const junction=new T.BufferGeometry(),vertices=[],colors=[]
+    function quad(a,b,c,d,tint){
+      const color=new T.Color(tint)
+      for(const p of [a,b,c,a,c,d]){
+        vertices.push(...p)
+        colors.push(color.r,color.g,color.b)
+      }
+    }
+    function lane(points){
+      let prev
+      points.forEach(([x,y,z,w],i)=>{
+        const a=points[Math.max(0,i-1)],b=points[Math.min(points.length-1,i+1)]
+        const angle=Math.atan2(b[2]-a[2],b[0]-a[0])
+        const edge=(s,h=0)=>[x-s*Math.sin(angle),y+h,z+s*Math.cos(angle)]
+        const next=[edge(-w),edge(w),edge(-w,-45),edge(w,-45),
+          edge(-w+.36,.035),edge(-w+.5,.035),edge(w-.36,.035),edge(w-.5,.035)]
+        if(prev){
+          for(const [j,k,col] of [[0,1,0x696d70],[0,2,0x79766c],[1,3,0x858277],[4,5,0xd4cfbb],[6,7,0xd4cfbb]])
+            quad(prev[j],prev[k],next[k],next[j],col)
+        }
+        prev=next
+      })
+    }
+    // Two branches of Fossanvegen meet the divided Nibetunnelen approach.
+    lane([[3800,44,20637.3,6.15],[3793,44.4,20628,6],[3786,45,20614,5],[3782,45.3,20607,5],[3772,46,20601,4]])
+    lane([[3797,44.2,20634,4],[3780,45.4,20619,4],[3772,46,20609,4],[3772,46,20601,4]])
+    lane([[3722.25,49,20627.3,4],[3735,48.2,20623,4],[3756,47,20612,4],[3772,46,20601,4],[3792,46,20582,4],[3808,46,20562,4],[3821,ground(3821,20541)+.2,20541,1]])
+    lane([[3721.18,49,20635.24,4],[3731,48.4,20632,4],[3756,47,20620,4],[3772,46,20609,4],[3795,46,20589,4],[3811,46,20570,4],[3822,44,20552,4],[3831,ground(3831,20534)+.3,20534,2],[3835,ground(3835,20524)+.2,20524,1]])
+    junction.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+    junction.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+    const paving=material.clone()
+    paving.onBeforeCompile=shader=>{
+      shader.uniforms.grain={value:grain}
+      shader.vertexShader='varying vec3 roadPoint;\n'+shader.vertexShader.replace(
+        '#include <begin_vertex>','#include <begin_vertex>\nroadPoint=position;')
+      shader.fragmentShader='uniform sampler2D grain; varying vec3 roadPoint;\n'+shader.fragmentShader.replace(
+        '#include <color_fragment>',`
+        #include <color_fragment>
+        vec2 coord=roadPoint.xz+roadPoint.y*vec2(.57,.92);
+        diffuseColor.rgb*=.96+.23*(texture2D(grain,coord/118.).r-.5)
+                             +.17*(texture2D(grain,coord/760.).r-.5);`)
+    }
+    group.add(new T.Mesh(junction,paving))
     const mouths=new T.InstancedMesh(model(arch),material,portals.length)
     portals.forEach(([x,z,yaw],i)=>{
-      const y=Math.abs(x-4172.44)<.1&&Math.abs(z-21124.49)<.1?44:ground(x,z)
+      const y=Math.hypot(x-3722,z-20631)<7?49:Math.abs(x-4172.44)<.1&&Math.abs(z-21124.49)<.1?44:ground(x,z)
       mouths.setMatrixAt(i,new T.Matrix4().makeRotationY(yaw).setPosition(x,y,z))
     })
     group.add(mouths)
     land.add(group)
     draw()
   }).catch(console.warn).finally(done)
-  return enabled=>group.visible=!!group.parent&&enabled
+  group.visible=false
+  return enabled=>{
+    const visible=!!group.parent&&enabled
+    if(group.visible!==visible){
+      for(const [i,original,graded] of cut)heights.setY(i,visible?graded:original)
+      heights.needsUpdate=true
+      group.visible=visible
+    }
+    return visible
+  }
 }

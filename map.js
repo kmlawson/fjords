@@ -1,6 +1,6 @@
-import {structures} from './structures.js'
+import {structures} from './structures.js?v=2'
 import {buildings} from './buildings.js?v=2'
-import {roads} from './roads.js?v=4'
+import {roads} from './roads.js?v=5'
 import {fleet} from './boats.js'
 import {labels} from './layers.js?v=3'
 import {surfaceGLSL,scenery,origin} from './landscape.js?v=7'
@@ -146,7 +146,7 @@ async function start(){
   grain.magFilter=T.LinearFilter
   grain.needsUpdate=true
   const drawBuildings=buildings(scene,draw,done)
-  const roadLayer=roads(scene,draw,done)
+  const roadLayer=roads(scene,draw,done,map,grain,enhanced)
   const drawLabels=labels(camera)
   const drawHeights=contourLabels(camera)
   $('#labels').onchange=draw
@@ -183,7 +183,7 @@ async function start(){
   }
   const land=new T.Mesh(geo,material)
   scene.add(land)
-  const showStructures=structures(land,draw,done)
+  const showStructures=structures(land,draw,done,grain)
   // Trace every boundary vertex so the cut faces meet the relief exactly.
   function solid(mesh,base){
     const {widthSegments:w,heightSegments:h,width,height}=mesh.geometry.parameters

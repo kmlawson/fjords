@@ -8,7 +8,7 @@ function drape(mesh,lines,hiking){
   const [west,north]=origin(mesh)
   const cell=width*1000/w
   const heights=mesh.geometry.attributes.position
-  const starts=[],ends=[],styles=[]
+  const starts=[],ends=[],styles=[],surfaces=[]
   function vertex(x,y){
     const i=Math.max(0,Math.min(w-1,Math.floor(x))),j=Math.max(0,Math.min(h-1,Math.floor(y)))
     const fx=x-i,fy=y-j,k=j*(w+1)+i
@@ -16,7 +16,9 @@ function drape(mesh,lines,hiking){
     return [x*cell/1000-width/2,a+fx*(b-a)+fy*(c-a)+Math.max(0,fx+fy-1)*(a-b-c+d),y*cell/1000-height/2]
   }
   for(const record of lines){
-    const [kind,,,points,rgb]=hiking?['path','',false,record]:record
+    const [kind,surface,,points,rgb]=hiking?['path','',false,record]:record
+    const finish=hiking?0:({asphalt:1,paved:1,concrete:2,'concrete:plates':2,gravel:3,fine_gravel:3,
+      compacted:3,pebblestone:3,unpaved:4,sand:4,ground:4,grass:4,bare_rock:4,wood:4})[surface]||(kind==='track'?4:0)
     const stroke=hiking?1.05:({primary:1.65,secondary:1.5,tertiary:1.4,track:1.1,service:1.15})[kind]||1.3
     const color=hiking?new T.Color('#ffae48'):new T.Color().setRGB(rgb[0]/255,rgb[1]/255,rgb[2]/255,T.SRGBColorSpace)
     for(let k=2;k<points.length;k+=2){
@@ -34,6 +36,7 @@ function drape(mesh,lines,hiking){
         if(u-t<1e-7||x+dx*mid<0||x+dx*mid>w||y+dy*mid<0||y+dy*mid>h)continue
         starts.push(...vertex(x+dx*t,y+dy*t))
         ends.push(...vertex(x+dx*u,y+dy*u))
+        surfaces.push(finish)
         styles.push(color.r,color.g,color.b,stroke)
       }
     }
@@ -41,21 +44,24 @@ function drape(mesh,lines,hiking){
   const geo=new T.InstancedBufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute([0,-1,0,1,-1,0,1,1,0,0,1,0],3))
   geo.setIndex([0,1,2,0,2,3])
-  for(const [name,data,size] of [['startPoint',starts,3],['endPoint',ends,3],['styleInfo',styles,4]])
+  for(const [name,data,size] of [['finish',surfaces,1],['startPoint',starts,3],['endPoint',ends,3],['styleInfo',styles,4]])
     geo.setAttribute(name,new T.InstancedBufferAttribute(new Float32Array(data),size))
   geo.instanceCount=starts.length/3
   return geo
 }
 
-function lineLayer(hiking){
+function lineLayer(hiking,map,grain,enhanced){
   const material=new T.ShaderMaterial({
+    defines:{IS_TRAIL:hiking?1:0},
     transparent:true,depthWrite:false,side:T.DoubleSide,
-    uniforms:{viewport:{value:new T.Vector2()},},
+    uniforms:{enhanced,photo:{value:map},grain:{value:grain},regional:{value:true},viewport:{value:new T.Vector2()},},
     vertexShader:`
+    attribute float finish;
     attribute vec3 startPoint,endPoint;
     attribute vec4 styleInfo;
     uniform vec2 viewport;
     varying vec4 style;
+    varying vec3 sampleAt;
     varying vec2 distancePx;
     varying float lengthPx;
     void main(){
@@ -71,9 +77,13 @@ function lineLayer(hiking){
       gl_Position.xy+=(dir*shift.x+vec2(-dir.y,dir.x)*shift.y)*2./viewport;
       gl_Position.z-=clamp(.9/(projectionMatrix[0][0]*viewport.x),.00006,.012)*.012;
       style=styleInfo;
+      sampleAt=vec3(mix(startPoint,endPoint,position.x).xz*1000.,finish);
     }`,
     fragmentShader:`
+    uniform sampler2D photo,grain;
+    uniform bool enhanced,regional;
     varying vec4 style;
+    varying vec3 sampleAt;
     varying vec2 distancePx;
     varying float lengthPx;
     void main(){
@@ -81,6 +91,20 @@ function lineLayer(hiking){
       float alpha=1.-smoothstep(style.w*.5-.42,style.w*.5+.43,d);
       if(alpha<.01)discard;
       vec3 ink=style.rgb;
+      if(enhanced && regional && IS_TRAIL==0){
+        vec2 p=sampleAt.xy;
+        vec3 local=texture2D(photo,vec2(.5,.5)+p/vec2(45000.,-36000.)).rgb;
+        float type=sampleAt.z;
+        vec3 base=mix(ink,local,.56);
+        float luma=dot(base,vec3(.2126,.7152,.0722));
+        vec3 tint=type<.5?vec3(1.):type<1.5?vec3(.88,.89,.91):
+          type<2.5?vec3(1.15,1.13,1.09):type<3.5?vec3(1.23,1.12,.95):vec3(1.12,.97,.74);
+        float rough=type>2.5?1.:.48;
+        float wear=texture2D(grain,p/1500.).r-.5;
+        float fleck=texture2D(grain,p/350.).r-.5;
+        float shoulder=smoothstep(.14,.65,d/style.w);
+        ink=mix(base,vec3(luma)*tint,.58)*(1.+rough*(wear*.55+fleck*.35)-shoulder*.16);
+      }
       gl_FragColor=vec4(ink,alpha*.93);
       #include <colorspace_fragment>
     }`
@@ -93,10 +117,10 @@ function lineLayer(hiking){
   return line
 }
 
-export function roads(scene,draw,done){
+export function roads(scene,draw,done,map,grain,enhanced){
   const layers=['roads','trails'].map(id=>{
     const toggle=document.querySelector('#'+id),hiking=id==='trails'
-    const line=lineLayer(hiking)
+    const line=lineLayer(hiking,map,grain,enhanced)
     scene.add(line)
     const state={line,toggle,hiking,cache:new WeakMap()}
     toggle.onchange=async()=>{
@@ -128,12 +152,19 @@ export function roads(scene,draw,done){
       const useDeck=bridge&&!hiking
       const active=useDeck?modeled:cache
       if(!active.has(mesh)){
-        const lines=useDeck?data.filter(([, , ,p])=>!(p[0]===3799&&p[1]===20637&&p[2]===3812)):data
+        const lines=useDeck?data.flatMap(record=>{
+          const p=record[3]
+          // Replace the bridge and junction only up to the two merge points.
+          if(p[0]===3721&&p[1]===20635)return [[...record.slice(0,3),p.slice(-6),record[4]]]
+          if(p.some((x,i)=>i%2===0&&((x===3799&&p[i+1]===20637)||(x===3772&&p[i+1]===20601))))return []
+          return [record]
+        }):data
         const geometry=drape(mesh,lines,hiking)
         active.set(mesh,geometry)
         mesh.geometry.addEventListener('dispose',()=>geometry.dispose())
       }
       line.geometry=active.get(mesh)
+      line.material.uniforms.regional.value=mesh.geometry.parameters.width===45
       line.scale.y=mesh.scale.y
       line.material.uniforms.viewport.value.set(innerWidth,innerHeight)
     }
