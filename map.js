@@ -1,3 +1,4 @@
+import {contours} from './contours.js'
 import {sunlight} from './sunlight.js'
 import {keyboard} from './navigation.js'
 import * as T from './vendor/three.module.min.js'
@@ -7,6 +8,7 @@ function translate(nb){
   document.documentElement.lang=nb?'nb':'en'
   const strings={
     lang:['Norsk','English'], settings:['View controls','Visning'], info:['Map data','Kartdata'],
+    contourLabel:['Contours','Høydekurver'],
     plainLabel:['No Enhancement','Uten forbedring'],
     tip:['Check to disable shoreline smoothing, shading from 10 m terrain and simulated surface grain. The grain is illustrative. Heights stay unchanged.',
       'Kryss av for å slå av utjevning av strandlinjen, skyggelegging fra 10 m terreng og simulert tekstur. Høydene endres ikke.'],
@@ -22,9 +24,22 @@ function translate(nb){
     $('#'+id).title=nb?no:en
     $('#'+id).setAttribute('aria-label',nb?no:en)
   }
+  $('#contours').title=strings.contourLabel[+nb]
+  $('#spacing').title=nb?'Ekvidistanse':'Contour spacing'
+  $('#interval').setAttribute('aria-label',$('#spacing').title)
   $('#lang').onclick=()=>translate(!nb)
 }
 translate(false)
+function placeTip(){
+  const box=$('#enhancement').getBoundingClientRect()
+  const tip=$('#tip')
+  tip.style.left=box.left+'px'
+  tip.style.top=(box.top>tip.offsetHeight+10?box.top-tip.offsetHeight-5:box.bottom+5)+'px'
+}
+$('#enhancement').addEventListener('pointerenter',placeTip)
+$('#plain').addEventListener('focus',placeTip)
+$('section').addEventListener('scroll',placeTip)
+addEventListener('resize',placeTip)
 $('#info').onclick=()=>$('dialog').showModal()
 
 async function start(){
@@ -75,6 +90,7 @@ async function start(){
   grain.minFilter=T.LinearMipmapLinearFilter
   grain.magFilter=T.LinearFilter
   grain.needsUpdate=true
+  const applyContours=contours(draw)
   const material=new T.MeshBasicMaterial({map,side:T.DoubleSide})
   material.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,{shore:{value:shore},enhanced,fineRelief,smoothCoast,grain:{value:grain}})
@@ -104,6 +120,7 @@ async function start(){
       }
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.0185,.091,.150),water);
       `)
+    applyContours(shader,true)
   }
   const land=new T.Mesh(geo,material)
   scene.add(land)
@@ -289,6 +306,7 @@ async function start(){
       texture.colorSpace=T.SRGBColorSpace
       texture.anisotropy=4
       patch=new T.Mesh(surface,new T.MeshBasicMaterial({map:texture,side:T.DoubleSide}))
+      patch.material.onBeforeCompile=shader=>applyContours(shader,false)
       patch.userData.coords=button.dataset.site==='preikestolen'?[58.986,6.188]:[59.034,6.594]
       solid(patch,-.06)
       scene.add(patch)

@@ -46,10 +46,23 @@ section{max-height:calc(90dvh - 60px);overflow:auto}
 #sunStatus{display:block;margin-bottom:10px;font-weight:600}
 #help{font-size:13px}
 #plain{width:18px;height:18px;margin:0}
-#tip{display:none;background:#193e39;color:white;border-radius:12px;padding:10px;font-size:13px}
-#enhancement:hover #tip,#enhancement:focus-within #tip{display:block}
+#tip{position:fixed;z-index:5;width:min(254px,85vw);pointer-events:none;display:none;background:#193e39;color:white;border-radius:12px;padding:10px;font-size:13px}
+#enhancement:hover #tip,#enhancement:has(:focus-visible) #tip{display:block}
+#lines{display:flex;pointer-events:auto;margin-left:auto;align-items:center}
+#contours{display:flex;align-items:center;gap:7px;border-radius:22px 0 0 22px;padding:0 12px}
+#contours[aria-pressed=true]{background:#193e39;color:white}
+#interval{appearance:none;cursor:pointer;height:44px;width:44px;opacity:0;position:absolute;inset:0}
+#spacing{position:relative;display:grid;place-items:center;background:#fffef7;border:1px solid #193e3926;border-left:0;width:44px;height:44px;border-radius:0 22px 22px 0}
+#spacing:focus-within{outline:2px solid #193e39}
+@media(max-width:600px){#contourLabel{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#lang{padding:0 9px;font-size:12px}#contours{padding:0 9px}header{gap:4px}}
+@media(max-width:360px){h1{font-size:24px}}
 </style>
-<header><div><small>Rogaland · 59° N</small><h1>Lysefjord</h1></div><button id="lang">Norsk</button></header>
+<header><div><small>Rogaland · 59° N</small><h1>Lysefjord</h1></div><div id="lines">
+<button id="contours" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 15C2 9 7 3 14 2S20 9 22 14 17 22 11 21 2 21 2 15Z"/><path d="M6 14Q7 6 14 6C17 6 16 10 18 13S15 18 11 17 6 18 6 14Z"/><ellipse cx="12" cy="12" rx="2.6" ry="2.2"/></svg><span id="contourLabel"></span></button>
+<label id="spacing"><svg width="16" height="10" aria-hidden="true"><path d="M2 2L8 8 14 2" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+<select id="interval"><option value="10">10 m</option><option value="20">20 m</option><option value="25">25 m</option><option value="50">50 m</option><option value="100" selected>100 m</option><option value="200">200 m</option></select></label>
+</div><button id="lang">Norsk</button></header>
 <div id="places"><button data-site="preikestolen">Preikestolen · 1 m</button> <button data-site="kjerag">Kjerag · 1 m</button><button id="back" hidden>← Lysefjord</button></div>
 <img id="preview" src="./land.webp?v=4" alt="Lysefjord">
 <div id="message">Loading 3D…</div>
@@ -82,6 +95,6 @@ window.showFallback=function(){
   message.innerHTML='<button onclick="location.reload()">Retry 3D · Prøv igjen</button>'
 }
 setTimeout(window.showFallback,15000)
-import('./map.js?v=13').catch(function(error){console.error(error);window.showFallback()})
+import('./map.js?v=14').catch(function(error){console.error(error);window.showFallback()})
 </script>
 </html>
