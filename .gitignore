@@ -1,0 +1,8 @@
+.DS_Store
+/photos/
+/sources/
+/goal/
+/docs/
+/approximate-give-or-take.png
+*.bundle
+.env*
