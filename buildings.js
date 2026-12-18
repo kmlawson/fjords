@@ -74,7 +74,7 @@ function material(part){
   return mat
 }
 
-export function buildings(scene,draw,done,paint){
+export function buildings(scene,draw,paint){
   const toggle=document.querySelector('#buildings')
   const group=new T.Group()
   scene.add(group)
@@ -175,9 +175,9 @@ export function buildings(scene,draw,done,paint){
       group.add(batch)
     }
     draw()
-  }).catch(error=>{console.warn(error);toggle.checked=false;toggle.disabled=true}).finally(done)
-  function render(mesh,enhanced){
-    group.visible=!!data&&toggle.checked&&enhanced
+  }).catch(error=>{console.warn(error);toggle.checked=false;toggle.disabled=true})
+  function render(mesh,enhanced,near){
+    group.visible=!!data&&toggle.checked&&enhanced&&near
     if(special)special.visible=group.visible
     toggle.disabled=!enhanced
     if(!group.visible)return

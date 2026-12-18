@@ -1,4 +1,3 @@
-import {scree} from './ross.js'
 import tractors from './fields.js'
 import * as T from './vendor/three.module.min.js'
 
@@ -299,9 +298,10 @@ function sampler(mesh){
   }
 }
 
-export function summits(scene,land,camera,time){
+export function summits(scene,land,camera,time,refresh){
   const region=group(scene,-22.5,0,-18),height=sampler(land)
-  const rocks=scree(region,height)
+  let rocks,requested=false
+  const valley=new V()
   const machines=tractors.map(([x,z,angle],i)=>{
     const tractor=group(region,x,height(x,z)+.07,z)
     tractor.rotation.order='YXZ'
@@ -326,10 +326,6 @@ export function summits(scene,land,camera,time){
     }
     return tractor
   })
-  const sun=new T.DirectionalLight(0xfff0dc,2.24)
-  sun.position.set(-4,9,4)
-  const sky=new T.HemisphereLight(0xe9f3ff,0xab9d92,1.64)
-  scene.add(sun,sky)
   // Local metres relative to the original Kjerag tile. The lower run
   // bends west across the apron before entering the fjord.
   const runout=[[-25,214],[-42,186],[-69,159],[-82,139],[-123,120],[-160,96],[-210,88],[-226,75],[-289,54],[-305,34],[-330,26],[-349,-12],[-368,-32],[-361,-65],[-376,-121],[-366,-171],[-355,-213]]
@@ -341,7 +337,16 @@ export function summits(scene,land,camera,time){
   return (patch,on)=>{
     const span=2000*camera.right/camera.zoom
     for(const machine of machines)machine.visible=span<1400
-    rocks.visible=span<2700
+    let visible=false
+    if(!patch&&on&&span<2700){
+      valley.set(-3.85,.19*land.scale.y,3.4).project(camera)
+      visible=Math.abs(valley.x)<1+1600/span&&Math.abs(valley.y)<1+1600/span*camera.right/camera.top
+      if(visible&&!requested){
+        requested=true
+        import('./ross.js').then(({scree})=>{rocks=scree(region,height);refresh()}).catch(console.warn)
+      }
+    }
+    if(rocks)rocks.visible=visible
     region.visible=on&&!patch&&span<4800
     region.scale.set(.001,.001*land.scale.y,.001)
     for(const item of Object.values(cache))item.g.visible=false

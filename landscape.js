@@ -11,7 +11,7 @@ export function origin(mesh){
 export const surfaceGLSL=`
 uniform sampler2D fields,habitat,exposure,canopyMap,vegetation,slopes;
 varying vec3 smoothNormal;
-uniform bool wooded;
+uniform bool wooded,navigating;
 uniform sampler2D roadPaint;
 uniform vec4 roadRegion;
 uniform float clockWater;
@@ -24,7 +24,7 @@ float field(vec2 p){return texture2D(grain,p/256.).r-.5;}
 vec4 crownSample(vec2 uv,vec2 shift,float strength){
   vec2 dx=dFdx(uv),dy=dFdy(uv);
   vec4 sampleC=textureGrad(canopyMap,uv,dx,dy);
-  if(strength<.005)return sampleC;
+  if(navigating||strength<.005)return sampleC;
   vec2 start=uv+shift*.43;
   vec4 prev=textureGrad(canopyMap,start,dx,dy);
   float gap=1.-prev.a;

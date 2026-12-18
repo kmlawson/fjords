@@ -88,6 +88,40 @@ header>div:first-child{text-shadow:0 0 5px #fffef7,0 0 12px #fffef7,0 0 20px #ff
 #elevations{position:fixed;inset:0;pointer-events:none}
 #elevations span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:600 11px system-ui;font-variant-numeric:tabular-nums;color:#f5efdf;background:#162a2590;border-radius:4px;padding:1px 5px;box-shadow:0 0 0 1px #ffffff40}
 @media(max-width:410px){#settings,#info{padding:0 10px;font-size:12px}}
+
+button,summary{min-height:36px;padding:0 12px;font-size:13px}
+nav{top:50%;transform:translateY(-50%)}
+nav button{width:38px;padding:0;font-size:19px}
+#places{top:calc(4% + clamp(84px,4.6vw + 38px,106px))}
+#places button,[data-site]{font-size:12px;padding:0 10px}
+#interval,#spacing{height:36px;width:36px}
+#tags .fjord{background:#114864ed;letter-spacing:.055em;font-family:Georgia,serif;font-style:italic;font-size:16px}
+#quick:empty,#menuLinks:empty{display:none}
+@media(max-width:700px),(max-height:520px),(max-aspect-ratio:4/5){
+  header{top:max(12px,env(safe-area-inset-top));left:12px;right:12px}
+  header small,#contourLabel{display:none}
+  h1{font-size:28px;margin:0}
+  #contours,#interval,#spacing{height:42px;width:42px;padding:0}
+  #places{top:60px;left:12px}
+  footer,nav{bottom:max(18px,calc(env(safe-area-inset-bottom) + 10px));top:auto;transform:none}
+  footer{left:calc(50% - min(47vw,156px));right:auto;z-index:4}
+  nav{flex-direction:row;right:calc(50% - min(47vw,156px));box-shadow:0 2px 12px #1233}
+  nav button{width:min(12.8vw,43px);min-height:42px}
+  #sun{border:0;border-left:1px solid #193e3926}
+  #sunFields{bottom:76px;top:auto;right:50%;transform:translateX(50%);max-height:calc(100dvh - 92px)}
+  #settings{width:44px;height:44px;font-size:0;padding:0;background:#163d38;color:white;box-shadow:0 2px 12px #1233}
+  #settings:after{display:none}
+  #settings:before{content:'';width:19px;height:2px;background:white;box-shadow:0 -6px white,0 6px white}
+  #settings::-webkit-details-marker{display:none}
+  details[open] #settings:before{content:'×';font-size:25px;width:auto;height:auto;background:none;box-shadow:none}
+  footer section{bottom:54px;padding:14px;width:min(312px,94vw);max-height:calc(100dvh - 94px)}
+  #quick,#menuLinks{display:flex;gap:6px;margin:0 0 10px}
+  #quick button,#menuLinks button{flex:1;min-height:42px}
+  #quick:has([hidden]){display:none}
+  .sunrow{padding:10px 0}
+  #help{display:none}
+  #menuLinks{margin:6px 0 0}
+}
 </style>
 <div id="elevations"></div>
 <div id="tags"></div>
@@ -98,7 +132,7 @@ header>div:first-child{text-shadow:0 0 5px #fffef7,0 0 12px #fffef7,0 0 20px #ff
 </div><button id="lang">Norsk</button></header>
 <div id="places"><button data-site="preikestolen">Preikestolen · 1 m</button> <button data-site="kjerag">Kjerag · 1 m</button><button id="back" hidden>← Lysefjord</button></div>
 <img id="preview" src="./land.webp?v=4" alt="Lysefjord">
-<div id="message"></div><label id="loading"><span id="loadingLabel">Loading…</span><progress value="0" max="16"></progress></label>
+<div id="message"></div><label id="loading"><span id="loadingLabel">Loading…</span><progress value="0" max="10"></progress></label>
 <nav><button id="plus">+</button><button id="minus">−</button><button id="leftTurn" aria-keyshortcuts="Q">↶</button><button id="rightTurn" aria-keyshortcuts="E">↷</button><button id="home"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M2 9L10 2L18 9M4 8V18H8V12H12V18H16V8"/></svg></button><button id="sun" aria-controls="sunFields" aria-expanded="false" title="Time and sunlight"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></svg></button></nav>
 <section id="sunFields" hidden>
 <div class="timeRow"><b id="sunTitle"></b><button id="offSun">Off</button></div>
@@ -110,6 +144,7 @@ header>div:first-child{text-shadow:0 0 5px #fffef7,0 0 12px #fffef7,0 0 20px #ff
 </section>
 <footer>
 <details><summary id="settings" aria-keyshortcuts="L" data-scale="1×"></summary><section>
+<div id="quick"></div>
 <label><span id="vertical"></span> <output>1×</output><input id="scale" type=range min=1 max=5 step=.25 value=1></label>
 <div class="presets"><button id="trueScale" aria-pressed="true"></button><button id="relief" aria-pressed="false"></button></div>
 <label class="sunrow"><input type="checkbox" id="labels" checked><span id="placeLabel"></span></label>
@@ -119,7 +154,7 @@ header>div:first-child{text-shadow:0 0 5px #fffef7,0 0 12px #fffef7,0 0 20px #ff
 <label class="sunrow"><input type="checkbox" id="trees" checked><span id="treeLabel"></span></label>
 <label class="sunrow"><input type="checkbox" id="motion" checked><span id="motionLabel"></span></label>
 <div id="enhancement"><label class="sunrow"><input id="plain" type="checkbox" aria-describedby="tip"><span id="plainLabel"></span></label><div role="tooltip" id="tip"></div></div>
-<span id="help"></span>
+<span id="help"></span><div id="menuLinks"></div>
 </section></details>
 <button id="info"></button>
 </footer>
@@ -141,6 +176,6 @@ window.showFallback=function(){
   message.innerHTML='<button onclick="location.reload()">Retry 3D · Prøv igjen</button>'
 }
 setTimeout(window.showFallback,15000)
-import('./map.js?v=45').catch(function(error){console.error(error);window.showFallback()})
+import('./map.js?v=46').catch(function(error){console.error(error);window.showFallback()})
 </script>
 </html>

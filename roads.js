@@ -1,4 +1,4 @@
-import {pavement} from './pavement.js?v=4'
+import {pavement} from './pavement.js?v=5'
 import * as T from './vendor/three.module.min.js'
 import {origin} from './landscape.js?v=15'
 
@@ -169,7 +169,7 @@ function lineLayer(hiking,grain,enhanced,casing=false){
   return line
 }
 
-export function roads(scene,draw,done,grain,enhanced,camera,controls){
+export function roads(scene,draw,grain,enhanced,camera,controls){
   const paint=pavement(camera,controls)
   const layers=['roads','trails'].map(id=>{
     const toggle=document.querySelector('#'+id),hiking=id==='trails'
@@ -181,7 +181,7 @@ export function roads(scene,draw,done,grain,enhanced,camera,controls){
     scene.add(line)
     const state={line,edge,toggle,hiking,cache:new WeakMap()}
     toggle.onchange=async()=>{
-      if(toggle.checked&&!state.data&&!state.pending){
+      if(toggle.checked&&(hiking||state.near)&&!state.data&&!state.pending){
         state.pending=true
         try{
           const response=await fetch('./'+id+'.json?v=2')
@@ -201,16 +201,18 @@ export function roads(scene,draw,done,grain,enhanced,camera,controls){
       }
       draw()
     }
-    if(toggle.checked)queueMicrotask(()=>toggle.onchange().finally(hiking?()=>{}:done))
-    else if(!hiking)done()
+    if(hiking&&toggle.checked)queueMicrotask(toggle.onchange)
     return state
   })
   const modeled=new WeakMap()
-  return {paint,get lines(){return layers[0].toggle.checked?layers[0].data:null},uniforms:paint.uniforms,get cleared(){return layers[0].toggle.checked?layers[0].cleared:null},update(mesh,bridge){
+  return {paint,get lines(){return layers[0].toggle.checked?layers[0].data:null},uniforms:paint.uniforms,get cleared(){return layers[0].toggle.checked?layers[0].cleared:null},update(mesh,bridge,near){
+    const road=layers[0]
+    if(near&&!road.near&&road.toggle.checked&&!road.data&&!road.pending)queueMicrotask(road.toggle.onchange)
+    road.near=near
     paint.uniforms.roadRegion.value.w=0
     for(const {line,edge,toggle,hiking,data,cache} of layers){
-      line.visible=!!data&&toggle.checked
-      document.querySelector('#osm').hidden=!layers.some(l=>l.toggle.checked&&l.data)
+      line.visible=!!data&&toggle.checked&&(hiking||near)
+      document.querySelector('#osm').hidden=!layers.some(l=>l.toggle.checked&&l.data&&(l.hiking||near))
       if(edge)edge.visible=line.visible&&enhanced.value
       if(!line.visible)continue
       const useDeck=bridge&&!hiking

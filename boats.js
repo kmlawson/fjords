@@ -115,6 +115,7 @@ export function fleet(scene,camera,time,done){
   const angles=courses.map(c=>c[6])
   const update=(visible,dt)=>{
     group.visible=visible
+    if(!visible)return
 
     const metresPerPixel=1000*(camera.right-camera.left)/camera.zoom/innerWidth
     group.children.forEach((boat,i)=>{

@@ -15,7 +15,7 @@ function model({parts}){
   return geometry
 }
 
-export function structures(land,draw,done,grain){
+export function structures(land,draw,grain){
   // Pass nearby tunnel coordinates to the terrain shader. Restrict per-pixel
   // bore tests to the small set of grid cells intersecting a tunnel mouth.
   const mask=new T.BufferAttribute(new Uint8Array(land.geometry.attributes.position.count),1)
@@ -39,7 +39,8 @@ export function structures(land,draw,done,grain){
     const [p,q,r,s]=[0,1,901,902].map(n=>(cut.find(([index])=>index===k+n)?.[2]??heights.getY(k+n))*1000)
     return p+a*(q-p)+b*(r-p)+Math.max(0,a+b-1)*(p-q-r+s)
   }
-  Promise.all(['models/bridge','models/portal','portals'].map(async name=>{
+  let started=false
+  const load=()=>Promise.all(['models/bridge','models/portal','portals'].map(async name=>{
     const response=await fetch('./'+name+'.json?v=3')
     if(!response.ok)throw Error(name)
     return response.json()
@@ -176,9 +177,10 @@ export function structures(land,draw,done,grain){
     group.add(mouths)
     land.add(group)
     draw()
-  }).catch(console.warn).finally(done)
+  }).catch(console.warn)
   group.visible=false
   return enabled=>{
+    if(enabled&&!started){started=true;load()}
     const visible=!!group.parent&&enabled
     if(group.visible!==visible){
       for(const [i,original,graded] of cut)heights.setY(i,visible?graded:original)

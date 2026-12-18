@@ -6,7 +6,7 @@ import {origin} from './landscape.js?v=15'
 // and terrain subdivisions cannot leave end caps across the pavement.
 export function pavement(camera,controls){
   const canvas=document.createElement('canvas')
-  canvas.width=canvas.height=2048
+  canvas.width=canvas.height=1
   const ctx=canvas.getContext('2d')
   const texture=new T.CanvasTexture(canvas)
   texture.flipY=false
@@ -65,6 +65,10 @@ export function pavement(camera,controls){
     const span=(camera.right-camera.left)*1000/camera.zoom
     region.w=enabled?1-T.MathUtils.smoothstep(span,650,1550):0
     if(!region.w)return
+    if(canvas.width===1){
+      texture.dispose()
+      canvas.width=canvas.height=navigator.maxTouchPoints?1024:2048
+    }
     const [west,north]=origin(mesh)
     const {width,height}=mesh.geometry.parameters
     const bounds=footprint(mesh)

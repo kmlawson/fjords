@@ -1,12 +1,11 @@
+import {sections,sectionMode} from './terrain-sections.js'
 import island from './island.js'
-import {summits} from './summit.js?v=3'
 import {traffic} from './traffic.js?v=2'
-import {structures} from './structures.js?v=6'
-import {buildings} from './buildings.js?v=7'
-import {roads} from './roads.js?v=14'
-import {fleet} from './boats.js?v=3'
-import {labels} from './layers.js?v=7'
-import {surfaceGLSL,scenery,origin} from './landscape.js?v=16'
+import {structures} from './structures.js?v=7'
+import {roads} from './roads.js?v=15'
+import {fleet} from './boats.js?v=4'
+import {labels} from './layers.js?v=8'
+import {surfaceGLSL,scenery,origin} from './landscape.js?v=17'
 import {contours,contourLabels} from './contours.js?v=3'
 import {sunlight} from './sunlight.js?v=2'
 import {keyboard} from './navigation.js?v=5'
@@ -46,6 +45,16 @@ function translate(nb){
 }
 translate(false)
 const panel=$('footer details')
+const compact=matchMedia('(max-width:700px),(max-height:520px),(max-aspect-ratio:4/5)')
+function arrangeControls(){
+  const small=compact.matches
+  for(const button of document.querySelectorAll('[data-site]'))
+    $(small?'#quick':'#places').append(button)
+  $(small?'#menuLinks':'header').append($('#lang'))
+  $(small?'#menuLinks':'footer').append($('#info'))
+}
+compact.addEventListener('change',arrangeControls)
+arrangeControls()
 addEventListener('keydown',event=>{
   if(event.key.toLowerCase()!=='l'||event.repeat||event.ctrlKey||event.metaKey||event.altKey||
      document.querySelector('dialog[open]')||event.target.closest('textarea,select,[contenteditable],input[type=date],input[type=time]'))return
@@ -84,14 +93,11 @@ async function start(){
   dismissOnTap(renderer.domElement)
   const scene=new T.Scene()
   const camera=new T.OrthographicCamera(-1,1,1,-1,.1,250)
-  // From the east-northeast, looking down Lysefjorden toward its mouth.
-  camera.position.set(78,44,-44)
   const controls=new OrbitControls(camera,renderer.domElement)
-  // Leave space for the title and zoom buttons on wide displays.
-  const offset=T.MathUtils.smoothstep(innerWidth/innerHeight,1.2,1.9)
-  camera.translateX(3.55*offset)
-  camera.translateY(2.1*offset)
-  controls.target.copy(camera.position).sub(new T.Vector3(78,44,-44))
+  controls.target.set(-4.3723594,.4995605,.2430978)
+  camera.position.setFromSphericalCoords(100,1.1695056,-1.4183224).add(controls.target)
+  camera.zoom=1.7332626
+  controls.update()
   controls.saveState()
   controls.maxPolarAngle=Math.PI*.48
   controls.minZoom=.6
@@ -103,7 +109,7 @@ async function start(){
   }
   const [data,map,shore]=await Promise.all([
     fetch('./height.bin').then(r=>r.arrayBuffer()),
-    new T.TextureLoader().loadAsync('./surface.webp?v=3'),
+    new T.TextureLoader().loadAsync('./overview/surface.webp'),
     new T.TextureLoader().loadAsync('./smooth-shore.png?v=2')
   ].map(p=>p.then(value=>{done();return value})))
   const h=new Uint16Array(data)
@@ -124,7 +130,20 @@ async function start(){
   const canopyMap=fallback(26,40,19)
   const wooded={value:true}
   const clockWater={value:0}
-  const boats=fleet(scene,camera,clockWater,done)
+  const refresh=()=>{cameraDirty=true}
+  let boats,drawBuildings,summit,cars
+  const span=()=>2*camera.right/camera.zoom
+  const buildingToggle=$('#buildings')
+  buildingToggle.onchange=draw
+  const requested=new Set()
+  function once(key,load){
+    if(requested.has(key))return
+    requested.add(key)
+    load().catch(error=>console.warn(key,error))
+  }
+  function ensureBoats(){
+    return boats??=fleet(scene,camera,clockWater,refresh)
+  }
   const motion=$('#motion')
   const reduce=matchMedia('(prefers-reduced-motion: reduce)')
   motion.checked=!reduce.matches
@@ -135,6 +154,7 @@ async function start(){
   const quay=fallback(0,0,0)
   const fields=fallback(0,0,0)
   const habitat=fallback(0,0,160)
+  const navigating={value:false}
   const enhanced={value:!$('#plain').checked}
   const fineRelief=fallback(128,128,128)
   // Seamless, mipmapped grain in world coordinates stays fixed while orbiting.
@@ -150,8 +170,7 @@ async function start(){
   grain.minFilter=T.LinearMipmapLinearFilter
   grain.magFilter=T.LinearFilter
   grain.needsUpdate=true
-  const roadLayer=roads(scene,draw,done,grain,enhanced,camera,controls)
-  const drawBuildings=buildings(scene,draw,done,roadLayer.paint)
+  const roadLayer=roads(scene,draw,grain,enhanced,camera,controls)
   const drawLabels=labels(camera,(point,[east,up,south,span,offsetZ=0,offsetY=0],name)=>{
     if(!controls.enabled)return
     if(patch&&name==='Kjeragbolten'){visit("bolt");return}
@@ -245,7 +264,7 @@ async function start(){
   const outcrop=new T.Mesh(isle,new T.MeshStandardMaterial({vertexColors:true}))
   outcrop.position.set(6.18-22.5,.041,2.505-18)
   land.add(outcrop)
-  const showStructures=structures(land,draw,done,grain)
+  const showStructures=structures(land,refresh,grain)
   // Trace every boundary vertex so the cut faces meet the relief exactly.
   function solid(mesh,base){
     const {widthSegments:w,heightSegments:h,width,height}=mesh.geometry.parameters
@@ -274,17 +293,19 @@ async function start(){
     mesh.add(sides)
   }
   solid(land,-.45)
+  sections(land,90)
 
   // Tile centres in UTM 32N, relative to the overview's centre in km.
   async function locate(site){
     controls.reset()
     const preik=site==='preikestolen'
-    const centre=new T.Vector3(preik?-13.1:10.4,0,preik?-3.9:-8.2)
+    const centre=new T.Vector3(preik?-13.1:10.4,0,preik?-3.9:-8.6)
     const row=Math.round((centre.z+18)*20)
     const col=Math.round((centre.x+22.5)*20)
     centre.y=land.scale.y*h[row*901+col]/1000
     const origin=controls.target.clone()
     const start=camera.position.clone().sub(origin)
+    const startZoom=camera.zoom
     const end=new T.Vector3(0,100,.001)
     const marker=document.createElement('div')
     marker.className='locator'
@@ -300,7 +321,7 @@ async function start(){
         const ease=t*t*(3-2*t)
         controls.target.lerpVectors(origin,centre,ease)
         camera.position.copy(start).lerp(end,ease).add(controls.target)
-        camera.zoom=Math.pow(9,ease)
+        camera.zoom=startZoom*Math.pow(9/startZoom,ease)
         camera.updateProjectionMatrix()
         controls.update()
         camera.updateMatrixWorld()
@@ -316,7 +337,7 @@ async function start(){
   }
   function applyLandscape(shader,mesh,regional){
     const {width,height}=mesh.geometry.parameters
-    Object.assign(shader.uniforms,roadLayer.uniforms,{clockWater,canopyMap,slopes,vegetation,wooded,exposure:regional?fineRelief:{value:mesh.userData.exposure},fields,habitat,enhanced,grain:{value:grain},extent:{value:new T.Vector2(width,height)},offsetKm:{value:new T.Vector2(...origin(mesh))}})
+    Object.assign(shader.uniforms,roadLayer.uniforms,{navigating,clockWater,canopyMap,slopes,vegetation,wooded,exposure:regional?fineRelief:{value:mesh.userData.exposure},fields,habitat,enhanced,grain:{value:grain},extent:{value:new T.Vector2(width,height)},offsetKm:{value:new T.Vector2(...origin(mesh))}})
     if(!regional){
       shader.vertexShader='varying vec3 terrainPoint;\n'+shader.vertexShader.replace(
         '#include <begin_vertex>', '#include <begin_vertex>\nterrainPoint=position;')
@@ -333,10 +354,38 @@ async function start(){
       ${regional?'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.26,.245,.218),landing*.55);':''}
       #include <color_fragment>`)
   }
-  const summit=summits(scene,land,camera,clockWater)
-  const cars=traffic(scene,land)
+  const sun=new T.DirectionalLight(0xfff0dc,2.24)
+  sun.position.set(-4,9,4)
+  scene.add(sun,new T.HemisphereLight(0xe9f3ff,0xab9d92,1.64))
   function drive(dt){
-    cars(!patch&&enhanced.value&&camera.zoom>14&&roadLayer.lines,dt)
+    const active=!patch&&controls.enabled&&enhanced.value&&span()<4&&roadLayer.lines
+    if(active&&!cars)cars=traffic(scene,land)
+    cars?.(active,dt)
+  }
+  function updateDetail(){
+    const width=span()
+    const enhancedOn=enhanced.value
+    const regional=!patch&&controls.enabled
+    const near=regional&&width<9
+    buildingToggle.disabled=!enhancedOn
+    if(!interacting&&controls.enabled){
+      if(width<20||patch)upgradeTextures()
+      if(near&&enhancedOn&&buildingToggle.checked)once('buildings',async()=>{
+        const module=await import('./buildings.js?v=8')
+        drawBuildings=module.buildings(scene,refresh,roadLayer.paint)
+      })
+      if(enhancedOn&&(patch||width<4.8))once('scenes',async()=>{
+        const module=await import('./summit.js?v=4')
+        summit=module.summits(scene,land,camera,clockWater,refresh)
+        refresh()
+      })
+      if(!patch&&moving()&&width<12)ensureBoats()
+      if(!renderScenery&&enhancedOn&&$('#trees').checked&&(patch||width<7)&&fullHabitat)
+        renderScenery=scenery(scene,camera,fullHabitat)
+    }
+    const bridge=regional&&width<8&&enhancedOn&&$('#roads').checked
+    roadLayer.update(patch||land,showStructures(bridge),regional&&width<16)
+    drawBuildings?.(patch||land,enhancedOn,near)
   }
   function moving(){
     return motion.checked&&!document.hidden
@@ -348,12 +397,12 @@ async function start(){
     cameraDirty=true
     if(!touch)return
     if(!interacting){
-      interacting=true
+      navigating.value=interacting=true
       renderer.setPixelRatio(Math.min(fullRatio,1))
     }
     clearTimeout(settle)
     settle=setTimeout(()=>{
-      interacting=false
+      navigating.value=interacting=false
       renderer.setPixelRatio(fullRatio)
       cameraDirty=true
     },180)
@@ -371,12 +420,12 @@ async function start(){
     const elapsed=now-previousFrame
     if(elapsed<1000/20)return
     previousFrame=now
-    if(!moving())return
+    if(!moving()||(!patch&&span()>=12&&!following))return
     const dt=Math.min(elapsed/1000,.12)
     drive(dt)
     clockWater.value+=dt
-    summit(patch,enhanced.value)
-    boats(!patch,dt)
+    summit?.(patch,enhanced.value)
+    boats?.(!patch&&span()<12,dt)
     if(following&&!patch){
       camera.position.sub(controls.target).add(following.position)
       controls.target.copy(following.position)
@@ -388,21 +437,21 @@ async function start(){
   requestAnimationFrame(animate)
   function draw(){
     cameraDirty=false
+    sectionMode(patch||land,span())
     const now=performance.now()
-    if(interacting&&now-lastDetail<150){
+    if(interacting&&now-lastDetail<220){
       renderer.render(scene,camera)
       drawLabels(patch||land,controls.enabled&&$("#labels").checked)
       drawHeights(patch||land,controls.enabled)
       return
     }
     lastDetail=now
+    updateDetail()
     drive(0)
-    summit(patch,enhanced.value)
-    boats(moving()&&!patch,0)
-    roadLayer.update(patch||land,showStructures(!patch&&enhanced.value&&$('#roads').checked))
-    drawBuildings(patch||land,enhanced.value)
-    if(moving()&&!patch)$('#osm').hidden=false
-    renderScenery?.(patch||land,enhanced.value&&controls.enabled,$('#trees').checked,roadLayer.cleared,$('#buildings').checked ? drawBuildings.cells : null)
+    summit?.(patch,enhanced.value)
+    boats?.(moving()&&!patch&&span()<12,0)
+    if(moving()&&!patch&&span()<12)$('#osm').hidden=false
+    renderScenery?.(patch||land,enhanced.value&&controls.enabled,$('#trees').checked,roadLayer.cleared,$('#buildings').checked ? drawBuildings?.cells : null)
     renderer.render(scene,camera)
     drawLabels(patch||land,controls.enabled&&$("#labels").checked)
     drawHeights(patch||land,controls.enabled)
@@ -423,24 +472,37 @@ async function start(){
   }
   controls.addEventListener('change',cameraChanged)
   addEventListener('resize',resize)
-  resize()
-  // The shoreline and water shader work even if a land texture is unavailable.
   const optional={'fields.png':fields,'lysebotn-shore.png':quay,'habitat.png':habitat,'normals.webp':slopes,'vegetation.webp':vegetation,
     'canopy.webp':canopyMap,'relief.webp':fineRelief}
+  let fullHabitat
+  const upgraded=new Set()
+  async function texture(name,uniform,full){
+    const tex=await new T.TextureLoader().loadAsync((full?'./':'./overview/')+name)
+    if(!full&&upgraded.has(name)){tex.dispose();return}
+    if(full)upgraded.add(name)
+    if(uniform===canopyMap){
+      tex.colorSpace=T.SRGBColorSpace
+      tex.wrapS=tex.wrapT=T.RepeatWrapping
+    }else if(uniform===material)tex.colorSpace=T.SRGBColorSpace
+    else if(uniform===quay||uniform===fineRelief||uniform===vegetation)tex.format=T.RedFormat
+    tex.anisotropy=4
+    const key=uniform===material?'map':'value'
+    uniform[key].dispose()
+    uniform[key]=tex
+    if(full&&uniform===habitat)fullHabitat=tex.image
+    refresh()
+  }
+  function upgradeTextures(){
+    for(const [name,uniform] of Object.entries({...optional,'surface.webp':material})){
+      if(uniform===quay||uniform===fields)continue
+      if(patch&&(uniform===material||uniform===slopes||uniform===fineRelief))continue
+      if(!patch&&span()>10&&uniform!==material&&uniform!==slopes)continue
+      once(name,()=>texture(name,uniform,true))
+    }
+  }
+  resize()
   for(const [name,uniform] of Object.entries(optional)){
-    new T.TextureLoader().loadAsync('./'+name+(name==='canopy.webp'?'?v=3':'')).then(tex=>{
-      if(uniform===canopyMap){
-        tex.colorSpace=T.SRGBColorSpace
-        tex.wrapS=tex.wrapT=T.RepeatWrapping
-      }else if(uniform===quay||uniform===fineRelief||uniform===vegetation)tex.format=T.RedFormat
-      tex.anisotropy=4
-      uniform.value=tex
-      draw()
-      if(uniform===habitat){
-        renderScenery=scenery(scene,camera,tex.image)
-        draw()
-      }
-    }).catch(error=>console.warn('Optional terrain layer unavailable',name,error)).finally(done)
+    texture(name,uniform,uniform===quay||uniform===fields).catch(console.warn).finally(done)
   }
   $('#plain').onchange=e=>{
     $('#trees').disabled=e.target.checked
@@ -478,7 +540,7 @@ async function start(){
     camera.updateMatrixWorld()
     mesh.updateMatrixWorld()
     raycaster.setFromCamera(new T.Vector2(0,0),camera)
-    const hit=raycaster.intersectObject(mesh,false)[0]
+    const hit=raycaster.intersectObjects(mesh.userData.tiles,false)[0]
     if(hit)controls.target.copy(hit.point)
   }
   renderer.domElement.addEventListener('pointerdown',event=>{
@@ -517,6 +579,7 @@ async function start(){
   $('#back').onclick=overview
   $('#home').onclick=()=>{overview();setScale(1)}
   for(const button of buttons)button.onclick=async()=>{
+    panel.open=false
     buttons.forEach(b=>b.disabled=true)
     const label=button.textContent
     following=null
@@ -549,6 +612,7 @@ async function start(){
       patch.userData.exposure=exposure
       patch.userData.coords=button.dataset.site==='preikestolen'?[58.986,6.188]:[59.034,6.594]
       solid(patch,-.06)
+      sections(patch,100)
       scene.add(patch)
       land.visible=false
       buttons.forEach(b=>b.hidden=true)
@@ -634,7 +698,8 @@ async function start(){
   controls.addEventListener('change',share)
   $('#scale').addEventListener('input',share)
   addEventListener('pagehide',()=>clearTimeout(ticket))
-  if(!valid&&Object.hasOwn(boats.views,view)&&motion.checked){
+  if(!valid&&['ferry','oanes','lysebotn'].includes(view)&&motion.checked){
+    ensureBoats()
     following=boats.views[view]
     controls.addEventListener('start',()=>{following=null})
     addEventListener('keydown',e=>{if(/^[wasd]$/i.test(e.key))following=null})

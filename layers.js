@@ -3,6 +3,7 @@ import {origin} from './landscape.js?v=15'
 
 // Kartverket SSR representative points in metres from the regional NW corner.
 const places={
+  Lysefjord:[15500,12050],
   Preikestolen:[9436,14063], Kjerag:[32837,9430], Lysebotn:[36138,7405],
   Jørpeland:[1135,9680], Flørli:[23212,11553], Røssdalen:[18291,21711], Forsand:[4230,23106],
   Dirdal:[8301,30998], Frafjord:[15573,30298], Helle:[6591,27693],
@@ -14,6 +15,7 @@ const places={
 }
 // View from the water or valley entrance. X east, Z south, span in km.
 const angles={
+  Lysefjord:[-1,.52,.19,14],
   Preikestolen:[.14, .53,1,3.1],Kjerag:[-.23,.55,-1,2.85,.15,-.12],mountain:[-.2,.62,-1,4.4,-.75,-.18],Lysebotn:[-1,.61,.28,2.3],
   Jørpeland:[-.95,.86,.34,3.6],Flørli:[-.2,.62,-1,2.4],Røssdalen:[-1,.84,.15,4],
   Forsand:[-1,.68,-.36,3],Dirdal:[-.6,.7,-1,3],Frafjord:[-1,.63,.1,3.2],
@@ -28,6 +30,7 @@ export function labels(camera,focus){
   const tags=Object.entries(places).map(([name,coords])=>{
     const el=document.createElement('span')
     el.textContent=name
+    if(name==='Lysefjord')el.className='fjord'
     el.tabIndex=0
     el.setAttribute('role','button')
     const point=new T.Vector3()
@@ -54,13 +57,14 @@ export function labels(camera,focus){
     camera.updateMatrixWorld()
     for(const [i,{el,coords,point:anchor,name}] of tags.entries()){
       el.hidden=true
+      if(name==='Lysefjord'&&(height===1||camera.zoom>2.8))continue
       if(height===1&&camera.zoom>400)continue
       if(name==='Kjerag')el.textContent=camera.zoom>12?'Nesatindane':'Kjerag'
       if(name==='mountain'){
         if(camera.zoom<=12)continue
         el.textContent=document.documentElement.lang==='nb'?'Kjerag · fjell':'Kjerag · mountain'
       }
-      if(height>1&&i>=(small?5:8)&&camera.zoom<(i<13?(small?1.65:1.2):2))continue
+      if(height>1&&i>=(small?6:9)&&camera.zoom<(i<14?(small?1.65:1.2):2))continue
       const beyond=coords[0]<0
       const x=Math.max(0,coords[0])/1000-west,y=coords[1]/1000-north
       if(x<0||y<0||x>=width||y>=height)continue
