@@ -16,7 +16,7 @@ small{font:600 11px system-ui;text-transform:uppercase;letter-spacing:.2em}
 button,summary,dialog,nav{color:inherit;background:#fffef7;border:1px solid #193e3926;border-radius:22px}
 button,summary{cursor:pointer;font:inherit;padding:0 16px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
 button:hover,summary:hover{background:#dae5d9}
-nav{right:4%;top:40%;flex-direction:column;gap:0;overflow:hidden}
+nav{right:4%;top:calc(50% - 110px);flex-direction:column;gap:0;overflow:hidden}
 nav button{border:0;font-size:22px;width:46px}
 footer{bottom:4%;left:4%;right:4%;justify-content:space-between;align-items:end}
 section{position:absolute;bottom:55px;background:#fffef7;border-radius:18px;padding:20px;width:min(280px,90vw);line-height:1.6;box-shadow:0 6px 30px #193e3915}
@@ -81,7 +81,7 @@ header>div:first-child{text-shadow:0 0 5px #fffef7,0 0 12px #fffef7,0 0 20px #ff
 <div id="places"><button data-site="preikestolen">Preikestolen · 1 m</button> <button data-site="kjerag">Kjerag · 1 m</button><button id="back" hidden>← Lysefjord</button></div>
 <img id="preview" src="./land.webp?v=4" alt="Lysefjord">
 <div id="message"></div><label id="loading"><span id="loadingLabel">Loading…</span><progress value="0" max="11"></progress></label>
-<nav><button id="plus">+</button><button id="minus">−</button><button id="home">↺</button></nav>
+<nav><button id="plus">+</button><button id="minus">−</button><button id="leftTurn" aria-keyshortcuts="Q">↶</button><button id="rightTurn" aria-keyshortcuts="E">↷</button><button id="home"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M2 9L10 2L18 9M4 8V18H8V12H12V18H16V8"/></svg></button></nav>
 <footer>
 <details><summary id="settings" aria-keyshortcuts="L" data-scale="1×"></summary><section>
 <label><span id="vertical"></span> <output>1×</output><input type=range min=1 max=5 step=.25 value=1></label>
@@ -120,6 +120,6 @@ window.showFallback=function(){
   message.innerHTML='<button onclick="location.reload()">Retry 3D · Prøv igjen</button>'
 }
 setTimeout(window.showFallback,15000)
-import('./map.js?v=28').catch(function(error){console.error(error);window.showFallback()})
+import('./map.js?v=29').catch(function(error){console.error(error);window.showFallback()})
 </script>
 </html>

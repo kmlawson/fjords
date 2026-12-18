@@ -6,7 +6,7 @@ import {labels} from './layers.js?v=3'
 import {surfaceGLSL,scenery,origin} from './landscape.js?v=7'
 import {contours,contourLabels} from './contours.js?v=3'
 import {sunlight} from './sunlight.js'
-import {keyboard} from './navigation.js'
+import {keyboard} from './navigation.js?v=2'
 import * as T from './vendor/three.module.min.js'
 import {OrbitControls} from './vendor/OrbitControls.js?v=2'
 const $=s=>document.querySelector(s)
@@ -28,11 +28,11 @@ function translate(nb){
     trueScale:['1× True scale','1× Naturlig'],relief:['2× Suggested','2× Anbefalt'],
     vertical:['Vertical exaggeration','Høydeoverdrivelse'],close:['Close','Lukk'],
     model:['Regional surface model · 50 m mesh · No seabed data','Regional overflatemodell · 50 m rutenett · Ingen dybdedata'],
-    help:['Drag to rotate and tilt. Scroll or pinch to zoom. Pan with two fingers or the right mouse button. WASD pans, Q/E rotates. L toggles this panel.',
-      'Dra for å rotere og vippe. Rull eller knip for å zoome. Flytt kartet med to fingre eller høyre museknapp. WASD flytter, Q/E roterer. L åpner og lukker panelet.']
+    help:['Drag to rotate and tilt. Scroll or pinch to zoom. Pan with two fingers or the right mouse button. WASD pans, Q/E rotates, +/− zooms and ↑/↓ tilts the camera. L toggles this panel.',
+      'Dra for å rotere og vippe. Rull eller knip for å zoome. Flytt kartet med to fingre eller høyre museknapp. WASD flytter, Q/E roterer, +/− zoomer og ↑/↓ vipper kameraet. L åpner og lukker panelet.']
   }
   for(const [id,values] of Object.entries(strings)) $('#'+id).textContent=values[+nb]
-  for(const [id,en,no] of [['plus','Zoom in','Zoom inn'],['minus','Zoom out','Zoom ut'],['home','Reset view','Tilbakestill']]){
+  for(const [id,en,no] of [['plus','Zoom in','Zoom inn'],['minus','Zoom out','Zoom ut'],['leftTurn','Rotate left (Q)','Roter mot venstre (Q)'],['rightTurn','Rotate right (E)','Roter mot høyre (E)'],['home','Reset view','Tilbakestill']]){
     $('#'+id).title=nb?no:en
     $('#'+id).setAttribute('aria-label',nb?no:en)
   }
