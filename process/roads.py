@@ -29,8 +29,15 @@ for way in data['elements']:
     surface=tags.get('surface','unknown')
     ix,iy=(pts[valid]/12.5).astype(int).T
     colours[surface].extend(rgb[iy,ix].tolist())
-    lines.append([kind,surface,tags.get('bridge','no')!='no',pts.ravel().tolist()])
+    # Sample at regular distances so densely digitised bends are not overweighted.
+    lengths=np.r_[0,np.cumsum(np.linalg.norm(np.diff(pts,axis=0),axis=1))]
+    distances=np.linspace(0,lengths[-1],max(2,int(lengths[-1]/5)+1))
+    samples=np.stack([np.interp(distances,lengths,axis) for axis in pts.T],axis=1)
+    pixels=(samples/12.5).astype(int)
+    pixels=pixels[np.all((pixels>=0)&(pixels<[3600,2880]),axis=1)]
+    colour=rgb[pixels[:,1],pixels[:,0]].mean(axis=0).round().astype(int).tolist()
+    lines.append([kind,surface,tags.get('bridge','no')!='no',pts.ravel().tolist(),colour])
 print(len(lines))
 for s in ('asphalt','gravel','unknown'):
     print(s,np.percentile(colours[s],[50,80,95],axis=0))
-Path('roads.json').write_text(json.dumps(dict(credit='© OpenStreetMap contributors, ODbL 1.0',date=data['osm3s']['timestamp_osm_base'],format='highway, surface, bridge, alternating metres east and south from 329000 6556000 EPSG:25832',lines=lines),separators=(',',':')))
+Path('roads.json').write_text(json.dumps(dict(credit='© OpenStreetMap contributors, ODbL 1.0',date=data['osm3s']['timestamp_osm_base'],format='highway, surface, bridge, alternating metres east and south from 329000 6556000 EPSG:25832, mean surface RGB',lines=lines),separators=(',',':')))

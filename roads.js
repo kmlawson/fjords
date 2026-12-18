@@ -16,10 +16,9 @@ function drape(mesh,lines,hiking){
     return [x*cell/1000-width/2,a+fx*(b-a)+fy*(c-a)+Math.max(0,fx+fy-1)*(a-b-c+d),y*cell/1000-height/2]
   }
   for(const record of lines){
-    const [kind,surface,,points]=hiking?['path','',false,record]:record
+    const [kind,,,points,rgb]=hiking?['path','',false,record]:record
     const stroke=hiking?1.05:({primary:1.65,secondary:1.5,tertiary:1.4,track:1.1,service:1.15})[kind]||1.3
-    const color=new T.Color(hiking?'#ffae48':/^(asphalt|concrete|paved)$/.test(surface)?'#bfbfb3':
-      /^(gravel|compacted|fine_gravel|dirt|ground|unpaved)$/.test(surface)?'#dfbf8c':'#d4c8ad')
+    const color=hiking?new T.Color('#ffae48'):new T.Color().setRGB(rgb[0]/255,rgb[1]/255,rgb[2]/255,T.SRGBColorSpace)
     for(let k=2;k<points.length;k+=2){
       const x=(points[k-2]-west*1000)/cell,y=(points[k-1]-north*1000)/cell
       const dx=(points[k]-points[k-2])/cell,dy=(points[k+1]-points[k-1])/cell
@@ -51,7 +50,7 @@ function drape(mesh,lines,hiking){
 function lineLayer(hiking){
   const material=new T.ShaderMaterial({
     transparent:true,depthWrite:false,side:T.DoubleSide,
-    uniforms:{viewport:{value:new T.Vector2()},enhanced:{value:false},hiking:{value:hiking}},
+    uniforms:{viewport:{value:new T.Vector2()},},
     vertexShader:`
     attribute vec3 startPoint,endPoint;
     attribute vec4 styleInfo;
@@ -74,7 +73,6 @@ function lineLayer(hiking){
       style=styleInfo;
     }`,
     fragmentShader:`
-    uniform bool enhanced,hiking;
     varying vec4 style;
     varying vec2 distancePx;
     varying float lengthPx;
@@ -82,7 +80,7 @@ function lineLayer(hiking){
       float d=length(vec2(distancePx.x-clamp(distancePx.x,0.,lengthPx),distancePx.y));
       float alpha=1.-smoothstep(style.w*.5-.42,style.w*.5+.43,d);
       if(alpha<.01)discard;
-      vec3 ink=hiking||enhanced?style.rgb:vec3(.84,.81,.73);
+      vec3 ink=style.rgb;
       gl_FragColor=vec4(ink,alpha*.93);
       #include <colorspace_fragment>
     }`
@@ -105,7 +103,7 @@ export function roads(scene,draw){
       if(toggle.checked&&!state.data&&!state.pending){
         state.pending=true
         try{
-          const response=await fetch('./'+id+'.json')
+          const response=await fetch('./'+id+'.json?v=2')
           if(!response.ok)throw Error(response.status)
           const data=await response.json()
           state.data=hiking?data:data.lines
@@ -120,7 +118,7 @@ export function roads(scene,draw){
     if(toggle.checked)queueMicrotask(toggle.onchange)
     return state
   })
-  return {update(mesh,enhanced){
+  return {update(mesh){
     for(const {line,toggle,hiking,data,cache} of layers){
       line.visible=!!data&&toggle.checked
       if(!hiking)document.querySelector('#osm').hidden=!line.visible
@@ -133,7 +131,6 @@ export function roads(scene,draw){
       line.geometry=cache.get(mesh)
       line.scale.y=mesh.scale.y
       line.material.uniforms.viewport.value.set(innerWidth,innerHeight)
-      line.material.uniforms.enhanced.value=enhanced
     }
   }}
 }

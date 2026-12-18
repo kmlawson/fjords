@@ -1,4 +1,4 @@
-import {roads} from './roads.js?v=2'
+import {roads} from './roads.js?v=3'
 import {fleet} from './boats.js'
 import {labels} from './layers.js?v=2'
 import {surfaceGLSL,scenery,origin} from './landscape.js?v=6'
@@ -18,8 +18,8 @@ function translate(nb){
     placeLabel:['Place names','Stedsnavn'],trailLabel:['Walking paths','Turstier'],
     motionLabel:['Water motion and boats','Vannbevegelse og båter'],
     treeLabel:['Forest canopy and trees','Skogdekke og trær'],
-    tip:['Switch off enhanced surfaces, shore smoothing and 10 m relief shading. Trees, rock textures, boats and ripples are illustrative. Water colour does not measure depth.',
-      'Slå av detaljert tekstur, jevne strandlinjer og 10 m skyggerelieff. Trær, steinteksturer, båter og krusninger er illustrasjoner. Vannfargen viser ikke dybde.'],
+    tip:['Switch off enhanced surfaces and 10 m relief shading. Shorelines stay smooth. Trees, rock textures, boats and ripples are illustrative. Water colour does not measure depth.',
+      'Slå av detaljert tekstur og 10 m skyggerelieff. Strandlinjene forblir glatte. Trær, steinteksturer, båter og krusninger er illustrasjoner. Vannfargen viser ikke dybde.'],
     sunTitle:['Clear sky sunlight','Sollys ved klarvær'],dateTitle:['Date','Dato'],timeTitle:['Time in Norway','Norsk tid'],
     trueScale:['1× True scale','1× Naturlig'],relief:['2× Suggested','2× Anbefalt'],
     vertical:['Vertical exaggeration','Høydeoverdrivelse'],close:['Close','Lukk'],
@@ -93,7 +93,7 @@ async function start(){
   const [data,map,shore]=await Promise.all([
     fetch('./height.bin').then(r=>r.arrayBuffer()),
     new T.TextureLoader().loadAsync('./surface.webp?v=3'),
-    new T.TextureLoader().loadAsync('./shore.png?v=2')
+    new T.TextureLoader().loadAsync('./smooth-shore.png')
   ])
   const h=new Uint16Array(data)
   const geo=new T.PlaneGeometry(45,36,900,720)
@@ -105,7 +105,12 @@ async function start(){
   shore.anisotropy=4
   shore.format=T.RedFormat
   let patch,renderScenery
-  const canopyMap={value:shore}
+  function fallback(r,g,b){
+    const t=new T.DataTexture(new Uint8Array([r,g,b,255]),1,1)
+    t.needsUpdate=true
+    return {value:t}
+  }
+  const canopyMap=fallback(26,40,19)
   const wooded={value:true}
   const clockWater={value:0}
   const boats=fleet(scene,camera,clockWater)
@@ -114,12 +119,11 @@ async function start(){
   motion.checked=!reduce.matches
   reduce.onchange=()=>{motion.checked=!reduce.matches;draw()}
   motion.onchange=()=>draw()
-  const slopes={value:shore}
-  const vegetation={value:shore}
-  const habitat={value:shore}
-  const enhanced={value:false}
-  const fineRelief={value:shore}
-  const smoothCoast={value:shore}
+  const slopes=fallback(128,255,128)
+  const vegetation=fallback(135,135,135)
+  const habitat=fallback(0,0,160)
+  const enhanced={value:!$('#plain').checked}
+  const fineRelief=fallback(128,128,128)
   // Seamless, mipmapped grain in world coordinates stays fixed while orbiting.
   const noise=new Uint8Array(256*256)
   let seed=19
@@ -140,17 +144,16 @@ async function start(){
   const applyContours=contours(draw,camera)
   const material=new T.MeshBasicMaterial({map,side:T.DoubleSide})
   material.onBeforeCompile=shader=>{
-    Object.assign(shader.uniforms,{shore:{value:shore},enhanced,fineRelief,smoothCoast,grain:{value:grain}})
-    // Test the actual rendered triangle before exaggeration. Coarse triangles
-    // can cross the shoreline even after filtering the finer water mask.
+    Object.assign(shader.uniforms,{shore:{value:shore},enhanced,fineRelief,grain:{value:grain}})
+    // Use the continuous, terrain-checked shoreline in both modes.
     shader.vertexShader='varying vec3 terrainPoint;\n'+shader.vertexShader.replace(
       '#include <begin_vertex>', '#include <begin_vertex>\nterrainPoint=position;')
-    shader.fragmentShader='varying vec3 terrainPoint; uniform sampler2D shore, fineRelief, smoothCoast, grain; uniform bool enhanced;\n'+shader.fragmentShader.replace(
+    shader.fragmentShader='varying vec3 terrainPoint; uniform sampler2D shore, fineRelief, grain; uniform bool enhanced;\n'+shader.fragmentShader.replace(
       '#include <map_fragment>', `
       #include <map_fragment>
       vec2 size=vec2(textureSize(shore,0));
       vec2 uvShore=(vMapUv*(size-1.)+.5)/size;
-      float coverage=enhanced?texture2D(smoothCoast,uvShore).r:texture2D(shore,uvShore).r;
+      float coverage=texture2D(shore,uvShore).r;
       float feather=clamp(fwidth(coverage)*.7,.055,.5);
       float water=smoothstep(.5-feather,.5+feather,coverage);
       vec3 normalRaw=cross(dFdx(terrainPoint),dFdy(terrainPoint));
@@ -162,8 +165,7 @@ async function start(){
         float textureDetail=(texture2D(grain,rock/1220.).r-.5)*.26
                           +(texture2D(grain,rock/355.).r-.5)*.34;
         diffuseColor.rgb*=clamp(1.+relief*1.05+textureDetail,.42,1.65);
-      }else{
-        water*=smoothstep(.985,.999,up);
+
       }
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.0185,.091,.150),water);
       `)
@@ -276,7 +278,7 @@ async function start(){
   requestAnimationFrame(animate)
   function draw(){
     boats(moving()&&!patch,0)
-    roadLayer.update(patch||land,enhanced.value)
+    roadLayer.update(patch||land)
     renderScenery?.(patch||land,enhanced.value&&controls.enabled,$('#trees').checked)
     renderer.render(scene,camera)
     drawLabels(patch||land,controls.enabled&&$("#labels").checked)
@@ -299,33 +301,27 @@ async function start(){
   controls.addEventListener('change',draw)
   addEventListener('resize',resize)
   resize()
-  // Keep the base view usable while the optional layers stream in.
-  Promise.all(['relief.webp','smooth-shore.png','habitat.png','canopy.webp','vegetation.webp','normals.webp'].map(async name=>{
-    const tex=await new T.TextureLoader().loadAsync('./'+name+(name==='canopy.webp'?'?v=2':''))
-    if(name==='canopy.webp'){
-      tex.colorSpace=T.SRGBColorSpace
-      tex.wrapS=tex.wrapT=T.RepeatWrapping
-    }else if(name!=='habitat.png'&&name!=='normals.webp')tex.format=T.RedFormat
-    tex.anisotropy=4
-    return tex
-  })).then(([fine,coast,cover,canopy,green,normals])=>{
-    slopes.value=normals
-    vegetation.value=green
-    canopyMap.value=canopy
-    habitat.value=cover
-    renderScenery=scenery(scene,camera,cover.image)
-    fineRelief.value=fine
-    smoothCoast.value=coast
-    enhanced.value=!$('#plain').checked
-    draw()
-  }).catch(error=>{
-    $('#plain').checked=true
-    $('#plain').disabled=true
-    console.warn(error)
-  })
+  // The shoreline and water shader work even if a land texture is unavailable.
+  const optional={'habitat.png':habitat,'normals.webp':slopes,'vegetation.webp':vegetation,
+    'canopy.webp':canopyMap,'relief.webp':fineRelief}
+  for(const [name,uniform] of Object.entries(optional)){
+    new T.TextureLoader().loadAsync('./'+name+(name==='canopy.webp'?'?v=2':'')).then(tex=>{
+      if(uniform===canopyMap){
+        tex.colorSpace=T.SRGBColorSpace
+        tex.wrapS=tex.wrapT=T.RepeatWrapping
+      }else if(uniform===fineRelief||uniform===vegetation)tex.format=T.RedFormat
+      tex.anisotropy=4
+      uniform.value=tex
+      draw()
+      if(uniform===habitat){
+        renderScenery=scenery(scene,camera,tex.image)
+        draw()
+      }
+    }).catch(error=>console.warn('Optional terrain layer unavailable',name,error))
+  }
   $('#plain').onchange=e=>{
     motion.disabled=$('#trees').disabled=e.target.checked
-    enhanced.value=!e.target.checked&&fineRelief.value!==shore
+    enhanced.value=!e.target.checked
     draw()
   }
   $('#preview').remove()
