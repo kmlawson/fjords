@@ -1,3 +1,4 @@
+import {pavement} from './pavement.js'
 import * as T from './vendor/three.module.min.js'
 import {origin} from './landscape.js'
 
@@ -127,6 +128,7 @@ function lineLayer(hiking,grain,enhanced,casing=false){
     fragmentShader:`
 
     uniform sampler2D grain;
+    uniform vec4 roadRegion;
     uniform bool enhanced;
     varying vec4 style;
     varying vec3 sampleAt;
@@ -155,6 +157,10 @@ function lineLayer(hiking,grain,enhanced,casing=false){
           ink*=1.+(.46*wear+.32*grit)*(sampleAt.z>2.5?1.45:1.);
         }
       #endif
+      #if !IS_TRAIL
+        vec2 coord=(sampleAt.xy+roadVector*clamp(distancePx.x/max(.001,lengthPx),0.,1.)+vec2(22500.,18000.)-roadRegion.xy)/roadRegion.z-.5;
+        alpha*=1.-roadRegion.w*(1.-smoothstep(.42,.49,max(abs(coord.x),abs(coord.y))));
+      #endif
       gl_FragColor=vec4(ink,alpha);
       #include <colorspace_fragment>
     }`
@@ -167,13 +173,15 @@ function lineLayer(hiking,grain,enhanced,casing=false){
   return line
 }
 
-export function roads(scene,draw,done,grain,enhanced){
+export function roads(scene,draw,done,grain,enhanced,camera,controls){
+  const paint=pavement(camera,controls)
   const layers=['roads','trails'].map(id=>{
     const toggle=document.querySelector('#'+id),hiking=id==='trails'
     const line=lineLayer(hiking,grain,enhanced)
     // Draw all outlines first, so no cap can cover the neighbouring pavement.
     const edge=hiking?null:lineLayer(false,grain,enhanced,true)
     if(edge)scene.add(edge)
+    if(edge)for(const item of [line,edge])item.material.uniforms.roadRegion=paint.uniforms.roadRegion
     scene.add(line)
     const state={line,edge,toggle,hiking,cache:new WeakMap()}
     toggle.onchange=async()=>{
@@ -198,7 +206,8 @@ export function roads(scene,draw,done,grain,enhanced){
     return state
   })
   const modeled=new WeakMap()
-  return {get cleared(){return layers[0].toggle.checked?layers[0].cleared:null},update(mesh,bridge){
+  return {paint,uniforms:paint.uniforms,get cleared(){return layers[0].toggle.checked?layers[0].cleared:null},update(mesh,bridge){
+    paint.uniforms.roadRegion.value.w=0
     for(const {line,edge,toggle,hiking,data,cache} of layers){
       line.visible=!!data&&toggle.checked
       if(!hiking)document.querySelector('#osm').hidden=!line.visible
@@ -214,10 +223,12 @@ export function roads(scene,draw,done,grain,enhanced){
           if(p.some((x,i)=>i%2===0&&((x===3799&&p[i+1]===20637)||(x===3772&&p[i+1]===20601))))return []
           return [record]
         }):data
+        if(useDeck)paint.prepare(lines)
         const geometry=drape(mesh,lines,hiking)
         active.set(mesh,geometry)
         mesh.geometry.addEventListener('dispose',()=>geometry.dispose())
       }
+      if(useDeck)paint.update(mesh,true)
       line.geometry=active.get(mesh)
       if(edge?.visible){
         edge.geometry=line.geometry

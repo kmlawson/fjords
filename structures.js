@@ -40,7 +40,7 @@ export function structures(land,draw,done,grain){
     return p+a*(q-p)+b*(r-p)+Math.max(0,a+b-1)*(p-q-r+s)
   }
   Promise.all(['models/bridge','models/portal','portals'].map(async name=>{
-    const response=await fetch('./'+name+'.json')
+    const response=await fetch('./'+name+'.json?v=2')
     if(!response.ok)throw Error(name)
     return response.json()
   })).then(([deck,arch,{portals}])=>{
@@ -98,6 +98,26 @@ export function structures(land,draw,done,grain){
     lane([[3797,44.2,20634,4],[3780,45.4,20619,4],[3772,46,20609,4],[3772,46,20601,4]])
     lane([...approach(0),[3792,46,20582,4],[3808,46,20562,4],[3821,ground(3821,20541)+.2,20541,1]])
     lane([...approach(1),[3795,46,20589,4],[3811,46,20570,4],[3822,44,20552,4],[3831,ground(3831,20534)+.3,20534,2],[3835,ground(3835,20524)+.2,20524,1]])
+    // Blend the exposed backs of Nibetunnelen into a rocky cutting.
+    function cutting(x,y,z,angle,width){
+      function ring(depth,spread,top){
+        return Array.from({length:25},(_,i)=>{
+          const a=Math.PI*i/24
+          const side=(width+spread)*Math.cos(a)
+          const h=i===0||i===24?-14:1+top*Math.sin(a)
+          const d=depth+.4*Math.sin(i*1.7)
+          return [x+side*Math.cos(angle)-d*Math.sin(angle),y+h,z-side*Math.sin(angle)-d*Math.cos(angle)]
+        })
+      }
+      const rings=[ring(2,0,7.4),ring(5,3,9.6),ring(11,9,12),ring(23,19,8),ring(33,20,-10)]
+      for(let i=1;i<rings.length;i++){
+        const a=rings[i-1],b=rings[i]
+        for(let j=0;j<24;j++)quad(a[j],a[j+1],b[j+1],b[j],[0x78776b,0x737365,0x828074,0x7b7c6c][(i+j)%4])
+      }
+    }
+    cutting(centre.x,49,centre.z,yaw,7.4)
+    const west=portals.find(([x,z])=>Math.hypot(x-3618,z-20649)<3)
+    if(west)cutting(west[0],ground(west[0],west[1]),west[1],west[2],5.4)
     junction.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
     junction.setAttribute('color',new T.Float32BufferAttribute(colors,3))
     const paving=material.clone()

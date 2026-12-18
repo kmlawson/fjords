@@ -12,6 +12,8 @@ export const surfaceGLSL=`
 uniform sampler2D habitat,exposure,canopyMap,vegetation,slopes;
 varying vec3 smoothNormal;
 uniform bool wooded;
+uniform sampler2D roadPaint;
+uniform vec4 roadRegion;
 uniform float clockWater;
 uniform vec2 offsetKm;
 uniform vec2 extent;
@@ -147,7 +149,17 @@ vec3 landscape(vec3 base,vec3 p,float water,vec2 uv,float faceUp){
   float resolve=1.-smoothstep(.9,3.1,fwidth(phase));
   float wash=nearEdge*(.12+crest*.42*resolve)*smoothstep(-.31,.36,wind+ripple);
   sea=mix(sea,vec3(.58,.81,.78),wash);
-  return mix(land,sea,water);
+  vec3 result=mix(land,sea,water);
+  if(roadRegion.w>0. && extent.x>1.){
+    vec2 q=(pos-roadRegion.xy)/roadRegion.z;
+    float fade=1.-smoothstep(.42,.49,max(abs(q.x-.5),abs(q.y-.5)));
+    vec4 road=texture2D(roadPaint,q);
+    float fleck=field(pos/.24)*.28+field(pos/1.8)*.12+field(pos/12.)*.13;
+    vec3 paving=pow(road.rgb,vec3(2.2))*(1.+fleck)*clamp(.91+.17*n.x+.14*n.z,.65,1.12);
+    float bank=1.-smoothstep(.18,.34,road.r);
+    result=mix(result,paving,road.a*fade*roadRegion.w*(1.-bank*.48));
+  }
+  return result;
 }
 `
 

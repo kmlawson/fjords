@@ -30,6 +30,8 @@ for relation in multi['elements']:
     lines=[LineString([(p['lon'],p['lat']) for p in m['geometry']]) for m in outer]
     for polygon in polygonize(lines):
         ways.append(dict(tags=relation['tags'],geometry=[dict(lon=x,lat=y) for x,y in polygon.exterior.coords]))
+# Sentinel-2 true colour at 10 m. A broad brightness/warmth cue only.
+image=np.load('sources/TCI.npy',mmap_mode='r')
 out=[]
 for way in ways:
     tags=way['tags']
@@ -46,7 +48,10 @@ for way in ways:
     lengths=np.linalg.norm(edges,axis=1)
     dx,dy=edges[lengths.argmax()]
     factor=math.sqrt(poly.area/rect.area)
+    col,row=int((a-329000)/10),int((6556000-b)/10)
+    r,g,blue=map(int,image[:,row,col])
+    cue=0 if g>r+6 or min(lengths)<6 else (3 if r>g+15 else 2 if min(r,g)>89 else 1)
     out.append([round(a-329000,1),round(6556000-b,1),round(lengths.max()*factor,1),round(lengths.min()*factor,1),
-                round(math.atan2(dy,dx),3),tags['building'],float(tags.get('building:levels',0)),tags.get('roof:shape','')])
+                round(math.atan2(dy,dx),3),tags['building'],float(tags.get('building:levels',0)),tags.get('roof:shape',''),cue])
 print(len(out),'buildings',sum(bool(r[6]) for r in out),'levels',sum(math.hypot(r[0]-1135,r[1]-9680)<2000 for r in out),'near town')
-Path('buildings.json').write_text(json.dumps(dict(credit='© OpenStreetMap contributors, ODbL 1.0',date=data['osm3s']['timestamp_osm_base'],format='metres east and south of 329000 6556000 EPSG:25832, length, width, angle radians, building type, levels (0 unknown), roof style (empty unknown)',buildings=out),separators=(',',':')))
+Path('buildings.json').write_text(json.dumps(dict(credit='© OpenStreetMap contributors, ODbL 1.0',date=data['osm3s']['timestamp_osm_base'],format='metres east and south of 329000 6556000 EPSG:25832, length, width, angle radians, building type, levels (0 unknown), roof style (empty unknown), Sentinel-2 colour cue (0 unknown, 1 muted, 2 bright, 3 warm)',buildings=out),separators=(',',':')))

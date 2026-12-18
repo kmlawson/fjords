@@ -1,9 +1,9 @@
-import {structures} from './structures.js?v=4'
-import {buildings} from './buildings.js?v=2'
-import {roads} from './roads.js?v=8'
-import {fleet} from './boats.js'
+import {structures} from './structures.js?v=5'
+import {buildings} from './buildings.js?v=3'
+import {roads} from './roads.js?v=9'
+import {fleet} from './boats.js?v=2'
 import {labels} from './layers.js?v=4'
-import {surfaceGLSL,scenery,origin} from './landscape.js?v=10'
+import {surfaceGLSL,scenery,origin} from './landscape.js?v=11'
 import {contours,contourLabels} from './contours.js?v=3'
 import {sunlight} from './sunlight.js'
 import {keyboard} from './navigation.js?v=3'
@@ -121,7 +121,7 @@ async function start(){
   const canopyMap=fallback(26,40,19)
   const wooded={value:true}
   const clockWater={value:0}
-  const boats=fleet(scene,camera,clockWater)
+  const boats=fleet(scene,camera,clockWater,done)
   const motion=$('#motion')
   const reduce=matchMedia('(prefers-reduced-motion: reduce)')
   motion.checked=!reduce.matches
@@ -145,8 +145,8 @@ async function start(){
   grain.minFilter=T.LinearMipmapLinearFilter
   grain.magFilter=T.LinearFilter
   grain.needsUpdate=true
-  const drawBuildings=buildings(scene,draw,done)
-  const roadLayer=roads(scene,draw,done,grain,enhanced)
+  const roadLayer=roads(scene,draw,done,grain,enhanced,camera,controls)
+  const drawBuildings=buildings(scene,draw,done,roadLayer.paint)
   const drawLabels=labels(camera)
   const drawHeights=contourLabels(camera)
   $('#labels').onchange=draw
@@ -264,7 +264,7 @@ async function start(){
   }
   function applyLandscape(shader,mesh,regional){
     const {width,height}=mesh.geometry.parameters
-    Object.assign(shader.uniforms,{clockWater,canopyMap,slopes,vegetation,wooded,exposure:regional?fineRelief:{value:mesh.userData.exposure},habitat,enhanced,grain:{value:grain},extent:{value:new T.Vector2(width,height)},offsetKm:{value:new T.Vector2(...origin(mesh))}})
+    Object.assign(shader.uniforms,roadLayer.uniforms,{clockWater,canopyMap,slopes,vegetation,wooded,exposure:regional?fineRelief:{value:mesh.userData.exposure},habitat,enhanced,grain:{value:grain},extent:{value:new T.Vector2(width,height)},offsetKm:{value:new T.Vector2(...origin(mesh))}})
     if(!regional){
       shader.vertexShader='varying vec3 terrainPoint;\n'+shader.vertexShader.replace(
         '#include <begin_vertex>', '#include <begin_vertex>\nterrainPoint=position;')
@@ -283,7 +283,7 @@ async function start(){
   function moving(){
     return motion.checked&&enhanced.value&&controls.enabled&&!document.hidden
   }
-  let previousFrame=0
+  let following,previousFrame=0
   function animate(now){
     requestAnimationFrame(animate)
     const elapsed=now-previousFrame
@@ -293,6 +293,12 @@ async function start(){
     const dt=Math.min(elapsed/1000,.12)
     clockWater.value+=dt
     boats(!patch,dt)
+    if(following&&!patch){
+      camera.position.sub(controls.target).add(following.position)
+      controls.target.copy(following.position)
+      draw()
+      return
+    }
     renderer.render(scene,camera)
   }
   requestAnimationFrame(animate)
@@ -300,6 +306,7 @@ async function start(){
     boats(moving()&&!patch,0)
     roadLayer.update(patch||land,showStructures(!patch&&enhanced.value&&$('#roads').checked))
     drawBuildings(patch||land,enhanced.value)
+    if(moving()&&!patch)$('#osm').hidden=false
     renderScenery?.(patch||land,enhanced.value&&controls.enabled,$('#trees').checked,roadLayer.cleared)
     renderer.render(scene,camera)
     drawLabels(patch||land,controls.enabled&&$("#labels").checked)
@@ -373,6 +380,7 @@ async function start(){
   const light=sunlight(()=>patch||land,draw)
   const buttons=[...document.querySelectorAll('[data-site]')]
   function overview(){
+    following=null
     if(patch){
       scene.remove(patch)
       patch.children[0].children.forEach(face=>{
@@ -402,6 +410,7 @@ async function start(){
   for(const button of buttons)button.onclick=async()=>{
     buttons.forEach(b=>b.disabled=true)
     const label=button.textContent
+    following=null
     controls.enabled=false
     const lock=[...document.querySelectorAll('nav button,input,.presets button')]
     lock.forEach(el=>el.disabled=true)
@@ -461,6 +470,19 @@ async function start(){
     }
   }
   const view=new URLSearchParams(location.search).get('view')
+  if(Object.hasOwn(boats.views,view)&&motion.checked&&enhanced.value){
+    following=boats.views[view]
+    controls.addEventListener('start',()=>{following=null})
+    addEventListener('keydown',e=>{if(/^[wasd]$/i.test(e.key))following=null})
+    boats(true,0)
+    controls.target.copy(following.position)
+    camera.position.copy(controls.target).add(new T.Vector3(-46,36,80))
+    controls.maxZoom=820
+    camera.zoom=camera.right*2/(view==='ferry' ? .09 : .125)
+    camera.updateProjectionMatrix()
+    controls.update()
+    draw()
+  }
   if(view==='bridge'){
     controls.target.set(-18.514,.045,2.881)
     camera.position.copy(controls.target).add(new T.Vector3(-65,33,50))

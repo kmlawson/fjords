@@ -1,3 +1,4 @@
+import {routes} from './ferries.js'
 import * as T from './vendor/three.module.min.js'
 
 // Illustrative loops in the open channel, in km from the map's NW corner.
@@ -58,21 +59,80 @@ function vessel(index,time){
       }`
   }))
   wake.position.set(-47,.08,0)
+  if(ferry){
+    wake.scale.set(1.85,1,1.85)
+    wake.position.x=-100
+    wake.material.fragmentShader=wake.material.fragmentShader.replace('1.3+d','2.15+d')
+      .replace('exp(-side/','exp(-abs(side-2.15)/')
+  }
   craft.add(wake)
   craft.userData.size=ferry?2.1:sail?1.05:.9
   return craft
 }
 
-export function fleet(scene,camera,time){
+async function loadFerry(craft,name){
+  const response=await fetch('./models/'+name.toLowerCase()+'.json')
+  if(!response.ok)throw Error(response.status)
+  const {vertices,colors,indices}=await response.json()
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+  const rgb=new Float32Array(colors.length*3),tint=new T.Color()
+  colors.forEach((c,i)=>tint.setHex(c).toArray(rgb,i*3))
+  geo.setAttribute('color',new T.BufferAttribute(rgb,3))
+  geo.setIndex(indices)
+  const ferry=new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}))
+  ferry.name=name
+  const wake=craft.children.at(-1)
+  for(const part of [...craft.children]){
+    if(part===wake)continue
+    craft.remove(part)
+    part.geometry.dispose()
+    part.material.dispose()
+  }
+  craft.add(ferry)
+  craft.userData.size=1
+}
+
+export function fleet(scene,camera,time,done){
   const group=new T.Group()
   courses.forEach((_,i)=>group.add(vessel(i,time)))
+  const crossings=routes.map((points,i)=>{
+    const boat=vessel(1,time)
+    group.add(boat)
+    const path=new T.CurvePath()
+    const vertices=points.map(([x,z])=>new T.Vector3(x-22500,.28,z-18000))
+    for(let j=1;j<vertices.length;j++)path.add(new T.LineCurve3(vertices[j-1],vertices[j]))
+    const wake=boat.children.at(-1)
+    wake.position.x=-108
+    return {path,wake,distance:i?13400:850,direction:1,speed:i?7.5:5.4}
+  })
   scene.add(group)
+  for(const [id,name] of [[1,'Rygerelektra'],[4,'Ryfylke'],[5,'Sveio']])
+    loadFerry(group.children[id],name).catch(error=>console.warn('Ferry model unavailable',error)).finally(done)
   const angles=courses.map(c=>c[6])
-  return (visible,dt)=>{
+  const update=(visible,dt)=>{
     group.visible=visible
     if(!visible)return
     const metresPerPixel=1000*(camera.right-camera.left)/camera.zoom/innerWidth
     group.children.forEach((boat,i)=>{
+      if(i>=courses.length){
+        const trip=crossings[i-courses.length]
+        const {path,direction,wake}=trip
+        const total=path.getLength()
+        const end=direction>0?total-85:150
+        const remaining=Math.abs(end-trip.distance)
+        trip.distance+=direction*Math.min(remaining,dt*trip.speed*Math.min(1,.14+remaining/90))
+        if(remaining<.05)trip.direction=-direction
+        const t=trip.distance/total
+        const tangent=path.getPoint(t+35/total).sub(path.getPoint(t-35/total))
+        boat.rotation.y=-Math.atan2(tangent.z,tangent.x)
+        boat.position.copy(path.getPoint(t)).multiplyScalar(.001)
+        wake.position.x=-108*direction
+        wake.rotation.y=direction<0?Math.PI:0
+        wake.visible=remaining>30
+        boat.scale.setScalar(.001*boat.userData.size)
+        return
+      }
       const [x,y,r,s,b,speed]=courses[i]
       const a=angles[i],dx=-r*Math.sin(a),dz=dx*s+b*Math.cos(a)
       // Ease round turns at a constant speed along the course.
@@ -83,4 +143,6 @@ export function fleet(scene,camera,time){
       boat.scale.setScalar(.001*boat.userData.size*Math.min(5,Math.max(1,metresPerPixel*.27)))
     })
   }
+  update.views={ferry:group.children[1],oanes:group.children[4],lysebotn:group.children[5]}
+  return update
 }

@@ -12,6 +12,16 @@ function geometry(roof){
   section.closePath()
   const geo=new T.ExtrudeGeometry(section,{depth:1,bevelEnabled:false})
   geo.translate(0,0,-.5).rotateY(Math.PI/2)
+  if(roof==='hip'){
+    const a=[-.5,0,-.5],b=[.5,0,-.5],c=[.5,0,.5],d=[-.5,0,.5],u=[-.22,1,0],v=[.22,1,0]
+    const hip=new T.BufferGeometry()
+    hip.setAttribute('position',new T.Float32BufferAttribute([a,u,v,a,v,b,b,v,c,c,v,u,c,u,d,d,u,a,a,b,c,a,c,d].flat(),3))
+    hip.computeVertexNormals()
+    return shade(hip)
+  }
+  return shade(geo)
+}
+function shade(geo){
   const normal=geo.attributes.normal
   const colors=[]
   for(let i=0;i<normal.count;i++){
@@ -22,7 +32,48 @@ function geometry(roof){
   return geo
 }
 
-export function buildings(scene,draw,done){
+function material(part){
+  const mat=new T.MeshBasicMaterial({vertexColors:true})
+  if(part==='stack')return mat
+  mat.onBeforeCompile=shader=>{
+    const vars='varying vec3 localPoint,dimensions; varying float seed;\n'
+    shader.vertexShader=vars+shader.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      localPoint=position;
+      dimensions=1000.*vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
+      seed=fract(dot(instanceMatrix[3].xz,vec2(311.31,127.73)));`)
+    shader.fragmentShader=vars+shader.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      vec3 metres=localPoint*dimensions;
+      vec2 q=metres.xz;
+      float pixel=max(length(dFdx(q)),length(dFdy(q)));
+      float detail=1.-smoothstep(.35,1.6,pixel);
+      float noise=fract(sin(dot(floor(q*3.),vec2(12.9898,78.233)))*43758.5453);
+      ${part==='walls'?`
+        float along=abs(localPoint.z)>.499?metres.x:metres.z;
+        vec2 pane=abs(fract(vec2((along+seed)/3.25,(metres.y-dimensions.y)/3.1))-.5);
+        if(pane.x<.22&&pane.y<.21&&localPoint.y<.99)
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.045,.068,.079),detail*.88);
+        diffuseColor.rgb*=.82+.18*localPoint.y;`:part==='flat'?`
+        vec2 edge=dimensions.xz*.5-abs(q);
+        float trim=1.-smoothstep(.16,.38+pixel,min(edge.x,edge.y));
+        vec2 seams=abs(fract(q/vec2(2.,5.))-.5);
+        diffuseColor.rgb*=1.+detail*(.11*(noise-.5)-.14*step(.46,max(seams.x,seams.y)));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.44,.43,.4),trim*.52);`:`
+        float ridge=abs(q.y);
+        float seam=1.-smoothstep(.015,.06+pixel*.21,abs(fract(q.x/.52)-.5)*.52);
+        float tiles=sin(ridge*18.)*.046;
+        diffuseColor.rgb*=1.+detail*(.15*(noise-.5)+tiles-.21*seam);
+        diffuseColor.rgb*=.70+.32*smoothstep(-.03,.03,q.y);
+        if(ridge<.13)diffuseColor.rgb*=1.45;
+        if(seed>.52&&abs(q.x+dimensions.x*.21)<.63&&abs(q.y-dimensions.z*.22)<.78)
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.17,.22),.86*detail);`}
+    `)
+  }
+  return mat
+}
+
+export function buildings(scene,draw,done,paint){
   const toggle=document.querySelector('#buildings')
   const group=new T.Group()
   scene.add(group)
@@ -39,7 +90,7 @@ export function buildings(scene,draw,done){
       return (p+(q-p)*a+(r-p)*b+(p-q-r+s)*Math.max(0,a+b-1))*mesh.scale.y
     }
     for(const part of group.children)part.count=0
-    const [walls,gables,flat]=group.children
+    const [walls,gables,flat,hips,stacks]=group.children
     function add(batch,x,y,z,l,h,w,angle,paint){
       obj.position.set(x-width/2,y,z-height/2)
       obj.rotation.y=angle
@@ -48,7 +99,7 @@ export function buildings(scene,draw,done){
       batch.setMatrixAt(batch.count,obj.matrix)
       batch.setColorAt(batch.count++,color.set(paint))
     }
-    for(const [east,south,l,d,angle,kind,floors,shape] of data){
+    for(const [east,south,l,d,angle,kind,floors,shape,cue] of data){
       const x=east/1000-west,y=south/1000-north
       if(x<=0||y<=0||x>=width||y>=height)continue
       const shed=/garage|shed|boathouse|auxiliary/.test(kind)
@@ -56,12 +107,29 @@ export function buildings(scene,draw,done){
       const pitch=shape?shape==='gabled'||shape==='hipped':!commercial&&d<21
       const wallH=floors?floors*3:shed?2.6:commercial?7:kind==='house'?4.6:3.4
       const seed=Math.abs(Math.round(east*17+south*23))
-      const roof=['#4c5151','#693f35','#8d5141','#393f42','#666765','#494e4b'][seed%6]
+      const slate=['#363c48','#555965','#4a4a52','#34353b','#686260','#42444a','#595455','#76736e']
+      const clay=['#924f42','#b06c55','#824e45','#a36850']
+      const roof=cue===3||(!commercial&&seed%11===2)||kind==='barn'?clay[seed%4]:
+        cue===2?['#928e88','#aaa79f','#858281','#989594'][seed%4]:slate[seed%8]
+      const hip=shape==='hipped'||(!shape&&!shed&&pitch&&seed%4===0)
       const paint=kind==='barn'?'#9c4936':['#ded8ca','#e3d5bd','#ae5945','#b7b2a1','#e9e6d9'][seed%5]
       const ground=sample(x,y)
       const base=Math.min(ground,sample(x-d*.0005,y),sample(x+d*.0005,y),sample(x,y-l*.0005),sample(x,y+l*.0005))-.001
       add(walls,x,base,y,l,wallH+(ground-base)*1000,d,angle,paint)
-      add(pitch?gables:flat,x,ground+wallH/1000,y,l+.42,pitch?Math.min(3.8,d*.31):.45,d+.42,angle,roof)
+      const eave=ground+wallH/1000
+      const rise=pitch?Math.min(4.2,d*(.23+(seed%6)*.022)):.45
+      add(pitch?(hip?hips:gables):flat,x,eave,y,l+.52,rise,d+.52,angle,roof)
+      if(!shed&&l>7&&d>4){
+        const dx=l*.00016,dz=d*.00009
+        const sx=x+dx*Math.cos(angle)+dz*Math.sin(angle),sy=y-dx*Math.sin(angle)+dz*Math.cos(angle)
+        if(pitch&&seed%5!==1)add(stacks,sx,eave,sy,.67,rise+.65,.74,angle,seed%3?'#4b4845':'#8b5143')
+        if(!pitch&&seed%5!==0){
+          for(const j of seed%3===0?[-1,1]:[seed%2?1:-1]){
+            add(stacks,x+j*(sx-x),eave+.00043,y+j*(sy-y),Math.min(6,l*(.08+.03*(seed%5))),
+              .42+(seed%3)*.14,Math.min(d*.13,2.1),angle,seed%2?'#a4a5a2':'#767e80')
+          }
+        }
+      }
     }
     for(const b of group.children){
       b.instanceMatrix.needsUpdate=true
@@ -70,10 +138,11 @@ export function buildings(scene,draw,done){
     }
   }
   toggle.onchange=draw
-  fetch('./buildings.json?v=2').then(r=>r.json()).then(json=>{
+  fetch('./buildings.json?v=3').then(r=>r.json()).then(json=>{
     data=json.buildings
-    for(const part of ['walls','gable','flat']){
-      const batch=new T.InstancedMesh(geometry(part),new T.MeshBasicMaterial({vertexColors:true}),data.length)
+    paint.setBuildings(data)
+    for(const part of ['walls','gable','flat','hip','stack']){
+      const batch=new T.InstancedMesh(geometry(part),material(part),data.length*(part==='stack'?2:1))
       batch.count=0
       group.add(batch)
     }
