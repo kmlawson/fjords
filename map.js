@@ -1,5 +1,5 @@
-import * as T from 'three'
-import {OrbitControls} from './vendor/OrbitControls.js'
+import * as T from './vendor/three.module.min.js'
+import {OrbitControls} from './vendor/OrbitControls.js?v=2'
 const $=s=>document.querySelector(s)
 function translate(nb){
   document.documentElement.lang=nb?'nb':'en'
@@ -62,6 +62,7 @@ async function start(){
   controls.addEventListener('change',draw)
   addEventListener('resize',resize)
   resize()
+  $('#preview').remove()
   $('#message').remove()
   $('input').oninput=e=>{
     land.scale.y=Number(e.target.value)
@@ -79,6 +80,6 @@ async function start(){
   }
 }
 start().catch(err=>{
-  $('#message').textContent='Unable to load terrain · Kunne ikke laste terrenget'
+  window.showFallback()
   console.error(err)
 })
