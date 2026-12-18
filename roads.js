@@ -50,12 +50,34 @@ function drape(mesh,lines,hiking){
   return geo
 }
 
+// Mark 4 m cells near mapped roads for the instanced tree pass.
+function clearance(lines){
+  const cleared=new Set()
+  for(const [kind,,bridge,p] of lines){
+    if(bridge)continue
+    const radius=['primary','secondary','tertiary'].includes(kind)?7:5
+    for(let i=2;i<p.length;i+=2){
+      const dx=p[i]-p[i-2],dy=p[i+1]-p[i-1]
+      const steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/3))
+      for(let j=0;j<=steps;j++){
+        const x=p[i-2]+dx*j/steps,y=p[i-1]+dy*j/steps
+        if(x<0||y<0||x>45000||y>36000)continue
+        for(let u=Math.floor((x-radius)/4);u<=(x+radius)/4;u++)
+          for(let v=Math.floor((y-radius)/4);v<=(y+radius)/4;v++)
+            if((4*u+2-x)**2+(4*v+2-y)**2<=radius**2)cleared.add(u+v*12000)
+      }
+    }
+  }
+  return cleared
+}
 function lineLayer(hiking,map,grain,enhanced){
   const material=new T.ShaderMaterial({
     defines:{IS_TRAIL:hiking?1:0},
     transparent:true,depthWrite:false,side:T.DoubleSide,
     uniforms:{enhanced,photo:{value:map},grain:{value:grain},regional:{value:true},viewport:{value:new T.Vector2()},},
     vertexShader:`
+    uniform bool enhanced;
+    varying float verge;
     attribute float finish;
     attribute vec3 startPoint,endPoint;
     attribute vec4 styleInfo;
@@ -70,16 +92,21 @@ function lineLayer(hiking,map,grain,enhanced){
       vec2 dir=(b.xy-a.xy)*viewport*.5;
       lengthPx=length(dir);
       dir/=max(lengthPx,.00001);
-      float pad=styleInfo.w*.5+.7;
+      float pixelsPerMetre=projectionMatrix[0][0]*viewport.x*.0005;
+      verge=enhanced && IS_TRAIL==0 ? min(3.5,pixelsPerMetre*4.5)*smoothstep(.04,.32,pixelsPerMetre):0.;
+      float pad=styleInfo.w*.5+.7+verge;
       vec2 shift=vec2(position.x*2.-1.,position.y)*pad;
       distancePx=vec2(lengthPx*position.x,0.)+shift;
       gl_Position=mix(a,b,position.x);
       gl_Position.xy+=(dir*shift.x+vec2(-dir.y,dir.x)*shift.y)*2./viewport;
       gl_Position.z-=clamp(.9/(projectionMatrix[0][0]*viewport.x),.00006,.012)*.012;
+      // Keep the screen-space shoulders from sinking into the uphill face.
+      gl_Position.z-=min(4.,1.8*verge/pixelsPerMetre)*.000008;
       style=styleInfo;
       sampleAt=vec3(mix(startPoint,endPoint,position.x).xz*1000.,finish);
     }`,
     fragmentShader:`
+    varying float verge;
     uniform sampler2D photo,grain;
     uniform bool enhanced,regional;
     varying vec4 style;
@@ -89,7 +116,8 @@ function lineLayer(hiking,map,grain,enhanced){
     void main(){
       float d=length(vec2(distancePx.x-clamp(distancePx.x,0.,lengthPx),distancePx.y));
       float alpha=1.-smoothstep(style.w*.5-.42,style.w*.5+.43,d);
-      if(alpha<.01)discard;
+      float margin=(1.-smoothstep(style.w*.5,style.w*.5+max(.01,verge),d))*min(1.,verge);
+      if(max(alpha,margin)<.01)discard;
       vec3 ink=style.rgb;
       if(enhanced && regional && IS_TRAIL==0){
         vec2 p=sampleAt.xy;
@@ -103,7 +131,11 @@ function lineLayer(hiking,map,grain,enhanced){
         float wear=texture2D(grain,p/1500.).r-.5;
         float fleck=texture2D(grain,p/350.).r-.5;
         float shoulder=smoothstep(.14,.65,d/style.w);
-        ink=mix(base,vec3(luma)*tint,.58)*(1.+rough*(wear*.55+fleck*.35)-shoulder*.16);
+        vec3 paving=mix(base,vec3(.23+.44*luma)*tint,.76);
+        paving*=1.+rough*(wear*.55+fleck*.35)-shoulder*.16;
+        vec3 bank=mix(local,vec3(.055,.049,.033),.86)*(1.+wear*.58+fleck*.29);
+        ink=mix(bank,paving,alpha);
+        alpha=max(alpha,margin*.98);
       }
       gl_FragColor=vec4(ink,alpha*.93);
       #include <colorspace_fragment>
@@ -131,6 +163,7 @@ export function roads(scene,draw,done,map,grain,enhanced){
           if(!response.ok)throw Error(response.status)
           const data=await response.json()
           state.data=hiking?data:data.lines
+          if(!hiking)state.cleared=clearance(data.lines)
         }catch(err){
           toggle.checked=false
           console.error(err)
@@ -144,7 +177,7 @@ export function roads(scene,draw,done,map,grain,enhanced){
     return state
   })
   const modeled=new WeakMap()
-  return {update(mesh,bridge){
+  return {get cleared(){return layers[0].toggle.checked?layers[0].cleared:null},update(mesh,bridge){
     for(const {line,toggle,hiking,data,cache} of layers){
       line.visible=!!data&&toggle.checked
       if(!hiking)document.querySelector('#osm').hidden=!line.visible

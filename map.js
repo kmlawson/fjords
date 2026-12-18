@@ -1,9 +1,9 @@
 import {structures} from './structures.js?v=2'
 import {buildings} from './buildings.js?v=2'
-import {roads} from './roads.js?v=5'
+import {roads} from './roads.js?v=6'
 import {fleet} from './boats.js'
 import {labels} from './layers.js?v=4'
-import {surfaceGLSL,scenery,origin} from './landscape.js?v=7'
+import {surfaceGLSL,scenery,origin} from './landscape.js?v=8'
 import {contours,contourLabels} from './contours.js?v=3'
 import {sunlight} from './sunlight.js'
 import {keyboard} from './navigation.js?v=3'
@@ -290,7 +290,7 @@ async function start(){
     boats(moving()&&!patch,0)
     roadLayer.update(patch||land,showStructures(!patch&&enhanced.value&&$('#roads').checked))
     drawBuildings(patch||land,enhanced.value)
-    renderScenery?.(patch||land,enhanced.value&&controls.enabled,$('#trees').checked)
+    renderScenery?.(patch||land,enhanced.value&&controls.enabled,$('#trees').checked,roadLayer.cleared)
     renderer.render(scene,camera)
     drawLabels(patch||land,controls.enabled&&$("#labels").checked)
     drawHeights(patch||land,controls.enabled)
