@@ -246,7 +246,34 @@ export function landmarks(data,catalogue,sample,width,height,west,north){
       return [-1,1].every(u=>[-1,1].every(v=>triangles.some(t=>
         T.Triangle.containsPoint(new T.Vector3(x+u*w/2,z+v*d/2,0),...t.map(i=>new T.Vector3(...ring[i],0))))))
     }
-    if(id===199822617){
+    if(kind==='works'){
+      // Separate low factory roof bays, clerestories and exhaust housings.
+      for(const [x,z,l,d,y,tint] of [
+        [18,2,85,16,1.2,'6e7073'],[18,20,85,17,.72,'55595b'],
+        [21,-14,78,15,1.8,'77797d'],[33,-30,54,16,.6,'848383'],
+        [-36,46,56,25,.96,'5e6064'],[48,-55,29,17,.74,'bbbcb9']
+      ]){
+        block(x,h-.1,z,l,y,d,tint)
+        for(let j=-l/2+2;j<l/2;j+=3.4)block(x+j,h+y-.1,z,.11,.07,d,'999a99')
+        for(let j=-l/2+7;j<l/2-4;j+=14)block(x+j,h+y-.1,z+2,6,.24,1.3,'b3bfbf')
+      }
+      for(const x of [-16,12,48])block(x,h+1,-14,3,2.4,3.8,'41474b')
+    }else if(kind==='dairy'){
+      // Oval northern hall and the shorter pitched wings facing the yard.
+      const rim=a=>[23+16.4*Math.cos(a),h+rise+.42,11.4*Math.sin(a)]
+      for(let i=0;i<36;i++){
+        const a=rim(i*Math.PI/18),b=rim((i+1)*Math.PI/18)
+        face('777570',.96,[23,h+rise+.54,0],a,b)
+        face('615a51',.84,a,b,[b[0],h,b[2]],[a[0],h,a[2]])
+      }
+      for(const x of [-12,-5,2])block(x,h+rise-.12,0,3,.42,1.25,'949da1')
+      for(const x of [-10,-2,5])block(x,h+1,2,.74,2.4,.78,'724d40')
+    }else if(kind==='inn'){
+      for(const x of [-5,0,5])for(const side of [-1,1]){
+        block(x,top(4)-.1,side*4,2,.76,2.4,'90735f')
+        block(x,top(4)+.66,side*4,2.34,.21,2.64,'454343')
+      }
+    }else if(id===199822617){
       // Raised sleeping wing behind the low lakeside dining room.
       block(7,2.98,0,7.12,2.8,16.9,wall)
       for(const sign of [-1,1]){

@@ -46,9 +46,9 @@ vec3 landscape(vec3 base,vec3 p,float water,vec2 uv,float faceUp){
   vec3 n=extent.y>10.?normalize(texture2D(slopes,uv).rgb*2.-1.):normalize(smoothNormal);
   float up=clamp(n.y,0.,1.);
   vec2 pos=(offsetKm+vec2(uv.x,1.-uv.y)*extent)*1000.;
-  vec3 cover=texture2D(habitat,vec2(pos.x/45000.,1.-pos.y/36000.)).rgb;
-  float green=texture2D(vegetation,vec2(pos.x/45000.,1.-pos.y/36000.)).r;
-  vec2 regionalUV=vec2(pos.x/45000.,1.-pos.y/36000.);
+  vec3 cover=texture2D(habitat,vec2(pos.x/45000.,1.-pos.y/38000.)).rgb;
+  float green=texture2D(vegetation,vec2(pos.x/45000.,1.-pos.y/38000.)).r;
+  vec2 regionalUV=vec2(pos.x/45000.,1.-pos.y/38000.);
   float greenness=mix(green,texture2D(vegetation,regionalUV,1.5).r,.45);
   float forest=cover.r*smoothstep(.28,.78,up)*smoothstep(.15,.51,greenness);
   float stone=max(cover.g,1.-smoothstep(.35,.87,up));

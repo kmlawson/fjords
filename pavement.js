@@ -1,6 +1,6 @@
 import {parking} from './basecamp.js'
 import * as T from './vendor/three.module.min.js'
-import {origin} from './landscape.js?v=19'
+import {origin} from './landscape.js?v=20'
 
 // A moving, metre-scaled road texture. Stroke each path as a whole so joins
 // and terrain subdivisions cannot leave end caps across the pavement.
@@ -90,6 +90,26 @@ export function pavement(camera,controls){
     ctx.setTransform(scale,0,0,scale,-x*scale,-z*scale)
     ctx.clearRect(x,z,size,size)
     if(x<6650&&x+size>6400&&z<13560&&z+size>13250)parking(ctx)
+    // Approximate paved courts within the mapped access roads.
+    function court(points){
+      ctx.beginPath()
+      for(const [u,v] of points)ctx.lineTo(u,v)
+      ctx.closePath()
+      ctx.fillStyle='#938f85'
+      ctx.fill()
+    }
+    if(x<15940&&x+size>15810&&z<37455&&z+size>37295){
+      court([[15838,37301],[15859,37296],[15893,37357],[15888,37376],[15907,37404],[15887,37435],[15851,37433],[15832,37395],[15839,37355]])
+      ctx.save()
+      ctx.translate(15853,37410)
+      ctx.rotate(-.18)
+      ctx.fillStyle='#e8e3cc'
+      for(let i=0;i<12;i++)ctx.fillRect(i*2.8,0,.12,5)
+      ctx.restore()
+    }
+    if(x<12640&&x+size>12380&&z<34250&&z+size>33925){
+      court([[12392,34181],[12489,33994],[12571,34035],[12537,34105],[12567,34119],[12497,34236]])
+    }
     // Soft contact shade where the estimated walls meet the ground.
     if(show)for(const [a,b,l,w,angle] of buildings){
       if(a===6527&&b===13429.6)continue

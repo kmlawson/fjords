@@ -11,7 +11,7 @@ function load(name){
 
 // Bilinear interpolation of a 2 km grid transformed from ETRS89 / UTM 32N.
 function coordinates(grid,x,y){
-  const i=Math.min(22,Math.max(0,Math.floor(x/2000))),j=Math.min(17,Math.max(0,Math.floor(y/2000)))
+  const i=Math.min(22,Math.max(0,Math.floor(x/2000))),j=Math.min(18,Math.max(0,Math.floor(y/2000)))
   const u=x/2000-i,v=y/2000-j
   return [0,1].map(k=>{
     const row=n=>grid[n][i][k]*(1-u)+grid[n][i+1][k]*u
@@ -31,7 +31,7 @@ function locality(towns,places,x,y,nb){
     if(parts.some(([rim,...holes])=>inside(rim,x,y)&&!holes.some(h=>inside(h,x,y))))return (nb?'i ':'in ')+name
   }
   let nearest='',distance=1600
-  for(const name of ['Jørpeland','Lysebotn','Forsand','Flørli','Dirdal','Frafjord','Helle','Lauvvik','Høle','Songesand','Bratteli','Håheller','Oanes','Høllesli','Fossmork','Kallali']){
+  for(const name of ['Gilja','Byrkjedal','Jørpeland','Lysebotn','Forsand','Flørli','Dirdal','Frafjord','Helle','Lauvvik','Høle','Songesand','Bratteli','Håheller','Oanes','Høllesli','Fossmork','Kallali']){
     const [a,b]=places[name],d=Math.hypot(x-a,y-b)
     if(d<distance){nearest=name;distance=d}
   }
@@ -135,7 +135,7 @@ export function inspectMap(canvas,camera,controls,active,roads,shore,quay,places
     pane.querySelector('button').setAttribute('aria-label',t('Close','Lukk'))
     const rows=[]
     let title=t('Map location','Kartpunkt')
-    const data=await load('locations.json')
+    const data=await load('locations.json?v=2')
     const [lon,lat]=coordinates(data.grid,x,y)
     const place=locality(data.towns,places,x,y,nb)
     if(trail&&(!road||trail.d<=road.d)){
@@ -151,7 +151,7 @@ export function inspectMap(canvas,camera,controls,active,roads,shore,quay,places
       rows.push(t('Mapped segment','Kartlagt strekning')+' · '+(length<1000?Math.round(length)+' m':(length/1000).toFixed(2)+' km'))
       rows.push(trail.id<routes.length?'Kartverket · Turrutebasen':'© OpenStreetMap')
     }else if(road){
-      const [name,ref,id]=(await load('road-info.json'))[road.id]
+      const [name,ref,id]=(await load('road-info.json?v=2'))[road.id]
       title=[name,ref].filter(Boolean).join(' · ')||t('Unnamed road','Vei uten navn')
       const [kind,surface,bridge]=road.record
       const types={primary:'Hovedvei',secondary:'Sekundærvei',tertiary:'Lokalvei',residential:'Boligvei',unclassified:'Lokalvei',service:'Adkomstvei',track:'Traktorvei',living_street:'Gatetun'}

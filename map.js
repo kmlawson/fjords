@@ -1,12 +1,12 @@
 import {language,selectPlace,pins} from './guide.js'
 import {sections,sectionMode} from './terrain-sections.js'
-import {traffic} from './traffic.js?v=2'
-import {structures} from './structures.js?v=8'
-import {roads} from './roads.js?v=18'
-import {fleet} from './boats.js?v=5'
-import {inspectMap} from './inspect.js?v=3'
-import {labels,places} from './layers.js?v=11'
-import {surfaceGLSL,scenery,origin} from './landscape.js?v=19'
+import {traffic} from './traffic.js?v=3'
+import {structures} from './structures.js?v=9'
+import {roads} from './roads.js?v=19'
+import {fleet} from './boats.js?v=6'
+import {inspectMap} from './inspect.js?v=4'
+import {labels,places} from './layers.js?v=12'
+import {surfaceGLSL,scenery,origin} from './landscape.js?v=20'
 import {contours,contourLabels} from './contours.js?v=4'
 import {sunlight} from './sunlight.js?v=2'
 import {keyboard} from './navigation.js?v=5'
@@ -115,7 +115,7 @@ async function start(){
   const scene=new T.Scene()
   const camera=new T.OrthographicCamera(-1,1,1,-1,.1,250)
   const controls=new OrbitControls(camera,renderer.domElement)
-  controls.target.set(-4.3723594,.4995605,.2430978)
+  controls.target.set(-4.3723594,.4995605,-.7569022)
   camera.position.setFromSphericalCoords(100,1.1695056,-1.4183224).add(controls.target)
   camera.zoom=1.7332626
   controls.update()
@@ -129,12 +129,12 @@ async function start(){
     if(++bar.value===bar.max)$('#loading').hidden=true
   }
   const [data,map,shore]=await Promise.all([
-    fetch('./height.bin').then(r=>r.arrayBuffer()),
-    new T.TextureLoader().loadAsync('./overview/surface.webp'),
-    new T.TextureLoader().loadAsync('./smooth-shore.png?v=3')
+    fetch('./height.bin?v=2').then(r=>r.arrayBuffer()),
+    new T.TextureLoader().loadAsync('./overview/surface.webp?v=2'),
+    new T.TextureLoader().loadAsync('./smooth-shore.png?v=4')
   ].map(p=>p.then(value=>{done();return value})))
   const h=new Uint16Array(data)
-  const geo=new T.PlaneGeometry(45,36,900,720)
+  const geo=new T.PlaneGeometry(45,38,900,760)
   if(h.length!==geo.attributes.position.count)throw Error('Invalid grid')
   geo.rotateX(-Math.PI/2)
   for(let i=0;i<h.length;i++)geo.attributes.position.setY(i,h[i]/1000)
@@ -225,7 +225,7 @@ async function start(){
       '#include <map_fragment>', `
       #include <map_fragment>
       if(testBore>.5 && boreCount>0){
-        vec2 metres=terrainPoint.xz*1000.+vec2(22500.,18000.);
+        vec2 metres=terrainPoint.xz*1000.+vec2(22500.,19000.);
         for(int i=0;i<boreCount;i++){
           vec4 bore=bores[i];
           vec2 delta=metres-bore.xy;
@@ -237,14 +237,14 @@ async function start(){
       vec2 size=vec2(textureSize(shore,0));
       vec2 uvShore=(vMapUv*(size-1.)+.5)/size;
       float coverage=texture2D(shore,uvShore).r;
-      vec2 local=(terrainPoint.xz*1000.+vec2(22500.,18000.)-vec2(35400.,6900.))/vec2(1400.,1200.);
+      vec2 local=(terrainPoint.xz*1000.+vec2(22500.,19000.)-vec2(35400.,6900.))/vec2(1400.,1200.);
       if(textureSize(quay,0).x>1){
         vec2 border=min(local,1.-local);
         float mask=smoothstep(0.,.12,min(border.x,border.y));
         coverage=mix(coverage,texture2D(quay,vec2(local.x,1.-local.y)).r,mask);
       }
       // Narrow landing aprons missing from the regional water raster.
-      vec2 port=terrainPoint.xz*1000.+vec2(22500.,18000.);
+      vec2 port=terrainPoint.xz*1000.+vec2(22500.,19000.);
       float quayEdge=14127.0-.37*max(0.,port.y-30505.);
       float southPort=max(abs(port.y-30511.)-83.,abs(port.x-quayEdge-14.)-15.);
       float northPort=max(abs(port.y-29876.)-41.,abs(port.x-14079.)-11.);
@@ -306,8 +306,8 @@ async function start(){
   async function locate(site){
     controls.reset()
     const preik=site==='preikestolen'
-    const centre=new T.Vector3(preik?-13.1:10.4,0,preik?-3.9:-8.6)
-    const row=Math.round((centre.z+18)*20)
+    const centre=new T.Vector3(preik?-13.1:10.4,0,preik?-4.9:-9.6)
+    const row=Math.round((centre.z+19)*20)
     const col=Math.round((centre.x+22.5)*20)
     centre.y=land.scale.y*h[row*901+col]/1000
     const origin=controls.target.clone()
@@ -391,11 +391,11 @@ async function start(){
     if(!interacting&&controls.enabled){
       if(width<20||patch)upgradeTextures()
       if(near&&enhancedOn&&buildingToggle.checked)once('buildings',async()=>{
-        const module=await import('./buildings.js?v=9')
+        const module=await import('./buildings.js?v=10')
         drawBuildings=module.buildings(scene,refresh,roadLayer.paint)
       })
       if(enhancedOn&&(patch||width<4.8))once('scenes',async()=>{
-        const module=await import('./summit.js?v=7')
+        const module=await import('./summit.js?v=8')
         summit=module.summits(scene,land,camera,clockWater,refresh,shore,roadLayer.layers[1])
         refresh()
       })
@@ -511,7 +511,7 @@ async function start(){
   let fullHabitat
   const upgraded=new Set()
   async function texture(name,uniform,full){
-    const tex=await new T.TextureLoader().loadAsync((full?'./':'./overview/')+name+(name==='habitat.png'?'?v=2':''))
+    const tex=await new T.TextureLoader().loadAsync((full?'./':'./overview/')+name+'?v=3')
     if(!full&&upgraded.has(name)){tex.dispose();return}
     if(full)upgraded.add(name)
     if(uniform===canopyMap){
@@ -652,7 +652,6 @@ async function start(){
     lock.forEach(el=>el.disabled=true)
     trigger.textContent=before+' …'
     try{
-
       const preik=button.dataset.site==='preikestolen'
       const path='./detail/'+button.dataset.site+(hike?'-hike':'')
       const [bytes,texture,exposure,water]=await Promise.all([
@@ -707,12 +706,16 @@ async function start(){
       controls.target.set(0,(preik ? .34 : .53)*patch.scale.y,0)
       camera.position.copy(controls.target).add(preik?new T.Vector3(45,75,50):new T.Vector3(-45,85,-45))
       if(hike){
-        camera.position.copy(controls.target).add(new T.Vector3(0,100,18))
+        controls.target.set(0,(preik?.5379693:.792)*patch.scale.y,preik?.0356345:0)
+        camera.position.setFromSphericalCoords(100,1.0546146,.321102).add(controls.target)
         if(!$('#trails').checked){$('#trails').checked=true;$('#trails').onchange()}
       }
       controls.maxZoom=15000
       camera.zoom=(camera.right-camera.left)/Math.max(preik?1.65:2.08,(2.04+.65*(patch.scale.y-1))*innerWidth/innerHeight)
-      if(hike)camera.zoom=camera.right*2/Math.max(cols*.00114,(rows*.0012+.3)*innerWidth/innerHeight)
+      if(hike){
+        const width=preik?4.32:5.45
+        camera.zoom=Math.min(13.6560975,camera.right*2/Math.max(width,(preik?1.88:2.3)*innerWidth/innerHeight))
+      }
       camera.updateProjectionMatrix()
       controls.update()
       light()
@@ -759,6 +762,7 @@ async function start(){
     controls.update()
     draw()
   }
+  // Shared regional cameras keep the original 36 km map's centre.
   const view=new URLSearchParams(location.search).get('view')
   let initialScene=Object.hasOwn(scenes,view)?view:null
   const saved=location.hash.startsWith('#camera=')?location.hash.slice(8).split(',').map(Number):[]
@@ -770,7 +774,7 @@ async function start(){
     pending=false
     const [x,y,z,theta,phi,zoom,scale]=saved
     setScale(scale)
-    controls.target.set(x,y,z)
+    controls.target.set(x,y,z-(patch?0:1))
     camera.position.setFromSphericalCoords(100,phi,theta).add(controls.target)
     camera.zoom=T.MathUtils.clamp(zoom,controls.minZoom,controls.maxZoom)
     camera.updateProjectionMatrix()
@@ -784,7 +788,7 @@ async function start(){
       ticket=null
       if(!controls.enabled||following)return
       const arm=new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target))
-      const values=[...controls.target.toArray(),arm.theta,arm.phi,camera.zoom,land.scale.y]
+      const values=[controls.target.x,controls.target.y,controls.target.z+(patch?0:1),arm.theta,arm.phi,camera.zoom,land.scale.y]
       const url=new URL(location.href)
       url.hash='camera='+values.map(v=>Number(v.toFixed(7))).join(',')
       if(url.href!==location.href)history.replaceState(null,'',url)
@@ -808,6 +812,7 @@ async function start(){
     draw()
   }
   const architecture={
+    gilja:[12478,34142,1060],byrkjedal:[16065,37192,850],byrkjedalstunet:[15856,37336,210],
     goats:[9052,14871,30],seals:[11210,13343,17],florli:[23587,11891,72],kallali:[21950,12100,1450],jumps:[32579,9441,180],
     lake:[5900,2737,1550],ross:[18823,21419,93],rossdalen:[18010,21420,4300],farms:[3800,23200,880],tractor:[3605,23165,106],forsandkirke:[3836,23325,88],hengjanefossen:[11905,12805,155],kjeragfossen:[32210,9430,1920],stream:[9051,14904,88],
     songesand:[17303,10964,323],basecamp:[6527,13430,107],parking:[6531,13377,310],hytte:[6541,13525,110],
@@ -825,10 +830,10 @@ async function start(){
     const [x,z,span]=architecture[view]
     const u=x/50,v=z/50,k=Math.floor(v)*901+Math.floor(u),a=u%1,b=v%1
     const y=(h[k]+a*(h[k+1]-h[k])+b*(h[k+901]-h[k])+Math.max(0,a+b-1)*(h[k]-h[k+1]-h[k+901]+h[k+902]))/1000
-    controls.target.set(x/1000-22.5,y+.005,z/1000-18)
+    controls.target.set(x/1000-22.5,y+.005,z/1000-19)
     if(view==="kjeragfossen")controls.target.y=.48
     if(view==="jumps")controls.target.y=.677
-    const angles={goats:[85,49,47],florli:[-76,86,-40],kallali:[-24,55,-90],jumps:[-40,24,-95],ross:[95,34,12],rossdalen:[0,110,40],church:[-48,32,75],forsandkirke:[-75,34,-65],hengjanefossen:[48,33,87],stream:[90,22,-18],kjeragfossen:[-24,74,-92],songesand:[-12,37,93],basecamp:[54,39,83],parking:[10,125,37],hytte:[58,43,87],switchbacks:[16,75,-80],lookout:[-24,47,-90],dirdal:[-12,54,-90],wharf:[-36,31,-93],frafjord:[-89,90,-15],marina:[95,43,-23],village:[94,52,-23]}
+    const angles={gilja:[36,116,46],byrkjedal:[4,124,47],byrkjedalstunet:[98,85,32],goats:[85,49,47],florli:[-76,86,-40],kallali:[-24,55,-90],jumps:[-40,24,-95],ross:[95,34,12],rossdalen:[0,110,40],church:[-48,32,75],forsandkirke:[-75,34,-65],hengjanefossen:[48,33,87],stream:[90,22,-18],kjeragfossen:[-24,74,-92],songesand:[-12,37,93],basecamp:[54,39,83],parking:[10,125,37],hytte:[58,43,87],switchbacks:[16,75,-80],lookout:[-24,47,-90],dirdal:[-12,54,-90],wharf:[-36,31,-93],frafjord:[-89,90,-15],marina:[95,43,-23],village:[94,52,-23]}
     camera.position.copy(controls.target).add(new T.Vector3(...(angles[view]||[-46,58,80])))
     camera.zoom=Math.min(controls.maxZoom,camera.right*2000/Math.max(span,span*.61*innerWidth/innerHeight))
     camera.updateProjectionMatrix()
@@ -836,7 +841,7 @@ async function start(){
     draw()
   }
   if(view==='bridge'){
-    controls.target.set(-18.514,.045,2.881)
+    controls.target.set(-18.514,.045,1.881)
     camera.position.copy(controls.target).add(new T.Vector3(-65,33,50))
     camera.zoom=camera.right*2/Math.max(.96,.66*innerWidth/innerHeight)
     camera.updateProjectionMatrix()

@@ -70,7 +70,7 @@ export function traffic(scene,land){
   }
   function vehicle(x,z,dx,dz,seed,fade){
       const front=elevation(x+2*dx,z+2*dz),rear=elevation(x-2*dx,z-2*dz)
-      body.position.set(x/1000-22.5,Math.max(elevation(x,z),(front+rear)/2)+.00009,z/1000-18)
+      body.position.set(x/1000-22.5,Math.max(elevation(x,z),(front+rear)/2)+.00009,z/1000-19)
       body.rotation.set(0,-Math.atan2(dz,dx),Math.atan2(front-rear,.004),'YXZ')
       body.scale.setScalar(.001*fade)
       body.updateMatrix()

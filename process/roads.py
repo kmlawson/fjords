@@ -17,13 +17,14 @@ assert 'remark' not in data
 rgb=np.asarray(Image.open('surface.webp'))
 colours=defaultdict(list)
 lines=[]
-for way in data['elements']:
+from southern_osm import ways
+for way in ways('roads'):
     tags=way['tags']
     if tags.get('tunnel','no')!='no' or tags.get('covered')=='yes':continue
     lat,lon=zip(*[(p['lat'],p['lon']) for p in way['geometry']])
     x,y=transform(4326,25832,lon,lat)
     pts=np.rint(np.column_stack((np.asarray(x)-329000,6556000-np.asarray(y)))).astype(int)
-    valid=np.all((pts>=0)&(pts<[45000,36000]),axis=1)
+    valid=np.all((pts>=0)&(pts<[45000,38000]),axis=1)
     if not valid.any():continue
     kind=tags['highway']
     surface=tags.get('surface','unknown')
@@ -34,7 +35,7 @@ for way in data['elements']:
     distances=np.linspace(0,lengths[-1],max(2,int(lengths[-1]/5)+1))
     samples=np.stack([np.interp(distances,lengths,axis) for axis in pts.T],axis=1)
     pixels=(samples/12.5).astype(int)
-    pixels=pixels[np.all((pixels>=0)&(pixels<[3600,2880]),axis=1)]
+    pixels=pixels[np.all((pixels>=0)&(pixels<[3600,3040]),axis=1)]
     colour=rgb[pixels[:,1],pixels[:,0]].mean(axis=0).round().astype(int).tolist()
     lines.append([kind,surface,tags.get('bridge','no')!='no',pts.ravel().tolist(),colour])
 print(len(lines))

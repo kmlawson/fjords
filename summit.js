@@ -130,7 +130,7 @@ function backdrop(g,land){
   geo.setIndex(indices)
   const view=new T.Mesh(geo,land.material)
   view.scale.setScalar(1000)
-  view.position.set(-9900,0,8700)
+  view.position.set(-9900,0,9700)
   g.add(view)
   return view
 }
@@ -441,7 +441,7 @@ function cascade(parent,sample,points,width,time,shore,density=4){
       }
       void main(){
         ${shore?`vec2 size=vec2(textureSize(shoreMask,0));
-        vec2 uv=(vec2(site.x/45000.,1.-site.y/36000.)*(size-1.)+.5)/size;
+        vec2 uv=(vec2(site.x/45000.,1.-site.y/38000.)*(size-1.)+.5)/size;
         float dry=1.-smoothstep(.40,.50,texture2D(shoreMask,uv).r);`:'float dry=1.;'}
         float d=stream.y/scale;
         float v=d-time*14.;
@@ -692,7 +692,7 @@ function walkers(patch,groupRoot,lines,preik,camera){
 }
 
 export function summits(scene,land,camera,time,refresh,shore,trails){
-  const region=group(scene,-22.5,0,-18),height=sampler(land)
+  const region=group(scene,-22.5,0,-19),height=sampler(land)
   let rocks,requested=false
   const valley=new V()
   const machines=tractors.map(([x,z,angle],i)=>{
@@ -732,7 +732,7 @@ export function summits(scene,land,camera,time,refresh,shore,trails){
   let walk,jumps,animals,walking
   const probe=new V()
   function nearby(x,z,margin,span){
-    probe.set(x/1000-22.5,height(x,z)*land.scale.y/1000,z/1000-18).project(camera)
+    probe.set(x/1000-22.5,height(x,z)*land.scale.y/1000,z/1000-19).project(camera)
     return Math.abs(probe.x)<1+2*margin/span&&Math.abs(probe.y)<1+2*margin/span*camera.right/camera.top
   }
   return (patch,on)=>{
@@ -740,7 +740,7 @@ export function summits(scene,land,camera,time,refresh,shore,trails){
     for(const machine of machines)machine.visible=span<1400
     let visible=false
     if(!patch&&on&&span<2700){
-      valley.set(-3.85,.19*land.scale.y,3.4).project(camera)
+      valley.set(-3.85,.19*land.scale.y,2.4).project(camera)
       visible=Math.abs(valley.x)<1+1600/span&&Math.abs(valley.y)<1+1600/span*camera.right/camera.top
       if(visible&&!requested){
         requested=true

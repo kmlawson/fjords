@@ -25,7 +25,7 @@ export function structures(land,draw,grain){
   land.userData.boreCount={value:0}
   const group=new T.Group()
   group.scale.setScalar(.001)
-  group.position.set(-22.5,0,-18)
+  group.position.set(-22.5,0,-19)
   const material=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
   const heights=land.geometry.attributes.position
   const cut=[[3700,20600,62],[3700,20650,49],[3750,20600,41],[3750,20650,40],

@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js'
-import {origin} from './landscape.js?v=19'
+import {origin} from './landscape.js?v=20'
 
 // Kartverket SSR representative points in metres from the regional NW corner.
 export const places={
@@ -8,6 +8,7 @@ export const places={
   Jørpeland:[1135,9680], Flørli:[23212,11553], Røssdalen:[18291,21711], Forsand:[4230,23106],
   Dirdal:[8301,30998], Frafjord:[15573,30298], Helle:[6591,27693],
   Lauvvik:[1375,24186], Høle:[-1308,23724],
+  Gilja:[12670,34200],Byrkjedal:[16244,37184],
   Songesand:[17319,10934], Kjeragbolten:[32881,9702], Øygardsstølen:[36394,8501],
   Hatten:[5711,16932], Jenafjell:[39034,5772], Bratteli:[13861,10892],
   Håheller:[28372,8765], Oanes:[2442,22797], Høllesli:[3955,19449],
@@ -21,6 +22,7 @@ const angles={
   Jørpeland:[-.95,.86,.34,3.6],Flørli:[-.2,.62,-1,2.4],Røssdalen:[-1,.84,.15,4],
   Forsand:[-1,.68,-.36,3],Dirdal:[-.6,.7,-1,3],Frafjord:[-1,.63,.1,3.2],
   Helle:[-.45,.65,1,2.6],Lauvvik:[.8,.7,-1,2.2],Høle:[-1,.9,.18,4],
+  Gilja:[.3,1,.42,1.65],Byrkjedal:[.04,1,.45,1.15],
   Songesand:[.13,.68,1,2.8],Kjeragbolten:[-.5,.48,-1,2.7],Øygardsstølen:[-.8,.72,-1,3],
   Hatten:[.45,.62,1,3],Jenafjell:[-.96,.72,.4,3.6],Bratteli:[.2,.66,1,3],
   Håheller:[.35,.56,1,2.8],Oanes:[-.3,.6,1,2.4],Høllesli:[.8,.55,1,2.8],
@@ -65,7 +67,7 @@ export function labels(camera,minZoom,focus){
         if(camera.zoom<=12)continue
         el.textContent=document.documentElement.lang==='nb'?'Kjerag · fjell':'Kjerag · mountain'
       }
-      if(coords[0]>=0&&!mesh.userData.coords&&i>=(small?6:9)&&camera.zoom<(i<14?(small?1.65:1.2):2))continue
+      if(!['Gilja','Byrkjedal'].includes(name)&&coords[0]>=0&&!mesh.userData.coords&&i>=(small?6:9)&&camera.zoom<(i<14?(small?1.65:1.2):2))continue
       const beyond=coords[0]<0
       const x=Math.max(0,coords[0])/1000-west,y=coords[1]/1000-north
       if(x<0||y<0||x>=width||y>=height)continue

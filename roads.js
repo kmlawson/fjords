@@ -1,6 +1,6 @@
-import {pavement} from './pavement.js?v=6'
+import {pavement} from './pavement.js?v=7'
 import * as T from './vendor/three.module.min.js'
-import {origin} from './landscape.js?v=19'
+import {origin} from './landscape.js?v=20'
 
 // Subdivide the source centrelines at every grid and triangle boundary.
 // Adjacent vertices then lie on one terrain plane, even on a steep incline.
@@ -75,7 +75,7 @@ function clearance(lines){
       const steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/3))
       for(let j=0;j<=steps;j++){
         const x=p[i-2]+dx*j/steps,y=p[i-1]+dy*j/steps
-        if(x<0||y<0||x>45000||y>36000)continue
+        if(x<0||y<0||x>45000||y>38000)continue
         for(let u=Math.floor((x-radius)/4);u<=(x+radius)/4;u++)
           for(let v=Math.floor((y-radius)/4);v<=(y+radius)/4;v++)
             if((4*u+2-x)**2+(4*v+2-y)**2<=radius**2)cleared.add(u+v*12000)
@@ -191,7 +191,7 @@ export function roads(scene,draw,grain,enhanced,camera,controls){
       if(toggle.checked&&(hiking||state.near)&&!state.data&&!state.pending){
         state.pending=true
         try{
-          const response=await fetch('./'+id+'.json?v=2')
+          const response=await fetch('./'+id+'.json?v=3')
           if(!response.ok)throw Error(response.status)
           const data=await response.json()
           if(hiking){

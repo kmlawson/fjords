@@ -22,11 +22,12 @@ def local(crs,x,y):
     return np.rint(np.array(e)-329000).astype(int),np.rint(6556000-np.array(n)).astype(int)
 roads=json.load(open('roads.json'))['lines']
 info=[]
-for way in json.load(open('sources/roads.json'))['elements']:
+from southern_osm import ways
+for way in ways('roads'):
     t=way['tags']
     if t.get('tunnel','no')!='no' or t.get('covered')=='yes':continue
     xy=np.array(local(4326,*zip(*[(a['lon'],a['lat']) for a in way['geometry']]))).T
-    if not np.any(np.all((xy>=0)&(xy<[45000,36000]),axis=1)):continue
+    if not np.any(np.all((xy>=0)&(xy<[45000,38000]),axis=1)):continue
     assert roads[len(info)][3]==xy.ravel().tolist()
     info.append([t.get('name',''),t.get('ref',''),way['id']])
 assert len(info)==len(roads)
@@ -49,8 +50,8 @@ for f in json.load(open(cached('towns.json','https://kart.ssb.no/api/ogc/v1/tett
     if not geom.intersects(box(-1500,-1500,46500,37500)):continue
     print(f['properties']['tettstedsnavn'],geom.bounds)
     towns[f['properties']['tettstedsnavn']]=mapping(geom)['coordinates'] if geom.geom_type=='MultiPolygon' else [mapping(geom)['coordinates']]
-x,y=np.meshgrid(np.arange(24)*2000,np.arange(19)*2000)
-ll=np.array(transform(25832,4326,329000+x.ravel(),6556000-y.ravel())).T.reshape(19,24,2)
+x,y=np.meshgrid(np.arange(24)*2000,np.arange(20)*2000)
+ll=np.array(transform(25832,4326,329000+x.ravel(),6556000-y.ravel())).T.reshape(20,24,2)
 save('locations.json',dict(towns=towns,grid=ll.round(8).tolist()))
 # Negative seabed values only. No interpolation over land or missing cells.
 src=cached('depth/mean.tif','https://ows.emodnet-bathymetry.eu/wcs?service=WCS&request=GetCoverage&version=2.0.1&coverageId=emodnet__mean&subset=Long(6,6.86)&subset=Lat(58.78,59.16)&format=image/tiff')

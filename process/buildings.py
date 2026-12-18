@@ -23,7 +23,8 @@ if not relations.exists():
     relations.write_bytes(urlopen(req).read())
 multi=json.loads(relations.read_text())
 assert 'remark' not in multi
-ways=list(data['elements'])
+from southern_osm import ways as extend_ways
+ways=extend_ways('buildings')
 known={w['id'] for w in ways if w['geometry'][0]==w['geometry'][-1]}
 for relation in multi['elements']:
     outer=[m for m in relation['members'] if m['role']=='outer' and m['type']=='way' and m['ref'] not in known]
@@ -31,7 +32,7 @@ for relation in multi['elements']:
     for polygon in polygonize(lines):
         ways.append(dict(tags=relation['tags'],geometry=[dict(lon=x,lat=y) for x,y in polygon.exterior.coords]))
 # Sentinel-2 true colour at 10 m. A broad brightness/warmth cue only.
-image=np.load('sources/TCI.npy',mmap_mode='r')
+image=np.concatenate([np.load('sources/TCI.npy'),np.load('sources/southTCI.npy')],axis=1)
 from landmarks import styles
 out=[]
 custom={}
@@ -45,7 +46,7 @@ for way in ways:
     if poly.area<5:continue
     rect=poly.minimum_rotated_rectangle
     a,b=rect.centroid.coords[0]
-    if not(329000<a<374000 and 6520000<b<6556000):continue
+    if not(329000<a<374000 and 6518000<b<6556000):continue
     edges=np.diff(np.asarray(rect.exterior.coords),axis=0)
     lengths=np.linalg.norm(edges,axis=1)
     dx,dy=edges[lengths.argmax()]

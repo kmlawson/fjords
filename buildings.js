@@ -1,6 +1,6 @@
-import {landmarks} from './landmarks.js?v=5'
+import {landmarks} from './landmarks.js?v=6'
 import * as T from './vendor/three.module.min.js'
-import {origin} from './landscape.js?v=19'
+import {origin} from './landscape.js?v=20'
 
 // The data supplies plan dimensions. Roof forms, colours and heights are
 // illustrative unless the source explicitly records a roof type or floor count.
@@ -151,7 +151,7 @@ export function buildings(scene,draw,paint){
     }
   }
   toggle.onchange=draw
-  fetch('./buildings.json?v=7').then(r=>r.json()).then(json=>{
+  fetch('./buildings.json?v=8').then(r=>r.json()).then(json=>{
     data=json.buildings
     custom=json.landmarks||{}
     const cells=new Set()

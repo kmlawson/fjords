@@ -151,6 +151,7 @@ function rib(time){
     const u=distance/length,p=ribRoute.getPointAt(u),v=ribRoute.getTangentAt(u)
     const pace=T.MathUtils.smoothstep(Math.hypot(p.x+15325,p.z+1490),36,320)
     boat.position.copy(p).multiplyScalar(.001)
+    boat.position.z-=1
     boat.rotation.y=-Math.atan2(v.z,v.x)
     wake.scale.x=.14+.86*pace
     wake.position.x=-4.9-44*wake.scale.x
@@ -165,7 +166,7 @@ export function fleet(scene,camera,time,done){
     const boat=vessel(1,time)
     group.add(boat)
     const path=new T.CurvePath()
-    const vertices=points.map(([x,z])=>new T.Vector3(x-22500,.28,z-18000))
+    const vertices=points.map(([x,z])=>new T.Vector3(x-22500,.28,z-19000))
     for(let j=1;j<vertices.length;j++)path.add(new T.LineCurve3(vertices[j-1],vertices[j]))
     const wake=boat.children.at(-1)
     wake.position.x=-108
@@ -192,6 +193,7 @@ export function fleet(scene,camera,time,done){
         const speed=3.2+6.1*T.MathUtils.smoothstep(nearFalls,250,1100)
         const tangent=cruise.getTangentAt(travelled/cruiseLength)
         boat.position.copy(point).multiplyScalar(.001)
+        boat.position.z-=1
         boat.rotation.y=-Math.atan2(tangent.z,tangent.x)
         boat.scale.setScalar(.001*boat.userData.size)
         travelled=(travelled+speed*dt)%cruiseLength
@@ -219,7 +221,7 @@ export function fleet(scene,camera,time,done){
       const a=angles[i],dx=-r*Math.sin(a),dz=dx*s+b*Math.cos(a)
       // Ease round turns at a constant speed along the course.
       angles[i]+=dt*speed*.001/Math.hypot(dx,dz)
-      boat.position.set(x+r*Math.cos(a)-22.5,.00024,y+s*r*Math.cos(a)+b*Math.sin(a)-18)
+      boat.position.set(x+r*Math.cos(a)-22.5,.00024,y+s*r*Math.cos(a)+b*Math.sin(a)-19)
       boat.rotation.y=-Math.atan2(dz,dx)
       boat.rotation.x=.022*Math.sin(time.value*1.3+i)
       boat.scale.setScalar(.001*boat.userData.size*Math.min(5,Math.max(1,metresPerPixel*.27)))
