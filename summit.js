@@ -425,6 +425,25 @@ function cliffVisitors(g,sample,update){
   }
 }
 
+function lantern(rug){
+  const lamp=group(rug,-.08,.027,-.12)
+  const metal=0x253335
+  box(lamp,metal,0,.026,0,.17,.052,.17)
+  const glass=part(lamp,0xffdfa0,0,.134,0,.073,.114,.073)
+  glass.material=new T.MeshBasicMaterial({color:0xffe3ad})
+  box(lamp,metal,0,.23,0,.17,.034,.17)
+  for(const side of [-1,1]){
+    box(lamp,metal,side*.074,.134,0,.009,.19,.009)
+    rod(lamp,metal,[side*.074,.23,0],[side*.038,.305,0],.006)
+  }
+  rod(lamp,metal,[-.038,.305,0],[.038,.305,0],.006)
+  const light=new T.PointLight(0xffba70,1.6,.0026,0)
+  light.position.y=.21
+  lamp.add(light)
+  lamp.visible=false
+  return lamp
+}
+
 function picnic(g,sample,x,z,angle,color,occupied=true){
   const y=sample(x,z)
   const rug=group(g,x,y+.046,z)
@@ -873,7 +892,7 @@ export function summits(scene,land,camera,time,refresh,shore,trails){
     probe.set(x/1000-22.5,height(x,z)*land.scale.y/1000,z/1000-19).project(camera)
     return Math.abs(probe.x)<1+2*margin/span&&Math.abs(probe.y)<1+2*margin/span*camera.right/camera.top
   }
-  return (patch,on,firstPerson=false,clearSky=false,ultra=false)=>{
+  return (patch,on,firstPerson=false,clearSky=false,ultra=false,night=false)=>{
     const span=2000*camera.right/camera.zoom
     for(const machine of machines)machine.visible=span<1400
     let visible=false
@@ -949,6 +968,7 @@ export function summits(scene,land,camera,time,refresh,shore,trails){
       if(wide){g.position.x+=preik?1.3:-1.4;g.position.z+=.3}
       const sample=wide?(x,z)=>patch.userData.summitHeight(x+(preik?2600:400),z+(preik?600:1200)):sampler(patch)
       const update=[]
+      let daylight,rug,lamp
       if(name==='kjerag'){
         const distant=backdrop(g,land)
         update.push(()=>{distant.visible=2000*camera.right/camera.zoom<160})
@@ -963,9 +983,10 @@ export function summits(scene,land,camera,time,refresh,shore,trails){
           update.push(jumper(g,x,sample(x,z),z,t,col,t===7.6))
         cascade(g,sample,[[-56,326],[-54,313],[-51,300],[-48,292],[-43,282],[-40,273],[-37,256],[-35,238],[-28,225],...runout],2.35,time)
       }else{
+        daylight=group(g)
         picnic(g,sample,531,460,.34,0x9d3829)
         picnic(g,sample,541,466,-.61,0x326789)
-        picnic(g,sample,530,463,-.22,0x375d88)
+        rug=picnic(g,sample,530,463,-.22,0x375d88)
         picnic(g,sample,539,457,.2,0xc08a45)
         for(const [x,z,angle,color] of [[538,473,.16,0x277796],[536,472,-.08,0xd9862e],[532,468,-.65,0x68639c]]){
           // Walk a ray out from the plateau until the rock falls away.
@@ -983,22 +1004,24 @@ export function summits(scene,land,camera,time,refresh,shore,trails){
           prone.arms.forEach((arm,i)=>arm.rotation.z=(i?1:-1)*2.83)
         }
         cliffVisitors(g,sample,update)
+        lamp=lantern(rug)
+        for(const child of [...g.children])if(child!==rug&&child!==daylight)daylight.add(child)
       }
       const glasses=[]
       g.traverse(o=>{if(o.userData.shades)glasses.push(o)})
       const details=[]
-      cache[key]={g,update,glasses,details}
+      cache[key]={g,update,glasses,details,daylight,lamp}
       patch.geometry.addEventListener('dispose',()=>{
         scene.remove(g)
         delete cache[key]
         for(const mesh of details)mesh.dispose()
         g.traverse(obj=>{
           if(obj.geometry!==cube&&obj.geometry!==sphere&&obj.geometry!==trimSphere)obj.geometry?.dispose()
-          if(obj.material?.isShaderMaterial)obj.material.dispose()
+          if(obj.material?.isShaderMaterial||obj.material?.isMeshBasicMaterial&&obj.parent===lamp)obj.material.dispose()
         })
       })
     }
-    const {g,update,glasses,details}=cache[key]
+    const {g,update,glasses,details,daylight,lamp}=cache[key]
     if(firstPerson&&ultra&&!details.length){
       const visitors=[]
       g.traverse(o=>{if(o.userData.outfit)visitors.push(o)})
@@ -1006,8 +1029,11 @@ export function summits(scene,land,camera,time,refresh,shore,trails){
     }
     for(const mesh of details)mesh.visible=firstPerson&&ultra
     // The walk supplies rotating picnic groups on this part of the shelf.
-    if(preik)for(const child of g.children){
-      if(child.userData.picnic===2)child.visible=!firstPerson
+    if(preik){
+      daylight.visible=!(firstPerson&&night)
+      lamp.visible=firstPerson&&night
+      for(const child of daylight.children)
+        if(child.userData.picnic===2)child.visible=!firstPerson
     }
     for(const pair of glasses)pair.visible=clearSky
     g.visible=true

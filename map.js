@@ -1,4 +1,4 @@
-import {ambience} from './ambience.js?v=86'
+import {ambience} from './ambience.js?v=93'
 import {minorNames} from './atlas/minor.js'
 import {downloadTrack,track} from './atlas/tracks.js?v=25'
 import {explore} from './atlas/explore.js?v=25'
@@ -415,7 +415,7 @@ async function start(){
         drawBuildings=module.buildings(scene,draw,roadLayer.paint)
       })
       if(enhancedOn&&(patch||width<4.8))once('scenes',async()=>{
-        const module=await import('./summit.js?v=19')
+        const module=await import('./summit.js?v=20')
         summit=module.summits(scene,land,camera,clockWater,draw,shore,roadLayer.layers[1])
         draw()
       })
@@ -464,7 +464,7 @@ async function start(){
       if(!journey)return
       if(moving())clockWater.value+=dt
       drawBuildings?.(patch,enhanced.value,true)
-      summit?.(patch,journey.length-journey.state.d<160,true,journey.state.clearSky,journey.state.quality===3)
+      summit?.(patch,journey.length-journey.state.d<160,true,journey.state.clearSky,journey.state.quality===3,journey.state.afterSunset)
       renderer.render(scene,journey.camera)
       return
     }
@@ -705,7 +705,7 @@ async function start(){
     walk.disabled=true
     walk.textContent=document.documentElement.lang==='nb'?'Laster tur…':'Loading walk…'
     try{
-      const [module,lines]=await Promise.all([import('./walk/journey.js?v=91'),roadLayer.layers[1].data||fetch('./trails.json?v=3').then(r=>r.json())])
+      const [module,lines]=await Promise.all([import('./walk/journey.js?v=93'),roadLayer.layers[1].data||fetch('./trails.json?v=3').then(r=>r.json())])
       if(mesh!==patch)return
       document.body.classList.add('walking')
       following=null

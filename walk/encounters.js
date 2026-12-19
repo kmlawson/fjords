@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.min.js'
-import {troll} from './troll.js?v=86'
+import {troll} from './troll.js?v=93'
 
 const V=T.Vector3,up=new V(0,1,0)
 const coats=[0xb64129,0x158890,0xe9a13b,0x30486d,0x713858]
@@ -28,8 +28,8 @@ export function mount(ctx){
   profile.push([.203,.501],[.14,.54],[0,.553])
   const jackets=make(new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),28),128)
   // Separate batch so weathered rock grain only affects the folklore figures.
-  // Up to 13 patrols can converge, including four tusks on each three-headed troll.
-  const patrols=13,patrolCapacity=patrols*256
+  // Up to 26 patrols can converge, including four tusks on each three-headed troll.
+  const patrols=26,patrolCapacity=patrols*256
   const giants=make(new T.SphereGeometry(1,16,12),patrolCapacity)
   ctx.ultraGeometry(giants,()=>new T.SphereGeometry(1,28,20))
   giants.material.map=ctx.textures.mossy_rock||null
@@ -702,6 +702,32 @@ export function mount(ctx){
   ctx.ultraGeometry(eyes,()=>new T.SphereGeometry(1,28,20))
   eyes.material.dispose()
   eyes.material=new T.MeshBasicMaterial()
+  // Use the curved front of each iris as the sampling plane. Preserve the
+  // pupil, limbal rim and eyelid shadow even under a bright headlamp.
+  const dark={value:0}
+  eyes.material.onBeforeCompile=shader=>{
+    shader.uniforms.nightEye=dark
+    shader.vertexShader='varying vec2 irisXY;\n'+shader.vertexShader.replace(
+      '#include <begin_vertex>','#include <begin_vertex>\nirisXY=position.xy;')
+    shader.fragmentShader='varying vec2 irisXY; uniform float nightEye;\n'+shader.fragmentShader.replace(
+      '#include <color_fragment>',`
+      #include <color_fragment>
+      vec2 p=irisXY;
+      float r=length(p), a=atan(p.y,p.x+.00001);
+      float aa=max(.018,fwidth(r));
+      float fibres=.5+.25*sin(47.*a+3.*sin(11.*a)+r*4.)+.25*sin(93.*a-7.*r);
+      fibres=mix(fibres,.5,smoothstep(.02,.12,aa));
+      float pupil=.43+.16*nightEye+.035*sin(9.*a);
+      float ring=smoothstep(pupil-aa,pupil+aa,r)*(1.-smoothstep(.80-aa,1.,r));
+      float shade=1.-.84*smoothstep(.02,.86,p.y);
+      float glint=1.-smoothstep(.065,.12+aa,length(p-vec2(-.29,.31)));
+      glint+=.55*(1.-smoothstep(.025,.065+aa,length(p-vec2(-.09,.41))));
+      vec3 amber=diffuseColor.rgb*(.23+.52*fibres)*shade;
+      amber+=vec3(.36,.115,.016)*exp(-26.*abs(r-pupil-.08));
+      diffuseColor.rgb=vec3(.002,.001,.001)+ring*amber*(.19+.81*nightEye)
+        +vec3(.86,.93,1.)*glint*.76;
+      `)
+  }
   const glow=(...args)=>shape(eyes,...args)
   const tents=group.children.filter(o=>o.userData.camp)
   const monster=troll(ctx,{start,ball,limb,strand,glow,tooth})
@@ -736,6 +762,7 @@ export function mount(ctx){
     for(const tent of tents)tent.children.at(-1).material.emissive.setHex(0xff9a41).multiplyScalar(.23*state.darkness)
     teeth.count=eyes.count=hair.count=close.count=giants.count=0
     batch=giants
+    dark.value=state.darkness||0
     monster.update(dt,p)
     batch=round
     for(const m of [jackets,round,distant,square,flasks,giants,close,hair,teeth,eyes]){

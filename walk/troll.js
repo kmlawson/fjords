@@ -43,6 +43,29 @@ export function troll(ctx,{start,ball,limb,strand,glow,tooth}){
   function safe(x,z){
     return ctx.plantSite.water(x,z)<.04&&Math.hypot(ground(x+.5,z)-ground(x-.5,z),ground(x,z+.5)-ground(x,z-.5))<.86
   }
+  // One extra patrol per daylight patrol, alternating sides of the route.
+  // Search once, after all trail and building exclusions have been mounted.
+  function addNightPatrols(){
+    for(let i=0;i<benches.length;i++){
+      const centre=ctx.length*(i+.5)/benches.length
+      let home
+      for(let j=0;j<90&&!home;j++){
+        const d=centre+Math.ceil(j/2)*3*(j%2?1:-1)
+        const p=ctx.at(d),q=ctx.at(d+3)
+        const angle=Math.atan2(q.z-p.z,q.x-p.x)
+        for(const radius of [9,13,17,23]){
+          const side=(i+j)%2?radius:-radius
+          const a=p.x-Math.sin(angle)*side,b=p.z+Math.cos(angle)*side
+          if(a<5||b<5||a>ctx.width-5||b>ctx.height-5||!passable(a,b))continue
+          if(walkers.some(w=>Math.hypot(w.a-a,w.b-b)<14))continue
+          const w={a,b,x:a,z:b,type:(i+2)%4,limit:5,yaw:Math.atan2(p.x-a,p.z-b),wait:0,nocturnal:true}
+          if(visible(w,p,radius)){home=w;break}
+        }
+      }
+      if(home)walkers.push(home)
+    }
+  }
+  let placed=false
   function wander(w,dt){
     if(w.wait>0){w.wait-=dt;return 0}
     if(!w.target){
@@ -51,7 +74,7 @@ export function troll(ctx,{start,ball,limb,strand,glow,tooth}){
       if(d<2)return 0
       for(let i=0;i<=Math.ceil(d);i++){
         const u=i/Math.ceil(d)
-        if(!safe(w.x+(x-w.x)*u,w.z+(z-w.z)*u))return 0
+        if(!(w.nocturnal?passable:safe)(w.x+(x-w.x)*u,w.z+(z-w.z)*u))return 0
       }
       w.target={x,z}
     }
@@ -72,6 +95,7 @@ export function troll(ctx,{start,ball,limb,strand,glow,tooth}){
     caught.chasing=false
     if(trailMode)ctx.toggleRoam()
     else relocate(x,z)
+    caught=null
     state.caught=false
     ctx.clearInput()
     cooldown=8
@@ -126,12 +150,16 @@ export function troll(ctx,{start,ball,limb,strand,glow,tooth}){
       return pursue(w,w.escape,dt,8.5)
     }
     const d=Math.hypot(p.x-w.x,p.z-w.z)
-    const canChase=state.roam&&p.offset>6&&cooldown<=0
+    const night=state.afterSunset
+    const canChase=state.roam&&p.offset>(night?2:6)&&cooldown<=0
     const range=state.sight||78
     const facing=(p.x-w.x)*Math.sin(w.yaw)+(p.z-w.z)*Math.cos(w.yaw)
     if(w.meal>0){w.meal=Math.max(0,w.meal-dt);return false}
     if(!canChase||d>range+22||Math.hypot(w.x-w.a,w.z-w.b)>95)w.chasing=false
-    else if(d<range&&(facing>0||d<14)&&visible(w,p,d))w.chasing=true
+    else if(!w.chasing&&d<range&&(facing>0||d<(night?26:14))&&visible(w,p,d)){
+      w.chasing=true
+      ctx.grunt?.(67+5*w.type+Math.random()*6,d)
+    }
     if(w.chasing){
       release(w)
       state.chased=true
@@ -182,7 +210,12 @@ export function troll(ctx,{start,ball,limb,strand,glow,tooth}){
       if(!fade)veil.style.pointerEvents='none'
     }
     if(state.fall){ammo.update(dt);return}
+    if(state.afterSunset&&!placed){addNightPatrols();placed=true}
     for(const w of walkers){
+      if(w.nocturnal&&!state.afterSunset&&!w.chasing&&w!==caught){
+        if(w.prey)release(w)
+        continue
+      }
       if(state.caught&&w!==caught)continue
       if(Math.hypot(p.x-w.x,p.z-w.z)>185&&!state.caught){release(w);w.chasing=false;continue}
       draw(w,p,dt)
@@ -253,7 +286,7 @@ export function troll(ctx,{start,ball,limb,strand,glow,tooth}){
     const feet=stance(spot,dt,moving,p)
     const base=(feet[0].y+feet[1].y)*.5-.34*(feet[0].lift+feet[1].lift)
     if(!state.caught){
-      if(!(spot.retreat>0)&&cooldown<=0&&state.roam&&p.offset>4&&!spot.meal&&distance<4.2&&Math.abs(p.y-y)<3&&!document.querySelector('dialog[open]')){
+      if(!(spot.retreat>0)&&cooldown<=0&&state.roam&&p.offset>(state.afterSunset?2:4)&&!spot.meal&&distance<4.2&&Math.abs(p.y-y)<3&&!document.querySelector('dialog[open]')){
         ctx.clearInput()
         ctx.releaseMouse()
         caught=spot
@@ -548,8 +581,8 @@ export function troll(ctx,{start,ball,limb,strand,glow,tooth}){
           ball(0x89594a,e,lower+.004*size,.519,.072*size,.014*size,.024)
           ball(skin,e,lower-.009*size,.521,.081*size,.021*size,.027)
           if(state.darkness>.05){
-            const r=(scowl?.043:.029)*state.darkness*(1-shut)
-            if(r>.001)glow(scowl?0xff5725:0xe88936,iris,down,.55,r,r*.78,.012)
+            const r=.041*size*(1-shut)
+            if(r>.001)glow(scowl?0xff6827:0xeaa047,iris,down,.548,r,r*.98,.009)
           }
           ball(0xfff8dc,iris-.013*size,down+.012*size,.547,.008*size,.006*size,.004)
           ball(0xe3d4af,iris+.014*size,down-.009*size,.546,.003*size,.003*size,.002)
@@ -566,8 +599,8 @@ export function troll(ctx,{start,ball,limb,strand,glow,tooth}){
             ball(0x100e09,e,eyeY,.536,.031,.036,.013)
           }
           if(state.darkness>.05){
-            const r=(spot.chasing?.045:.033)*state.darkness
-            glow(spot.chasing?0xff5725:0xe88936,e,eyeY,type===3&&!cyclops?.525:.549,r,r*.78,.012)
+            const r=.041
+            glow(spot.chasing?0xff5725:0xe88936,e,eyeY,type===3&&!cyclops?.525:.549,r,r*.98,.009)
           }
           ball(0xfff8dc,e-.014,eyeY+(cyclops?.003:.018),type===3&&!cyclops?.527:.547,.012,.012,.006)
         }

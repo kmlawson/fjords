@@ -397,16 +397,18 @@ export function ambience(h,view){
     src.connect(filter).connect(env).connect(master)
     src.start(t,0,.32)
   }
-  function grunt(hz){
+  function grunt(hz,distance){
     if(!toggle.checked||ac?.state!=='running'||document.hidden)return
-    const t=ac.currentTime,d=.25+.06*Math.random()
+    const troll=distance!==undefined
+    const gain=troll?1.5/(1+(distance/36)**2):1
+    const t=ac.currentTime,d=(troll?.57:.25)+.06*Math.random()
     const voice=ac.createOscillator(),env=ac.createGain()
     voice.type='sawtooth'
     voice.frequency.setValueAtTime(hz*.91,t)
     voice.frequency.linearRampToValueAtTime(hz*1.1,t+.05)
     voice.frequency.exponentialRampToValueAtTime(hz*.61,t+d)
     // Short rounded vowel with two vocal resonances.
-    for(const f of [485,1020]){
+    for(const f of (troll?[210,460,860]:[485,1020])){
       const band=ac.createBiquadFilter()
       band.type='bandpass'
       band.frequency.value=f*(hz>150?1.14:1)
@@ -415,8 +417,8 @@ export function ambience(h,view){
     }
     env.connect(master)
     env.gain.setValueAtTime(0,t)
-    env.gain.linearRampToValueAtTime(.31,t+.028)
-    env.gain.linearRampToValueAtTime(.19,t+d*.56)
+    env.gain.linearRampToValueAtTime(.31*gain,t+.028)
+    env.gain.linearRampToValueAtTime(.19*gain,t+d*.56)
     env.gain.exponentialRampToValueAtTime(.0001,t+d)
     voice.start(t)
     voice.stop(t+d)

@@ -103,17 +103,23 @@ export function mount(ctx){
   ]
   help.setAttribute('aria-labelledby','walkHelpTitle')
   help.style.cssText='pointer-events:auto;color:#193e39;max-height:90dvh;overflow:auto;font:14px/1.4 system-ui'
-  help.innerHTML=`<h2 id="walkHelpTitle" style="margin:0">${tr('Walk controls','Tastatursnarveier på tur')}</h2>
+  help.innerHTML=`<h2 tabindex="-1" autofocus id="walkHelpTitle" style="margin:0">${tr('Walk controls','Tastatursnarveier på tur')}</h2>
     <p style="max-width:38ch">${tr('Long climbs slow your pace. Stop to catch your breath. The speed menu also speeds up the clock and recovery.','Lange stigninger senker farten. Stopp for å hente deg inn. Fartsmenyen øker også tempoet på klokka og restitusjonen.')}</p>
     <dl style="display:grid;grid-template-columns:auto 1fr;gap:10px 18px">${shortcuts.map(([key,label])=>
       `<dt><b>${key}</b></dt><dd style="margin:0">${label}</dd>`).join('')}</dl>
     <form method="dialog"><button>${tr('Close','Lukk')}</button></form>`
+  help.onclick=e=>{
+    if(e.target!==help)return
+    const {left,right,top,bottom}=help.getBoundingClientRect()
+    if(e.clientX<left||e.clientX>right||e.clientY<top||e.clientY>bottom)help.close()
+  }
   ctx.root.append(help)
   ctx.openWalkHelp=()=>{
     if(state.caught||document.querySelector('dialog[open]'))return
     clear()
     unlock()
     help.showModal()
+    help.scrollTop=0
   }
   function mouse(e){
     if(help.open)return
