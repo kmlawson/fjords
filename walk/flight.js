@@ -441,6 +441,7 @@ export function flight(ctx,shade){
       if(!f){readout.textContent='';return false}
       if(!f.origin)launch(f)
       if(f.flying){
+        root.querySelector('.roam-info').classList.add('important')
         root.querySelector('.roam-info').textContent=(nb?'Fly · Mellomrom opp · Shift ned · F slipp':'Fly · Space up · Shift down · F drop')+' · '+Math.round(f.clearance)+' m'
         return true
       }

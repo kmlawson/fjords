@@ -1,4 +1,4 @@
-import {flight} from './flight.js?v=86'
+import {flight} from './flight.js?v=95'
 import * as T from '../vendor/three.module.min.js'
 
 export const maxLandingDrop=5

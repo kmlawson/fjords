@@ -12,6 +12,10 @@ export function mount(ctx){
   panel.className='walkProfile'
   panel.innerHTML=`
     <style>
+      #journey .profile-brief[hidden],#journey .walkProfile[hidden],#journey.roaming .profile-brief{display:none}
+      #journey .profile-brief{display:flex;gap:5px;padding:0 6px;font:600 12px system-ui;border-left:1px solid #193e3930}
+      @media(max-width:410px){#journey .profile-brief span{white-space:normal;width:63px}}
+      @media(max-width:350px){#journey .profile-brief svg{display:none}}
       .walkProfile{position:absolute;bottom:82px;left:50%;transform:translateX(-50%);width:min(490px,94vw);pointer-events:auto;background:#fffef7f5;color:#193e39;box-shadow:0 3px 15px #132a2840;border-radius:16px;overflow:hidden;user-select:none}
       .walkProfile button{display:flex;width:100%;justify-content:space-between;gap:8px;min-height:36px;padding:0 14px;border:0;border-radius:16px;background:transparent;font:600 12px system-ui;font-variant-numeric:tabular-nums}
       .walkProfile button:hover{background:#193e3910}
@@ -45,13 +49,28 @@ export function mount(ctx){
     </div>`
   const toggle=panel.querySelector('button'),label=panel.querySelector('b'),clock=panel.querySelector('small')
   const chart=panel.querySelector('[role=slider]'),marker=panel.querySelector('i')
+  const compact=matchMedia('(pointer:coarse), (max-width:760px), (max-height:540px)')
+  const brief=document.createElement('button')
+  brief.className='profile-brief'
+  brief.title=title
+  brief.innerHTML='<span></span><svg width="25" height="18" viewBox="0 0 25 18" aria-hidden="true"><path d="M1 16L8 6L12 11L18 2L24 16Z" fill="#bfd7c4" stroke="currentColor"/></svg>'
+  ctx.root.querySelector('.bar').append(brief)
   function expand(open){
+    panel.hidden=compact.matches&&!open
+    brief.hidden=!compact.matches
+    brief.setAttribute('aria-expanded',String(open))
     toggle.setAttribute('aria-expanded',String(open))
     chart.hidden=!open
   }
-  let preferred=innerHeight>460,arrived=false,dragging=false,previous
+  let preferred=!compact.matches,chosen=false,arrived=false,dragging=false,previous
+  function resize(){
+    if(!chosen)preferred=!compact.matches
+    expand(preferred&&!arrived)
+  }
+  compact.addEventListener('change',resize)
   expand(preferred)
-  toggle.onclick=()=>{
+  toggle.onclick=brief.onclick=()=>{
+    chosen=true
     preferred=chart.hidden
     expand(preferred)
   }
@@ -70,7 +89,11 @@ export function mount(ctx){
     marker.style.left=100*d/length+'%'
     marker.style.setProperty('--alt',top(altitude)-2+'px')
     const value=km(d)+' / '+km(length)+' km · '+Math.round(altitude)+(nb?' moh.':' m')
-    if(label.textContent!==value)label.textContent=value
+    if(label.textContent!==value){
+      label.textContent=value
+      brief.firstChild.textContent=km(d)+' km · '+Math.round(altitude)+' m'
+      brief.ariaLabel=title+' · '+value
+    }
     if(Math.round(previous)!==Math.round(d))chart.setAttribute('aria-valuenow',Math.round(d))
     previous=d
     chart.setAttribute('aria-valuetext',value)
@@ -103,5 +126,5 @@ export function mount(ctx){
   }
   ctx.root.append(panel)
   update()
-  return {update,dispose(){panel.remove()}}
+  return {update,dispose(){compact.removeEventListener("change",resize);brief.remove();panel.remove()}}
 }

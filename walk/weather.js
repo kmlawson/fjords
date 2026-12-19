@@ -116,7 +116,7 @@ export function mount(ctx){
   }
   button.onclick=()=>toggle(panel.hidden)
   $('.close').onclick=()=>toggle(false)
-  document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!ui.contains(e.target))toggle(false)},{capture:true,signal:events.signal})
+  document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!ui.contains(e.target)&&!button.contains(e.target))toggle(false)},{capture:true,signal:events.signal})
   const sky=group.children.find(o=>o.material?.uniforms?.noiseMap).material
   const sun=scene.children.find(o=>o.isDirectionalLight)
   const hemi=scene.children.find(o=>o.isHemisphereLight)

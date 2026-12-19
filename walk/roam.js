@@ -156,6 +156,8 @@ export function roaming(ctx){
     if(!state.climbing)state.slip=0
     const label=root.querySelector('.roam-info')
     const edge=p.x<=1||p.z<=1||p.x>=width-1||p.z>=height-1
+    const important=!!(edge||state.climbing||state.chased||state.swimming||state.fall)
+    if(label.classList.contains('important')!==important)label.classList.toggle('important',important)
     const text=state.climbing?(nb?'Klatring · ':'Climbing · ')+Math.round(p.y)+' m':edge?(nb?'Kartgrense · Snu':'Map edge · Turn around'):Math.round(p.y+state.jumpHeight)+' m · '+Math.round(p.offset)+(nb?' m fra stien':' m from trail')
     const summary=(state.chased?(nb?'Troll på jakt · ':'Troll chasing · '):'')+text+'\n'+state.daylight
     if(label.textContent!==summary)label.textContent=summary

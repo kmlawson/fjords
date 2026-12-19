@@ -194,6 +194,11 @@ export function mount(ctx){
       state.boost=true
       return
     }
+    if(key==='escape'&&ctx.closeWalkMenu?.()){
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      return
+    }
     if(key==='escape'&&ctx.root.querySelector('.weather-sheet:not([hidden])')){
       e.preventDefault()
       e.stopImmediatePropagation()
@@ -294,6 +299,10 @@ export function mount(ctx){
     }
     const dx=e.clientX-p.x,dy=e.clientY-p.y
     if(dx||dy)p.click=false
+    if(p.touch&&!state.touchGuided&&(dx||dy)){
+      state.touchGuided=true
+      ctx.root.classList.add('guided-touch')
+    }
     // At the summit, wait for a real sidestep before leaving the trail.
     if(p.mode==='pending'){
       if(Math.hypot(dx,dy)<8)return
