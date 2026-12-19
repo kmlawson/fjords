@@ -411,7 +411,7 @@ async function start(){
         drawBuildings=module.buildings(scene,draw,roadLayer.paint)
       })
       if(enhancedOn&&(patch||width<4.8))once('scenes',async()=>{
-        const module=await import('./summit.js?v=10')
+        const module=await import('./summit.js?v=11')
         summit=module.summits(scene,land,camera,clockWater,draw,shore,roadLayer.layers[1])
         draw()
       })
@@ -677,7 +677,7 @@ async function start(){
     walk.disabled=true
     walk.textContent='…'
     try{
-      const [module,lines]=await Promise.all([import('./walk/journey.js'),roadLayer.layers[1].data||fetch('./trails.json?v=3').then(r=>r.json())])
+      const [module,lines]=await Promise.all([import('./walk/journey.js?v=2'),roadLayer.layers[1].data||fetch('./trails.json?v=3').then(r=>r.json())])
       if(mesh!==patch)return
       document.body.classList.add('walking')
       following=null

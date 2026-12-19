@@ -1,3 +1,4 @@
+import {mount as sheep} from './walk/w6.js?v=2'
 import tractors from './fields.js'
 import * as T from './vendor/three.module.min.js'
 
@@ -500,7 +501,6 @@ function sampler(mesh){
 
 // Illustrative drainage paths inferred from elevation and Sentinel-2 vegetation.
 const gullies=[[[8150,15250],[8150,15300],[8158,15350],[8198,15398],[8194,15450],[8200,15500],[8194,15550],[8200,15600],[8194,15643],[8200,15657]],
-[[9250,14050],[9300,14017],[9344,14057],[9409,14088],[9450,14142],[9500,14158],[9546,14205],[9596,14250],[9642,14253],[9650,14269]],
 [[10250,13300],[10253,13353],[10298,13402],[10345,13448],[10358,13500],[10398,13552],[10450,13595],[10459,13640],[10494,13650]],
 [[12200,11850],[12188,11900],[12203,11950],[12203,12000],[12188,12050],[12200,12100],[12208,12150],[12234,12204],[12244,12250],[12250,12294]],
 [[20500,12700],[20500,12650],[20492,12600],[20461,12549],[20450,12500],[20444,12450],[20444,12400],[20444,12350],[20435,12305],[20450,12293]],
@@ -661,7 +661,18 @@ function walkers(patch,groupRoot,lines,preik,camera){
   const colors=[0xcc4934,0x2466ac,0x268471,0xf7bc39,0x6e467a,0xd76027]
   const pool=[],p=new V(),clip=new V()
   const sample=patch.userData.sample
+  const state={time:0}
+  let flock
   return (t,span)=>{
+    if(!preik&&span<850){
+      if(!flock){
+        const pasture=group(groupRoot,-width*500,0,-height*500)
+        flock=sheep({site:'kjerag',group:pasture,ground:sample,state,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches})
+      }
+      state.time=t
+      flock.update()
+    }
+    if(flock)flock.group.visible=span<850
     if(span<800)for(let id=0;id<72;id++){
       const speed=.68+.33*Math.abs(Math.sin(id*12))
       const phase=((id%4===1?id-1:id)*length/36+(id%4===1?2:12*Math.sin(id*13))+speed*t)%(2*length)

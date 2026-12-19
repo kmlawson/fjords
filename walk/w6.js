@@ -3,6 +3,9 @@ import * as T from '../vendor/three.module.min.js'
 // Small dry terraces along the two early descents. Each centre leaves room
 // for a grazing circuit, off the trail and clear of the mapped water.
 const flocks=[
+  [[3755,873,1],[3741,872,.93],[3723,879,.81],[3694,919,1],[3669,919,.97],[3655,936,1]],
+  [[3058,836,1],[3044,853,.88],[3018,853,1],[3008,864,.86],[2984,853,1]],
+  [[2945,841,.91],[2954,825,1],[2937,810,1],[2951,805,.79]],
   [[3757,882,1],[3753,886,.77],[3745,881,1.04],[3749,883,.93]],
   [[3713,891,.98],[3716,890,.72],[3703,912,1],[3699,910,.83],[3688,932,1.02]],
   [[2954,855,1.04],[2956,857,.73],[2952,856,.95],[2953,853,.79]]
@@ -103,11 +106,11 @@ export function mount({site,group,ground,at,state,reduced}){
     }
   }
   function update(){
-    const p=at(state.d)
+    const p=at?.(state.d)
     count=shadowIndex=0
     for(const flock of flocks){
       const [x,z]=flock[0]
-      if(Math.hypot(x-p.x,z-p.z)>155)continue
+      if(p&&Math.hypot(x-p.x,z-p.z)>155)continue
       for(const sheep of flock)animal(sheep,reduced?0:state.time)
     }
     shadows.visible=wool.visible=count>0
@@ -117,5 +120,5 @@ export function mount({site,group,ground,at,state,reduced}){
     shade.setDrawRange(0,shadowIndex/(segments+1)*segments*3)
     pos.needsUpdate=true
   }
-  return {update,dispose(){wool.dispose()}}
+  return {group,update,dispose(){wool.dispose()}}
 }

@@ -2,7 +2,7 @@ import * as T from '../vendor/three.module.min.js'
 import {track} from '../atlas/tracks.js'
 
 export async function journey({site,scene,patch,land,canvas,lines,nb,reduced,finish,startPoint}){
-  const modules=await Promise.all(Array.from({length:13},(_,i)=>import('./w'+(i+1)+'.js')))
+  const modules=await Promise.all(Array.from({length:13},(_,i)=>import('./w'+(i+1)+'.js?v=2')))
   const guide=await import(site==='kjerag'?'./w15.js':'./w14.js')
   const [west,north]=patch.userData.corner
   const width=Math.round(patch.geometry.parameters.width*1000)
