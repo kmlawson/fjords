@@ -33,3 +33,18 @@ The map uses 180 selected [OpenStreetMap](https://www.openstreetmap.org/copyrigh
 
 - [Forsand kyrkje](https://kmlawson.github.io/fjords/?view=forsandkirke) uses the white timber nave, square tower, glazed link and modern hall visible in the four supplied views.
 - [Jørpeland kirke](https://kmlawson.github.io/fjords/?view=church) uses the stepped concrete roofline, high window bands and detached bell tower visible in the two supplied views.
+
+## Additional regional models
+
+Dimensions are estimates. Each module lists additional visual references and the footprints it replaces.
+
+- [Flørli](https://lysefjorden365.com/de/florli/den-besuch-in-florli-planen/) · [model](atlas/m1.js)
+- [Byrkjedalstunet](https://www.visitnorway.dk/listings/byrkjedalstunet-hotell/14565/) · [model](atlas/m2.js)
+- [Bakken gard](https://www.komoot.com/de-de/highlight/871173) · [model](atlas/m3.js)
+- [Skåpet](https://koko.ee/projects/architecture/skapet) · [model](atlas/m4.js)
+- [Landa](https://www.landapark.no/historie) · [model](atlas/m5.js)
+- [Håheller](https://lysefjorden365.com/no/kulturarv/haheller/) · [model](atlas/m6.js)
+- [Mån](https://www.jarenfri.no/friluftsenter/friluftsgarden-man) · [model](atlas/m7.js)
+- [Jørpeland II](https://gamlekraftstasjonen.no/index.php/om_kraftstasjonen/) · [model](atlas/m8.js)
+- [Songesand](https://lysefjorden365.com/getting-here/) · [model](atlas/m9.js)
+- [Langavatn](https://snl.no/Langavatn) · [model](atlas/m10.js)

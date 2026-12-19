@@ -69,6 +69,7 @@ function arrangeControls(){
 compact.addEventListener('change',arrangeControls)
 arrangeControls()
 addEventListener('keydown',event=>{
+  if(document.body.classList.contains('walking'))return
   if(event.key.toLowerCase()!=='l'||event.repeat||event.ctrlKey||event.metaKey||event.altKey||
      document.querySelector('dialog[open]')||event.target.closest('textarea,select,[contenteditable],input[type=date],input[type=time]'))return
   event.preventDefault()
@@ -104,6 +105,7 @@ $('section').addEventListener('scroll',placeTip)
 addEventListener('resize',placeTip)
 $('#keys').onclick=()=>$('#shortcuts').showModal()
 addEventListener('keydown',event=>{
+  if(document.body.classList.contains('walking'))return
   if(event.key!=='?'||event.repeat||event.ctrlKey||event.metaKey||event.altKey||
      document.querySelector('dialog[open]')||event.target.closest('textarea,select,input,[contenteditable]'))return
   event.preventDefault()
@@ -539,7 +541,7 @@ async function start(){
   let fullHabitat
   const upgraded=new Set()
   async function texture(name,uniform,full){
-    const tex=await new T.TextureLoader().loadAsync((full?'./':'./overview/')+name+'?v=3')
+    const tex=await new T.TextureLoader().loadAsync((full?'./':'./overview/')+name+(uniform===habitat?'?v=4':'?v=3'))
     if(!full&&upgraded.has(name)){tex.dispose();return}
     if(full)upgraded.add(name)
     if(uniform===canopyMap){

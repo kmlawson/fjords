@@ -128,7 +128,7 @@ export function mount({group,patch,route,ground,state,at,width,height,site}){
       else forest=raster(img,true,5)
       last=-Infinity
     }
-    img.src=new URL('../'+file,import.meta.url).href
+    img.src=new URL('../'+file+(i?'':'?v=4'),import.meta.url).href
     return img
   })
   function scatter(center,step,radius,salt,trees){
