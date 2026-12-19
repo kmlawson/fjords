@@ -13,9 +13,11 @@ export function pavement(camera,controls){
   texture.anisotropy=4
   const region=new T.Vector4(0,0,1,0)
   const uniforms={roadPaint:{value:texture},roadRegion:{value:region}}
-  let last='',paths=[],buildings=[]
+  let last='',paths=[],buildings=[],prepared
   function setBuildings(data){buildings=data;last=''}
   function prepare(lines){
+    if(lines===prepared)return
+    prepared=lines
     paths=lines.map(([kind,surface,,p])=>{
       const width=({primary:7.5,secondary:7,tertiary:6,track:3,service:3.6,residential:5})[kind]||4.5
       const gravel=/gravel|compacted|unpaved|ground|sand|grass|pebble/.test(surface)||kind==='track'
@@ -39,14 +41,15 @@ export function pavement(camera,controls){
   }
   // The orbit target may be far behind a visible hillside. Intersect a
   // small grid of camera rays with the actual terrain to locate the paint.
+  const direction=new T.Vector3(),start=new T.Vector3(),limits=new T.Box2()
+  const centre=new T.Vector2(),extent=new T.Vector2()
   function footprint(mesh){
     camera.updateMatrixWorld()
     const pos=mesh.geometry.attributes.position
     const [west,north]=origin(mesh)
     const {width,height,widthSegments:w,heightSegments:h}=mesh.geometry.parameters
-    const direction=camera.getWorldDirection(new T.Vector3())
-    const start=new T.Vector3()
-    const limits=new T.Box2()
+    camera.getWorldDirection(direction)
+    limits.makeEmpty()
     for(const x of [-.85,0,.85])for(const y of [-.85,0,.85]){
       start.set(x,y,0).unproject(camera)
       const end=-start.y/direction.y
@@ -56,7 +59,7 @@ export function pavement(camera,controls){
         if(u<0||v<0||u>width||v>height)continue
         const ground=pos.getY(Math.round(v*h/height)*(w+1)+Math.round(u*w/width))
         if(start.y+direction.y*t<=ground*mesh.scale.y){
-          limits.expandByPoint(new T.Vector2((west+u)*1000,(north+v)*1000))
+          limits.expandByPoint(centre.set((west+u)*1000,(north+v)*1000))
           break
         }
       }
@@ -74,8 +77,9 @@ export function pavement(camera,controls){
     const [west,north]=origin(mesh)
     const {width,height}=mesh.geometry.parameters
     const bounds=footprint(mesh)
-    const centre=bounds.isEmpty()?new T.Vector2((controls.target.x+west+width/2)*1000,(controls.target.z+north+height/2)*1000):bounds.getCenter(new T.Vector2())
-    const extent=bounds.getSize(new T.Vector2())
+    if(bounds.isEmpty())centre.set((controls.target.x+west+width/2)*1000,(controls.target.z+north+height/2)*1000)
+    else bounds.getCenter(centre)
+    bounds.getSize(extent)
     const desired=Math.max(span,extent.x,extent.y)*1.6
     const size=desired>2048?4096:desired>1024?2048:desired>512?1024:512
     const step=size/4

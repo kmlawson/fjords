@@ -1,3 +1,5 @@
+import {coordinates,downloadTrack} from './atlas/tracks.js'
+import {ruler} from './atlas/ruler.js'
 import * as T from './vendor/three.module.min.js'
 
 const cache=new Map()
@@ -9,15 +11,6 @@ function load(name){
   return cache.get(name)
 }
 
-// Bilinear interpolation of a 2 km grid transformed from ETRS89 / UTM 32N.
-function coordinates(grid,x,y){
-  const i=Math.min(22,Math.max(0,Math.floor(x/2000))),j=Math.min(18,Math.max(0,Math.floor(y/2000)))
-  const u=x/2000-i,v=y/2000-j
-  return [0,1].map(k=>{
-    const row=n=>grid[n][i][k]*(1-u)+grid[n][i+1][k]*u
-    return row(j)*(1-v)+row(j+1)*v
-  })
-}
 function inside(ring,x,y){
   let hit=false
   for(let i=0,j=ring.length-1;i<ring.length;j=i++){
@@ -77,6 +70,7 @@ function waterAt(shore,quay,x,y){
 }
 
 export function inspectMap(canvas,camera,controls,active,roads,shore,quay,places,origin){
+  const measure=ruler(camera,controls,active)
   const pane=document.querySelector('#inspect'),content=pane.querySelector('div')
   let press,version=0
   function close(){pane.hidden=true;version++}
@@ -115,7 +109,7 @@ export function inspectMap(canvas,camera,controls,active,roads,shore,quay,places
     const right=press.button===2||press.ctrlKey
     press=null
     if(right){inspect(e);return}
-    if(!roads.layers[1].line.visible)return
+    if(!measure.enabled&&!roads.layers[1].line.visible)return
     show(e.clientX,e.clientY,right,e.pointerType==='touch').catch(console.warn)
   })
   async function show(px,py,right,touch,name){
@@ -131,10 +125,11 @@ export function inspectMap(canvas,camera,controls,active,roads,shore,quay,places
       const u=(Math.max(0,east)/1000-west)-width/2,v=south/1000-north-height/2
       ray.set(new T.Vector3(u,12,v),new T.Vector3(0,-1,0))
     }
-    const objects=mesh.userData.tiles
+    const objects=mesh.userData.mana?[...mesh.userData.tiles,mesh.userData.mana]:mesh.userData.tiles
     const hit=ray.intersectObjects(objects,false)[0]
     if(!hit)return
     const {point}=hit
+    if(measure.enabled&&!right){measure.pick(point);return}
     const bridge=mesh.userData.bridge
     const deck=!name&&right&&bridge?.parent.visible&&ray.intersectObject(bridge,false)[0]
     const onBridge=deck&&deck.distance<hit.distance
@@ -161,6 +156,7 @@ export function inspectMap(canvas,camera,controls,active,roads,shore,quay,places
     }
     const nb=document.documentElement.lang==='nb',t=(en,no)=>nb?no:en
     pane.querySelector('button').setAttribute('aria-label',t('Close','Lukk'))
+    let profiles=[],segment
     const rows=[]
     let title=name?(name==='mountain'?'Kjerag':name):t('Map location','Kartpunkt')
     const data=await load('locations.json?v=2')
@@ -172,10 +168,12 @@ export function inspectMap(canvas,camera,controls,active,roads,shore,quay,places
       const routes=await load('trail-info.json').catch(()=>[])
       const [names,ids,operators,mark]=routes[trail.id]||[[],[],[]]
       title=names.join(' · ')||(trail.id>=routes.length?'Røssdalen':t('Walking path','Tursti'))
+      const guides=await load('atlas/routes.json').catch(()=>[])
+      profiles=guides.filter(g=>g.names.some(n=>names.includes(n)||(!names.length&&title===n)))
       if(ids.length)rows.push(ids.join(' · '))
       if(operators.length)rows.push(operators.join(' · '))
       if(mark==='JA'||mark==='NEI')rows.push(mark==='JA'?t('Marked trail','Merket sti'):t('Unmarked trail','Umerket sti'))
-      const p=trail.record
+      const p=segment=trail.record
       let length=0
       for(let i=2;i<p.length;i+=2)length+=Math.hypot(p[i]-p[i-2],p[i+1]-p[i-1])
       rows.push(t('Mapped segment','Kartlagt strekning')+' · '+(length<1000?Math.round(length)+' m':(length/1000).toFixed(2)+' km'))
@@ -216,6 +214,38 @@ export function inspectMap(canvas,camera,controls,active,roads,shore,quay,places
     add('strong',title)
     if(place&&!name)add('em',place)
     for(const row of rows)add('p',row)
+    for(const g of profiles){
+      add('b',g.start+' → '+g.end)
+      add('p',[g.km&&g.km+' km',g.hours&&g.hours+t(' h',' t'),g.ascent&&'↗ '+g.ascent+' m'].filter(Boolean).join(' · '))
+      add('p',nb?g.nb:g.en)
+      const link=document.createElement('a')
+      link.href=g.url
+      link.target='_blank'
+      link.rel='noopener noreferrer'
+      link.textContent=t('Route source','Turkilde')+' ↗'
+      content.append(link)
+    }
+    if(mesh.userData.corner){
+      const drop=document.createElement('button')
+      drop.className='startMeasure'
+      drop.textContent=t('Walk from nearest trail point','Gå fra nærmeste turpunkt')
+      drop.onclick=()=>{
+        close()
+        document.querySelector('#walk').dispatchEvent(new CustomEvent('drop-in',{detail:{x:x-west*1000,z:y-north*1000}}))
+      }
+      content.append(drop)
+    }
+    if(segment){
+      const link=document.createElement('button')
+      link.className='startMeasure'
+      link.textContent=t('Download segment · GPX','Last ned delstrekning · GPX')
+      link.onclick=()=>{
+        const pairs=[]
+        for(let i=0;i<segment.length;i+=2)pairs.push([segment[i],segment[i+1]])
+        downloadTrack(title+' – '+t('segment','delstrekning'),pairs,data.grid,rows.at(-1))
+      }
+      content.append(link)
+    }
     add('code',lat.toFixed(5)+'° N  '+lon.toFixed(5)+(nb?'° Ø':'° E'))
     if(right){
       const link=document.createElement('a')
@@ -224,9 +254,17 @@ export function inspectMap(canvas,camera,controls,active,roads,shore,quay,places
       link.rel='noopener noreferrer'
       link.textContent=t('Open in Google Maps','Åpne i Google Maps')+' ↗'
       content.append(link)
+      if(!name||places[name][0]>=0){
+        const action=document.createElement('button')
+        action.className='startMeasure'
+        action.textContent=t('Measure from here','Mål herfra')
+        action.onclick=()=>{close();measure.start(point)}
+        content.append(action)
+      }
     }
     pane.hidden=false
     pane.style.left=Math.max(8,Math.min(px+12,innerWidth-pane.offsetWidth-8))+'px'
     pane.style.top=Math.max(8,py+pane.offsetHeight+18>innerHeight?py-pane.offsetHeight-10:py+10)+'px'
   }
+  return measure
 }

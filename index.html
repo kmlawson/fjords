@@ -20,7 +20,7 @@ button:hover,summary:hover{background:#dae5d9}
 nav{right:4%;top:calc(50% - 110px);flex-direction:column;gap:0;overflow:hidden}
 nav button{border:0;font-size:22px;width:46px}
 footer{bottom:4%;left:4%;right:4%;justify-content:space-between;align-items:end}
-section{position:absolute;bottom:55px;background:#fffef7;border-radius:18px;padding:20px;width:min(280px,90vw);line-height:1.6;box-shadow:0 6px 30px #193e3915}
+body>section,footer section{position:absolute;bottom:55px;background:#fffef7;border-radius:18px;padding:20px;width:min(280px,90vw);line-height:1.6;box-shadow:0 6px 30px #193e3915}
 input{display:block;width:100%;accent-color:#24594d;margin:12px 0}
 dialog{max-width:min(450px,92vw);padding:24px;line-height:1.6}
 dialog::backdrop{background:#173d4055}
@@ -39,10 +39,10 @@ progress{accent-color:#24594d;width:105px;margin-left:10px}
 .presets{display:flex;gap:5px;margin:4px 0 12px}
 .presets button{flex:1;padding:4px 6px;font-size:13px}
 .presets [aria-pressed=true]{background:#193e39;color:white}
-output{float:right;font-weight:600}
+footer output{float:right;font-weight:600}
 #settings:after{content:attr(data-scale);padding-left:6px;font-weight:600}
-@media(max-height:460px){section{max-height:68vh;overflow:auto}}
-section{max-height:calc(90dvh - 60px);overflow:auto}
+@media(max-height:460px){body>section,footer section{max-height:68vh;overflow:auto}}
+body>section,footer section{max-height:calc(90dvh - 60px);overflow:auto}
 #sun{padding:0;border-top:1px solid #193e3926}
 #sun[aria-pressed=true],#playDay{background:#193e39;color:#fffef7}
 #sunFields{position:fixed;right:calc(4% + 58px);top:50%;transform:translateY(-50%);bottom:auto;z-index:4;padding:14px;width:min(306px,94vw);max-height:92dvh;overflow:auto;font-size:13px}
@@ -82,9 +82,12 @@ header>div:first-child{text-shadow:0 0 5px #fffef7,0 0 12px #fffef7,0 0 20px #ff
 #tags span:before,#tags span:after{pointer-events:none;content:"";position:absolute;left:calc(50% + var(--stem,0px));transform:translateX(-50%);background:#fffbee;box-shadow:0 0 2px #132c28}
 #tags span:before{top:100%;width:1.5px;height:var(--rise)}
 #tags span:after{top:calc(100% + var(--rise) - 3px);width:6px;height:6px;border-radius:50%}
+#tags [data-tier="2"],#tags [data-tier="3"]{background:#355a56eb;font-size:11px;font-weight:500;padding:3px 6px;border-radius:4px}
+#tags [data-tier="3"]{background:#465d68e8;font-size:10.5px;padding:2px 5px}
+#tags [data-tier="2"]:after,#tags [data-tier="3"]:after{width:4px;height:4px;top:calc(100% + var(--rise) - 2px)}
 #tags span.beyond{background:#445552ed;padding-left:24px}
 #tags span.beyond:after{content:'➜';background:none;box-shadow:none;left:7px;top:50%;width:auto;height:auto;transform:translateY(-50%) rotate(var(--angle))}
-@media(max-width:600px){#tags span{font-size:10px;padding:3px 6px}}
+@media(max-width:600px){#tags span{font-size:10px;padding:3px 6px}#tags [data-tier="2"],#tags [data-tier="3"]{font-size:9.5px}}
 #osm{position:fixed;bottom:3px;right:4%;background:#fffef7db;font-size:11px;border-radius:5px;padding:2px 5px}
 #elevations{position:fixed;inset:0;pointer-events:none}
 #elevations span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:600 11px system-ui;font-variant-numeric:tabular-nums;color:#f5efdf;background:#162a2590;border-radius:4px;padding:1px 5px;box-shadow:0 0 0 1px #ffffff40}
@@ -155,6 +158,7 @@ nav button{width:32px;padding:0;font-size:19px}
 #story figure.gallery3{grid-template-rows:1fr 1fr}
 #story .gallery3 a:first-child{grid-row:span 2}
 #story figure img{height:100%;object-fit:cover}
+.photoCredits{font:12px/1.65 system-ui;color:#436456;margin:-14px 0 22px}
 #story h3{font-size:16px;margin:28px 0 10px;padding-top:20px;border-top:1px solid #193e3930}
 #story ul{list-style:none;margin:0;padding:0}
 #story li a{display:block;padding:6px 0;color:#17685e;text-underline-offset:3px;font-size:15px}
@@ -164,16 +168,40 @@ nav button{width:32px;padding:0;font-size:19px}
   #story article p:first-child{font-size:20px}
   #story figure{height:62vw}
 }
+#atlas{width:700px;max-width:94vw;max-height:88dvh;padding:0;border-radius:14px;overscroll-behavior:contain}
+#atlas .storyHead{z-index:2}
+.atlasBody{padding:clamp(14px,4vw,32px);overflow-wrap:anywhere}
+.atlasBody>input[type=search]{padding:12px;font:inherit;border:1px solid #25493b55;border-radius:6px;margin:0 0 16px}
+.atlasGrid:not([hidden]),.atlasList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));gap:6px}
+.atlasGrid button{background:#204e45;color:white;border-radius:5px;padding:10px}
+.atlasGrid button:hover{background:#346d62}
+.atlasList{margin-top:18px}
+.atlasList button{justify-content:start;border:0;border-bottom:1px solid #193e3926;padding:6px}
+#explore{margin-left:4px}
+#menuLinks{flex-wrap:wrap}
+#measure{width:100%;margin-bottom:8px}
+#ruler{position:fixed;bottom:14%;left:50%;transform:translateX(-50%);z-index:6;background:#fffef7;padding:10px 46px 10px 14px;border-radius:10px;box-shadow:0 3px 16px #1234;font:14px/1.5 system-ui;max-width:92vw;width:max-content}
+#ruler output{white-space:pre-line}
+#ruler button{position:absolute;right:3px;top:3px;padding:0;width:38px;height:36px;border:0;font-size:22px}
+#rulerLine{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;fill:#fff5ba;stroke:#123c35;stroke-width:2}
+.measuring #tags,.measuring .cameraPin{visibility:hidden}
+.measuring canvas{cursor:crosshair}
+#inspect .startMeasure{position:static;width:100%;background:#205047;color:white;font-size:14px;margin-top:8px}
+#minorLabels{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#minorLabels span{position:absolute;left:0;top:0;white-space:nowrap;font:500 12px system-ui;color:#fffdf0;opacity:.78;text-shadow:0 1px 3px #0d211f,0 0 2px #122e28,0 -1px 2px #152923}
+#walk{background:#194d42;color:#fff}
+body.walking>:not(canvas):not(#journey):not(script):not(style){display:none!important}
+@media(max-width:520px){#places{right:8px}#places button{padding:0 6px;font-size:11px}}
 </style>
 <aside id="inspect" hidden aria-live="polite"><button aria-label="Close">×</button><div></div></aside>
 <div id="elevations"></div>
-<div id="tags"></div>
+<div id="minorLabels" aria-hidden="true"></div><div id="tags"></div>
 <header><div><small>Rogaland · 59° N</small><h1>Lysefjord</h1></div><div id="lines">
 <button id="contours" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 15C2 9 7 3 14 2S20 9 22 14 17 22 11 21 2 21 2 15Z"/><path d="M6 14Q7 6 14 6C17 6 16 10 18 13S15 18 11 17 6 18 6 14Z"/><ellipse cx="12" cy="12" rx="2.6" ry="2.2"/></svg><span id="contourLabel"></span></button>
 <label id="spacing"><svg width="16" height="10" aria-hidden="true"><path d="M2 2L8 8 14 2" stroke="currentColor" stroke-width="2" fill="none"/></svg>
 <select id="interval"><option value="10">10 m</option><option value="20">20 m</option><option value="25">25 m</option><option value="50">50 m</option><option value="100" selected>100 m</option><option value="200">200 m</option></select></label>
-</div><button id="lang">Norsk</button></header>
-<div id="places"><button data-site="preikestolen">Preikestolen · 1 m</button> <button data-site="kjerag">Kjerag · 1 m</button><button id="hike" hidden></button> <button id="peak" hidden></button> <button id="back" hidden>← Lysefjord</button></div>
+</div><button id="explore">Explore</button><button id="lang">Norsk</button></header>
+<div id="places"><button data-site="preikestolen">Preikestolen · 1 m</button> <button data-site="kjerag">Kjerag · 1 m</button><button id="hike" hidden></button> <button id="walk" hidden></button> <button id="peak" hidden></button> <button id="back" hidden>← Lysefjord</button></div>
 <img id="preview" src="./land.webp?v=5" alt="Lysefjord">
 <div id="message"></div><label id="loading"><span id="loadingLabel">Loading…</span><progress value="0" max="10"></progress></label>
 <nav><button id="plus">+</button><button id="minus">−</button><button id="leftTurn" aria-keyshortcuts="Q">↶</button><button id="rightTurn" aria-keyshortcuts="E">↷</button><button id="home"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M2 9L10 2L18 9M4 8V18H8V12H12V18H16V8"/></svg></button><button id="sun" aria-controls="sunFields" aria-expanded="false" title="Time and sunlight"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/></svg></button></nav>
@@ -187,10 +215,11 @@ nav button{width:32px;padding:0;font-size:19px}
 </section>
 <footer>
 <details><summary id="settings" aria-keyshortcuts="L" data-scale="1×"></summary><section>
-<div id="quick"></div>
+<div id="quick"></div><button id="gpx" hidden>↓ GPX</button><button id="measure"></button>
 <label><span id="vertical"></span> <output>1×</output><input id="scale" type=range min=1 max=5 step=.25 value=1></label>
 <div class="presets"><button id="trueScale" aria-pressed="true"></button><button id="relief" aria-pressed="false"></button></div>
 <label class="sunrow"><input type="checkbox" id="labels" checked><span id="placeLabel"></span></label>
+<label class="sunrow"><input type="checkbox" id="minor" checked><span id="minorLabel"></span></label>
 <label class="sunrow"><input type="checkbox" id="buildings" checked><span id="buildingLabel"></span></label>
 <label class="sunrow"><input type="checkbox" id="roads" checked><span id="roadLabel"></span></label>
 <label class="sunrow"><input type="checkbox" id="trails"><span id="trailLabel"></span></label>
@@ -205,6 +234,7 @@ nav button{width:32px;padding:0;font-size:19px}
 <dialog><b id="model"></b>
 <p><a href="https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1">EMODnet Bathymetry Consortium · EMODnet Digital Bathymetry (DTM 2024)</a> · <span data-nb="Regionalt rutenett med middeldybder avrundet til meter. Innsjødybder er interpolert fra">Regional mean depth grid, rounded to metres. Inland estimates interpolated from</span> <a href="https://kart.nve.no/enterprise/rest/services/Innsjodatabase2/MapServer">NVE · Innsjødatabasen</a> <span data-nb="der det finnes målinger. Ikke til navigasjon.">surveys where available. Not for navigation.</span></p>
 <p><a href="https://kart.ssb.no/api/ogc/v1/tettsted_ogc_api/collections/tettsted_2026"><span data-nb="Statistisk sentralbyrå">Statistics Norway</span> · Tettsteder 2026</a> · <span data-nb="Forenklede tettstedsgrenser. For nærliggende steder brukes sentrumspunktet.">Simplified urban boundaries. Nearby settlements use place centres.</span></p>
+<p><a href="https://nedlasting.geonorge.no/geonorge/Basisdata/Stedsnavn/GML/Basisdata_11_Rogaland_25832_Stedsnavn_GML.zip">© Kartverket · Stedsnavn for vanlig bruk · Rogaland</a> · 18 Dec 2026 · <a href="https://www.kartverket.no/api-og-data/vilkar-for-bruk">CC BY 4.0</a> <span data-nb="(utvalg)">(subset)</span></p>
 <p><a href="./buildings.json" download><span data-nb="Bygninger · forenklede grunnriss">Buildings · simplified footprints</span></a> · <a href="./ferries.js" download><span data-nb="Ferjeruter">Ferry routes</span></a> · <a href="./portals.json" download><span data-nb="Tunnelåpninger">Tunnel entrances</span></a> · <a href="./ross-paths.json" download><span data-nb="Stier i Røssdalen">Røssdalen paths</span></a> · <a href="./road-info.json" download><span data-nb="Veinavn">Road names</span></a> · <a href="./roads.json" download><span data-nb="Veier · © OpenStreetMap-bidragsytere">Roads · © OpenStreetMap contributors</span></a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · 18 Dec 2026</p>
 <p>© Kartverket · <a href="https://ws.geonorge.no/stedsnavn/v1/">SSR</a> · <a href="https://kartkatalog.geonorge.no/no/metadata/d1422d17-6d95-4ef1-96ab-8af31744dd63">Turrutebasen</a> · 18 Dec 2026 · <span data-nb="Beskåret og omprojisert">Clipped and reprojected</span> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 <p><a href="https://github.com/kmlawson/fjords/blob/main/building-references.md"><span data-nb="Bygningsbilder og modellbeskrivelser">Building photos and model notes</span></a></p>
@@ -214,6 +244,7 @@ nav button{width:32px;padding:0;font-size:19px}
 <p><span data-nb="Arealdekket er basert på">Land cover adapted from</span> <a href="https://doi.org/10.5281/zenodo.7254221">ESA WorldCover 2021</a> v200 © ESA WorldCover project 2021 / <span data-nb="Inneholder bearbeidede Copernicus Sentinel-data">Contains modified Copernicus Sentinel data</span> (2021) processed by ESA WorldCover consortium, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
 <form method=dialog><button id="close"></button></form></dialog>
 <div id="selection" hidden><b></b> <button id="learn"></button> <button>×</button></div>
+<dialog id="atlas" aria-labelledby="atlasTitle"></dialog>
 <dialog id="story" aria-labelledby="storyTitle"></dialog>
 <div id="keyhint"></div>
 <dialog id="shortcuts" aria-labelledby="guide">
@@ -238,6 +269,6 @@ window.showFallback=function(){
   message.innerHTML='<button onclick="location.reload()">Retry 3D · Prøv igjen</button>'
 }
 setTimeout(window.showFallback,15000)
-import('./map.js?v=54').catch(function(error){console.error(error);window.showFallback()})
+import('./map.js?v=55').catch(function(error){console.error(error);window.showFallback()})
 </script>
 </html>

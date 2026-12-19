@@ -1,13 +1,16 @@
-import {language,selectPlace,pins} from './guide.js?v=2'
+import {minorNames} from './atlas/minor.js'
+import {downloadTrack,track} from './atlas/tracks.js'
+import {explore} from './atlas/explore.js'
+import {language,selectPlace,pins} from './guide.js?v=3'
 import {sections,sectionMode} from './terrain-sections.js'
 import {traffic} from './traffic.js?v=3'
 import {structures} from './structures.js?v=9'
-import {roads} from './roads.js?v=19'
-import {fleet} from './boats.js?v=6'
-import {inspectMap} from './inspect.js?v=5'
-import {labels,places} from './layers.js?v=13'
+import {roads} from './roads.js?v=20'
+import {fleet} from './boats.js?v=7'
+import {inspectMap} from './inspect.js?v=6'
+import {labels,places} from './layers.js?v=14'
 import {surfaceGLSL,scenery,origin} from './landscape.js?v=20'
-import {contours,contourLabels} from './contours.js?v=4'
+import {contours,contourLabels} from './contours.js?v=5'
 import {sunlight} from './sunlight.js?v=2'
 import {keyboard} from './navigation.js?v=5'
 import * as T from './vendor/three.module.min.js'
@@ -24,12 +27,12 @@ function translate(nb){
     showKey:['Show this guide','Vis denne veiledningen'],escKey:['Close the active dialog','Lukk dialogen'],
     closeGuide:['Close','Lukk'],mouseHelp:['Drag to rotate and tilt. Right-drag to pan. Scroll or pinch to zoom. Right-click to inspect a location or road. Click a trail for details.','Dra for å rotere og vippe. Dra med høyre museknapp for å flytte. Rull eller knip for å zoome. Høyreklikk for steds- eller veiinformasjon. Klikk på en tursti for detaljer.'],
     hike:['Full hike','Hele turen'],loadingLabel:['Loading…','Laster…'],
-    lang:['Norsk','English'], settings:['Layers & Settings','Kartlag og innstillinger'], info:['Map data','Kartdata'],
+    walk:['Walk trail','Gå turen'],gpx:['↓ Full hike · GPX','↓ Hele turen · GPX'],measure:['Measure distance & elevation','Mål avstand og høyde'],lang:['Norsk','English'], settings:['Layers & Settings','Kartlag og innstillinger'], info:['Map data','Kartdata'],
     contourLabel:['Contours','Høydekurver'],
     plainLabel:['No Enhancement','Uten forbedring'],
     buildingLabel:['Buildings · estimated heights','Bygninger · anslåtte høyder'],
     roadLabel:['Roads','Veier'],
-    placeLabel:['Place names','Stedsnavn'],trailLabel:['Walking paths','Turstier'],
+    minorLabel:['Local names up close','Lokale navn ved innzooming'],placeLabel:['Place names','Stedsnavn'],trailLabel:['Walking paths','Turstier'],
     motionLabel:['Water, boats, traffic and visitors','Vann, båter, trafikk og besøkende'],
     treeLabel:['Forest canopy and trees','Skogdekke og trær'],
     tip:['Switch off enhanced surfaces and 10 m relief shading. Shorelines stay smooth. Trees, rock textures, boats and ripples are illustrative. Water colour does not measure depth.',
@@ -60,7 +63,7 @@ function arrangeControls(){
   const small=compact.matches
   for(const button of document.querySelectorAll('[data-site]'))
     $(small?'#quick':'#places').append(button)
-  $(small?'#menuLinks':'header').append($('#lang'))
+  $(small?'#menuLinks':'header').append($('#explore'),$('#lang'))
   $(small?'#menuLinks':'footer').append($('#keys'),$('#info'))
 }
 compact.addEventListener('change',arrangeControls)
@@ -131,7 +134,7 @@ async function start(){
   const [data,map,shore]=await Promise.all([
     fetch('./height.bin?v=2').then(r=>r.arrayBuffer()),
     new T.TextureLoader().loadAsync('./overview/surface.webp?v=2'),
-    new T.TextureLoader().loadAsync('./smooth-shore.png?v=4')
+    new T.TextureLoader().loadAsync('./smooth-shore.png?v=5')
   ].map(p=>p.then(value=>{done();return value})))
   const h=new Uint16Array(data)
   const geo=new T.PlaneGeometry(45,38,900,760)
@@ -151,7 +154,17 @@ async function start(){
   const canopyMap=fallback(26,40,19)
   const wooded={value:true}
   const clockWater={value:0}
-  const refresh=()=>{cameraDirty=true}
+  // Batch camera, layer and texture changes into one frame.
+  let framePending=false,cameraDirty=false
+  function schedule(){
+    if(framePending||document.hidden)return
+    framePending=true
+    requestAnimationFrame(animate)
+  }
+  function draw(){
+    cameraDirty=true
+    schedule()
+  }
   let boats,drawBuildings,summit,cars
   const span=()=>2*camera.right/camera.zoom
   const buildingToggle=$('#buildings')
@@ -163,7 +176,7 @@ async function start(){
     load().catch(error=>console.warn(key,error))
   }
   function ensureBoats(){
-    return boats??=fleet(scene,camera,clockWater,refresh)
+    return boats??=fleet(scene,camera,clockWater,draw)
   }
   const motion=$('#motion')
   const reduce=matchMedia('(prefers-reduced-motion: reduce)')
@@ -192,6 +205,7 @@ async function start(){
   grain.magFilter=T.LinearFilter
   grain.needsUpdate=true
   const roadLayer=roads(scene,draw,grain,enhanced,camera,controls)
+  const minor=minorNames(camera,origin,places,draw)
   const drawLabels=labels(camera,controls.minZoom,(point,[east,up,south,span,offsetZ=0,offsetY=0],name)=>{
     if(!controls.enabled)return
     selectPlace(name)
@@ -271,7 +285,7 @@ async function start(){
   }
   const land=new T.Mesh(geo,material)
   scene.add(land)
-  const showStructures=structures(land,refresh,grain)
+  const showStructures=structures(land,draw,grain)
   // Trace every boundary vertex so the cut faces meet the relief exactly.
   function solid(mesh,base){
     const {widthSegments:w,heightSegments:h,width,height}=mesh.geometry.parameters
@@ -391,13 +405,13 @@ async function start(){
     if(!interacting&&controls.enabled){
       if(width<20||patch)upgradeTextures()
       if(near&&enhancedOn&&buildingToggle.checked)once('buildings',async()=>{
-        const module=await import('./buildings.js?v=10')
-        drawBuildings=module.buildings(scene,refresh,roadLayer.paint)
+        const module=await import('./buildings.js?v=11')
+        drawBuildings=module.buildings(scene,draw,roadLayer.paint)
       })
       if(enhancedOn&&(patch||width<4.8))once('scenes',async()=>{
-        const module=await import('./summit.js?v=8')
-        summit=module.summits(scene,land,camera,clockWater,refresh,shore,roadLayer.layers[1])
-        refresh()
+        const module=await import('./summit.js?v=10')
+        summit=module.summits(scene,land,camera,clockWater,draw,shore,roadLayer.layers[1])
+        draw()
       })
       if(!patch&&moving()&&width<12)ensureBoats()
       if(!renderScenery&&enhancedOn&&$('#trees').checked&&(patch||width<7)&&fullHabitat)
@@ -412,35 +426,50 @@ async function start(){
   }
   const touch=matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0
   const fullRatio=Math.min(devicePixelRatio,touch?1.75:2)
-  let interacting=false,cameraDirty=false,lastDetail=-Infinity,settle
+  const story=$('#story')
+  let interacting=false,lastDetail=-Infinity,settle
   function cameraChanged(){
-    cameraDirty=true
+    draw()
     if(!touch)return
-    if(!interacting){
-      navigating.value=interacting=true
-      renderer.setPixelRatio(Math.min(fullRatio,1))
-    }
+    navigating.value=interacting=true
     clearTimeout(settle)
     settle=setTimeout(()=>{
       navigating.value=interacting=false
-      renderer.setPixelRatio(fullRatio)
-      cameraDirty=true
+      draw()
     },180)
   }
-  let following,previousFrame=0
+  let following,previousFrame=0,journey
+  document.addEventListener('visibilitychange',draw)
+  story.addEventListener('close',schedule)
   function animate(now){
-    requestAnimationFrame(animate)
-    // Coalesce input events and avoid a second animated render this frame.
+    framePending=false
+    if(document.hidden||document.body.classList.contains("walking")&&!journey)return
+    if(journey){
+      schedule()
+      if(now-previousFrame<1000/60-1)return
+      const dt=Math.min(.08,(now-previousFrame)/1000)
+      previousFrame=now
+      journey.update(dt)
+      if(!journey)return
+      if(moving())clockWater.value+=dt
+      drawBuildings?.(patch,enhanced.value,true)
+      summit?.(patch,journey.length-journey.state.d<160,true)
+      renderer.render(scene,journey.camera)
+      return
+    }
+    // A stationary overview needs no animation loop. A gesture wakes the
+    // renderer on input and once more at full quality when it settles.
+    const animateScene=!interacting&&!story.open&&!$('#atlas').open&&moving()&&(patch||span()<12||following)
+    if(animateScene)schedule()
     if(cameraDirty){
-      draw()
+      renderMap()
       previousFrame=now
       return
     }
-    if(interacting)return
+    if(!animateScene)return
     const elapsed=now-previousFrame
     if(elapsed<1000/20)return
     previousFrame=now
-    if($('#story').open||!moving()||(!patch&&span()>=12&&!following))return
     const dt=Math.min(elapsed/1000,.12)
     drive(dt)
     clockWater.value+=dt
@@ -452,7 +481,7 @@ async function start(){
         flyer.getWorldPosition(following.position)
         camera.position.sub(controls.target).add(following.position)
         controls.target.copy(following.position)
-        draw()
+        renderMap()
         return
       }
       if(flyer)following=null
@@ -460,35 +489,35 @@ async function start(){
     if(following&&!patch&&!following.flight){
       camera.position.sub(controls.target).add(following.position)
       controls.target.copy(following.position)
-      draw()
+      renderMap()
       return
     }
     renderer.render(scene,camera)
   }
-  requestAnimationFrame(animate)
-  function draw(){
+  function renderMap(){
     cameraDirty=false
-    sectionMode(patch||land,span())
-    patch?.userData.refine?.(span())
+    const ratio=interacting?Math.min(fullRatio,1):fullRatio
+    if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio)
+    const width=span(),mesh=patch||land
+    sectionMode(mesh,width)
     const now=performance.now()
-    if(interacting&&now-lastDetail<220){
-      renderer.render(scene,camera)
-      drawLabels(patch||land,controls.enabled&&$("#labels").checked)
-      pins(patch,camera,span())
-      drawHeights(patch||land,controls.enabled)
-      return
+    if(!interacting||now-lastDetail>=220){
+      lastDetail=now
+      patch?.userData.refine?.(width)
+      updateDetail()
+      drive(0)
+      summit?.(patch,enhanced.value)
+      const showBoats=moving()&&!patch&&width<12
+      boats?.(showBoats,0)
+      if(showBoats)$('#osm').hidden=false
+      renderScenery?.(mesh,enhanced.value&&controls.enabled,$('#trees').checked,roadLayer.cleared,buildingToggle.checked ? drawBuildings?.cells : null)
     }
-    lastDetail=now
-    updateDetail()
-    drive(0)
-    summit?.(patch,enhanced.value)
-    boats?.(moving()&&!patch&&span()<12,0)
-    if(moving()&&!patch&&span()<12)$('#osm').hidden=false
-    renderScenery?.(patch||land,enhanced.value&&controls.enabled,$('#trees').checked,roadLayer.cleared,$('#buildings').checked ? drawBuildings?.cells : null)
     renderer.render(scene,camera)
-    drawLabels(patch||land,controls.enabled&&$("#labels").checked)
-    pins(patch,camera,span())
-    drawHeights(patch||land,controls.enabled)
+    measure.project()
+    const occupied=drawLabels(mesh,controls.enabled&&$("#labels").checked)
+    minor(mesh,controls.enabled,occupied||[])
+    pins(patch,camera,width)
+    drawHeights(mesh,controls.enabled)
   }
   $('#trees').onchange=()=>{wooded.value=$('#trees').checked;draw()}
   function resize(){
@@ -500,7 +529,6 @@ async function start(){
     camera.top=width/2/aspect
     camera.bottom=-camera.top
     camera.updateProjectionMatrix()
-    renderer.setPixelRatio(interacting?Math.min(fullRatio,1):fullRatio)
     renderer.setSize(clientWidth,clientHeight)
     draw()
   }
@@ -524,7 +552,7 @@ async function start(){
     uniform[key].dispose()
     uniform[key]=tex
     if(full&&uniform===habitat)fullHabitat=tex.image
-    refresh()
+    draw()
   }
   function upgradeTextures(){
     for(const [name,uniform] of Object.entries({...optional,'surface.webp':material})){
@@ -593,7 +621,7 @@ async function start(){
   for(const id of ['plus','minus'])$('#'+id).addEventListener('click',zoomInput)
   addEventListener('keydown',e=>{if(e.defaultPrevented&&['+','=','-','−','_'].includes(e.key))zoomInput()})
   panel.addEventListener('toggle',()=>hint.classList.remove('active'))
-  inspectMap(renderer.domElement,camera,controls,()=>patch||land,roadLayer,shore,quay,places,origin)
+  const measure=inspectMap(renderer.domElement,camera,controls,()=>patch||land,roadLayer,shore,quay,places,origin)
   const light=sunlight(()=>patch||land,draw)
   const buttons=[...document.querySelectorAll('[data-site]')]
   function releasePatch(){
@@ -615,6 +643,8 @@ async function start(){
   }
   function overview(){
     releasePatch()
+    $('#walk').hidden=true
+    $('#gpx').hidden=true
     $('#peak').hidden=true
     $('h1').textContent='Lysefjord'
     document.title='Lysefjord · Rogaland'
@@ -634,6 +664,64 @@ async function start(){
     light()
   }
   $('#back').onclick=overview
+  const walk=$('#walk')
+  walk.addEventListener('drop-in',e=>startWalk(e.detail))
+  walk.onclick=()=>startWalk()
+  async function startWalk(startPoint){
+    if(journey||!patch?.userData.corner||!controls.enabled)return
+    const mesh=patch,site=activeSite.dataset.site
+    const savedScale=patch.scale.y
+    const label=walk.textContent
+    walk.disabled=true
+    walk.textContent='…'
+    try{
+      const [module,lines]=await Promise.all([import('./walk/journey.js'),roadLayer.layers[1].data||fetch('./trails.json?v=3').then(r=>r.json())])
+      if(mesh!==patch)return
+      document.body.classList.add('walking')
+      following=null
+      controls.enabled=false
+      patch.scale.y=1
+      panel.open=false
+      patch.children[0].visible=false
+      sectionMode(patch,.1)
+      for(const l of roadLayer.layers){
+        l.line.visible=false
+        if(l.edge)l.edge.visible=false
+      }
+      renderScenery?.(patch,false,false,roadLayer.cleared,null)
+      summit?.(patch,false)
+      renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))
+      function finish(){
+        journey=null
+        document.body.classList.remove('walking')
+        controls.enabled=true
+        mesh.scale.y=savedScale
+        mesh.children[0].visible=true
+        draw()
+      }
+      try{
+        journey=await module.journey({startPoint,site,scene,patch,land,canvas:renderer.domElement,lines,
+          nb:document.documentElement.lang==='nb',reduced:!moving(),finish})
+        schedule()
+      }catch(e){finish();throw e}
+    }catch(err){
+      console.error(err)
+      alert(document.documentElement.lang==='nb'?'Kunne ikke starte turen':'Could not start walk')
+    }finally{walk.disabled=false;walk.textContent=label}
+  }
+  const gpx=$('#gpx')
+  gpx.onclick=async()=>{
+    const site=activeSite.dataset.site,mesh=patch
+    gpx.disabled=true
+    try{
+      const [lines,{grid}]=await Promise.all([roadLayer.layers[1].data||fetch('./trails.json?v=3').then(r=>r.json()),fetch('./locations.json?v=2').then(r=>r.json())])
+      const [x,z]=mesh.userData.corner
+      downloadTrack(site==='kjerag'?'Øygardsstølen – Kjeragbolten':'Preikestolen',track(site,lines),grid,'Kartverket · Turrutebasen / NHM DTM',(a,b)=>mesh.userData.summitHeight(a-x*1000,b-z*1000))
+    }catch(error){
+      console.warn(error)
+      alert(document.documentElement.lang==='nb'?'Kunne ikke laste ned GPX':'Could not download GPX')
+    }finally{gpx.disabled=false}
+  }
   $('#hike').onclick=()=>loadSite(activeSite,true)
   $('#peak').onclick=()=>loadSite(activeSite,false)
   let activeSite
@@ -672,7 +760,7 @@ async function start(){
       surface.computeVertexNormals()
       texture.colorSpace=T.SRGBColorSpace
       texture.anisotropy=4
-      const terrain=hike?await import('./hike.js?v=2'):null
+      const terrain=hike?await import('./hike.js?v=3'):null
       releasePatch()
       patch=new T.Mesh(surface,new T.MeshBasicMaterial({map:texture,side:T.DoubleSide}))
       patch.material.onBeforeCompile=shader=>{
@@ -693,6 +781,8 @@ async function start(){
       buttons.forEach(b=>b.hidden=true)
       activeSite=button
       document.title=$('h1').textContent=preik?'Preikestolen':'Kjerag'
+      walk.hidden=!hike
+      gpx.hidden=!hike
       $('#peak').hidden=!hike
       $('#peak').textContent='← '+label
       $('#back').hidden=false
@@ -781,16 +871,50 @@ async function start(){
     controls.update()
     draw()
   }
+  function shareURL(){
+      const arm=new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target))
+      const values=[controls.target.x,controls.target.y,controls.target.z+(patch?0:1),arm.theta,arm.phi,camera.zoom,land.scale.y]
+      const url=new URL(location.href)
+      url.hash='camera='+values.map(v=>Number(v.toFixed(7))).join(',')
+      return url.href
+  }
+  const atlas=$('#atlas')
+  atlas.addEventListener('close',schedule)
+  explore({camera,controls,land,mesh:()=>patch||land,draw,places,shareURL,
+    go(name){
+      if(!Object.hasOwn(places,name))return
+      atlas.close()
+      if(patch)overview()
+      if(name==='Månafossen'){
+        controls.target.set(-2.365,.221*land.scale.y,9.847)
+        camera.position.set(-68,75,-73).add(controls.target)
+        camera.zoom=(camera.right-camera.left)/Math.max(.265,.21*innerWidth/innerHeight)
+        camera.updateProjectionMatrix()
+        controls.update()
+        selectPlace(name)
+        draw()
+        return
+      }
+      following=null
+      const [x,z]=places[name]
+      const i=Math.max(0,Math.round(x/50))+901*Math.round(z/50)
+      const y=land.geometry.attributes.position.getY(i)*land.scale.y
+      controls.target.set(Math.max(0,x)/1000-22.5,y,z/1000-19)
+      camera.position.set(0,76,65).add(controls.target)
+      camera.zoom=Math.min(controls.maxZoom,span()*camera.zoom/(x<0?12:3))
+      camera.updateProjectionMatrix()
+      controls.update()
+      selectPlace(name)
+      draw()
+    }
+  })
   let ticket
   function share(){
     if(ticket||!controls.enabled||pending||following)return
     ticket=setTimeout(()=>{
       ticket=null
       if(!controls.enabled||following)return
-      const arm=new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target))
-      const values=[controls.target.x,controls.target.y,controls.target.z+(patch?0:1),arm.theta,arm.phi,camera.zoom,land.scale.y]
-      const url=new URL(location.href)
-      url.hash='camera='+values.map(v=>Number(v.toFixed(7))).join(',')
+      const url=new URL(shareURL())
       if(url.href!==location.href)history.replaceState(null,'',url)
     },125)
   }

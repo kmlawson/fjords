@@ -1,3 +1,4 @@
+import {architecture,replaced} from './atlas/architecture.js'
 import {landmarks} from './landmarks.js?v=6'
 import * as T from './vendor/three.module.min.js'
 import {origin} from './landscape.js?v=20'
@@ -78,7 +79,9 @@ export function buildings(scene,draw,paint){
   const toggle=document.querySelector('#buildings')
   const group=new T.Group()
   scene.add(group)
-  let data,last,special,custom
+  const models=architecture(scene)
+  let data,last,custom,skip
+  const batches=[],catalogues=[],special=[]
   const obj=new T.Object3D(),color=new T.Color()
   function build(mesh){
     const {width,height,widthSegments:w,heightSegments:h}=mesh.geometry.parameters
@@ -90,8 +93,8 @@ export function buildings(scene,draw,paint){
       const p=z.getY(k),q=z.getY(k+1),r=z.getY(k+w+1),s=z.getY(k+w+2)
       return (p+(q-p)*a+(r-p)*b+(p-q-r+s)*Math.max(0,a+b-1))*mesh.scale.y
     }
+    models.update(true,width,height,west,north,sample)
     for(const part of group.children)part.count=0
-    const [walls,gables,flat,hips,stacks]=group.children
     function add(batch,x,y,z,l,h,w,angle,paint){
       obj.position.set(x-width/2,y,z-height/2)
       obj.rotation.y=angle
@@ -100,21 +103,24 @@ export function buildings(scene,draw,paint){
       batch.setMatrixAt(batch.count,obj.matrix)
       batch.setColorAt(batch.count++,color.set(paint))
     }
-    if(special){
-      scene.remove(special)
-      special.geometry.dispose()
-      special.material.dispose()
-      special=null
+    for(const part of special){
+      scene.remove(part)
+      part.geometry.dispose()
+      part.material.dispose()
     }
-    if(height>1){
-      special=landmarks(data,custom,sample,width,height,west,north)
-      scene.add(special)
+    special.length=0
+    if(height>1)for(const catalogue of catalogues){
+      const part=landmarks(data,catalogue,sample,width,height,west,north)
+      if(!part.geometry.attributes.position.count)continue
+      special.push(part)
+      scene.add(part)
     }
     for(const [index,entry] of data.entries()){
-      if(special&&custom[index])continue
+      if(skip.has(index)||height>1&&custom[index])continue
       const [east,south,l,d,angle,kind,floors,shape,cue]=entry
       const x=east/1000-west,y=south/1000-north
       if(x<=0||y<=0||x>=width||y>=height)continue
+      const [walls,gables,flat,hips,stacks]=batches[index]
       const shed=/garage|shed|boathouse|auxiliary/.test(kind)
       const commercial=/industrial|warehouse|commercial|retail|school|apartments/.test(kind)
       const pitch=shape?shape==='gabled'||shape==='hipped':!commercial&&d<21
@@ -145,6 +151,8 @@ export function buildings(scene,draw,paint){
       }
     }
     for(const b of group.children){
+      b.visible=b.count>0
+      if(!b.visible)continue
       b.instanceMatrix.needsUpdate=true
       if(b.instanceColor)b.instanceColor.needsUpdate=true
       b.computeBoundingSphere()
@@ -153,6 +161,7 @@ export function buildings(scene,draw,paint){
   toggle.onchange=draw
   fetch('./buildings.json?v=8').then(r=>r.json()).then(json=>{
     data=json.buildings
+    skip=replaced(data)
     custom=json.landmarks||{}
     const cells=new Set()
     for(const index of Object.keys(custom)){
@@ -169,18 +178,49 @@ export function buildings(scene,draw,paint){
     }
     render.cells=cells
     paint.setBuildings(data)
-    for(const part of ['walls','gable','flat','hip','stack']){
-      const batch=new T.InstancedMesh(geometry(part),material(part),data.length*(part==='stack'?2:1))
-      batch.count=0
-      group.add(batch)
+    // Share geometry and materials, but let Three cull whole neighbourhoods.
+    const parts=['walls','gable','flat','hip','stack'].map(part=>({
+      geo:geometry(part),mat:material(part),capacity:part==='stack'?2:1
+    }))
+    function partition(indices,size){
+      const tiles=new Map()
+      for(const index of indices){
+        const [x,y]=data[index]
+        const key=Math.floor(x/size)+':'+Math.floor(y/size)
+        if(!tiles.has(key))tiles.set(key,[])
+        tiles.get(key).push(index)
+      }
+      for(const tile of tiles.values()){
+        if(size>1000&&tile.length>800){
+          partition(tile,1000)
+          continue
+        }
+        const local=parts.map(({geo,mat,capacity})=>{
+          const batch=new T.InstancedMesh(geo,mat,tile.length*capacity)
+          batch.count=0
+          group.add(batch)
+          return batch
+        })
+        const catalogue={}
+        for(const index of tile){
+          batches[index]=local
+          if(custom[index]&&!skip.has(index))catalogue[index]=custom[index]
+        }
+        if(Object.keys(catalogue).length)catalogues.push(catalogue)
+      }
     }
+    partition(data.keys(),3000)
     draw()
   }).catch(error=>{console.warn(error);toggle.checked=false;toggle.disabled=true})
   function render(mesh,enhanced,near){
     group.visible=!!data&&toggle.checked&&enhanced&&near
-    if(special)special.visible=group.visible
+    for(const part of special)part.visible=group.visible
     toggle.disabled=!enhanced
-    if(!group.visible)return
+    if(!group.visible){
+      models.hide()
+      last=null
+      return
+    }
     const key=mesh.id+':'+mesh.scale.y
     if(key!==last){build(mesh);last=key}
     document.querySelector('#osm').hidden=false

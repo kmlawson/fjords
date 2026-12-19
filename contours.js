@@ -46,13 +46,17 @@ export function contours(draw,camera){
 // behind higher terrain. The label density is independent of pixel ratio.
 export function contourLabels(camera){
   const layer=document.querySelector('#elevations')
+  const toggle=document.querySelector('#contours')
+  const interval=document.querySelector('#interval')
   const point=new T.Vector3(),toward=new T.Vector3()
+  const view=new T.Matrix4()
   return (mesh,visible)=>{
-    layer.replaceChildren()
-    if(!visible||document.querySelector('#contours').getAttribute('aria-pressed')!=='true')return
+    if(!visible||toggle.getAttribute('aria-pressed')!=='true'){
+      if(layer.firstChild)layer.replaceChildren()
+      return
+    }
     const opacity=fade(camera)
-    layer.style.opacity=String(.5+.42*opacity)
-    const step=Number(document.querySelector('#interval').value)
+    const step=Number(interval.value)
     const {width,height,widthSegments:w,heightSegments:h}=mesh.geometry.parameters
     const pos=mesh.geometry.attributes.position.array
     const dy=mesh.scale.y,cell=width/w
@@ -62,6 +66,11 @@ export function contourLabels(camera){
     const occupied=Array.from(document.querySelectorAll('header,footer,nav,#places,#tags span:not([hidden])'),e=>e.getBoundingClientRect())
     const used=[]
     camera.getWorldDirection(toward).negate()
+    // With an upright orthographic camera, screen X is independent of height.
+    // Clip each row before scanning edges, especially on zoomed-in detail tiles.
+    const m=view.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).elements
+    const clip=camera.isOrthographicCamera&&Math.abs(m[4])<1e-12
+    const dx=m[0]*cell
     const delta=cell*.7
     function heightAt(i,j){
       const a=Math.floor(i),b=Math.floor(j),s=i-a,t=j-b
@@ -70,7 +79,8 @@ export function contourLabels(camera){
       return z+(pos[k+3]-z)*s+(pos[k+r]-z)*t+Math.max(0,s+t-1)*(z-pos[k+3]-pos[k+r]+pos[k+r+3])
     }
     function hidden(x,z,y){
-      for(let d=delta;d<2*dy/Math.max(.01,toward.y);d+=delta){
+      const limit=2*dy/Math.max(.01,toward.y)
+      for(let d=delta;d<limit;d+=delta){
         const i=x+d*toward.x/cell,j=z+d*toward.z/cell
         if(i<0||j<0||i>=w||j>=h)return false
         if(heightAt(i,j)*dy>y+d*toward.y+.00008)return true
@@ -80,36 +90,49 @@ export function contourLabels(camera){
     const max=Math.min(22,Math.max(4,Math.round(W*H/60000)))
     const candidates=[]
     for(let row=0;row<h;row+=stride){
-      for(let col=0;col<w;col++){
+      let start=0,end=w
+      if(clip){
+        const left=m[12]-m[0]*width/2+m[8]*(row*cell-height/2)
+        const right=left+dx*w
+        if(Math.min(left,right)>1||Math.max(left,right)<-1)continue
+        if(Math.abs(dx)>1e-12){
+          const a=(-1-left)/dx,b=(1-left)/dx
+          start=Math.max(0,Math.floor(Math.min(a,b)))
+          end=Math.min(w,Math.ceil(Math.max(a,b)))
+        }
+      }
+      for(let col=start;col<end;col++){
         const k=3*(row*(w+1)+col)+1
         const a=pos[k]*1000,b=pos[k+3]*1000
         if(a===b)continue
         const band=Math.floor(Math.min(a,b)/step)+1
         const z=band*step
         if(z>Math.max(a,b)||z<=0)continue
+        const spacing=pixels*cell*step/Math.max(1,Math.abs(a-b))
+        if(spacing<3)continue
         const x=col+(z-a)/(b-a)
         const y=z*dy/1000
         point.set(x*cell-width/2,y,row*cell-height/2).project(camera)
         const u=(1+point.x)*W/2,v=(1-point.y)*H/2
         if(u<42||u>W-42||v<27||v>H-40)continue
-        const spacing=pixels*cell*step/Math.max(1,Math.abs(a-b))
-        if(spacing<3)continue
         const score=Math.min(40,spacing)+(band%5===0?12:0)-Math.hypot(u-W/2,v-H/2)/35
         candidates.push({u,v,x,y,row,z,score})
         col+=Math.max(0,Math.floor(stride*.4))
       }
     }
     candidates.sort((a,b)=>b.score-a.score)
+    layer.style.opacity=String(.5+.42*opacity)
     for(const {u,v,x,y,row,z} of candidates){
       if(used.length>=max)break
       if(occupied.some(r=>u>r.left-42&&u<r.right+42&&v>r.top-16&&v<r.bottom+16))continue
       if(used.some(q=>Math.hypot(u-q.u,(v-q.v)*1.45)<(q.z===z?310:130)))continue
       if(hidden(x,row,y))continue
-      const label=document.createElement('span')
-      label.textContent=z+' m'
+      const label=layer.children[used.length]||document.createElement('span')
+      if(label.textContent!==z+' m')label.textContent=z+' m'
       label.style.cssText='left:'+u+'px;top:'+v+'px'
-      layer.append(label)
+      if(!label.parentNode)layer.append(label)
       used.push({u,v,z})
     }
+    while(layer.childElementCount>used.length)layer.lastElementChild.remove()
   }
 }

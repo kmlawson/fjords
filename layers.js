@@ -1,3 +1,4 @@
+import {morePlaces} from './atlas/points.js'
 import * as T from './vendor/three.module.min.js'
 import {origin} from './landscape.js?v=20'
 
@@ -12,10 +13,11 @@ export const places={
   Songesand:[17319,10934], Kjeragbolten:[32881,9702], Øygardsstølen:[36394,8501],
   Hatten:[5711,16932], Jenafjell:[39034,5772], Bratteli:[13861,10892],
   Håheller:[28372,8765], Oanes:[2442,22797], Høllesli:[3955,19449],
-  Fossmork:[12728,15359], Kallali:[21359,12104],mountain:[32096,11126],Tau:[-5437,4665],Stavanger:[-16812,14698]
+  Fossmork:[12728,15359], Kallali:[21359,12104],mountain:[32096,11126],Tau:[-5437,4665],Stavanger:[-16812,14698],...morePlaces
 }
 // View from the water or valley entrance. X east, Z south, span in km.
 const angles={
+  Månafossen:[-1,1.07,-1.07,.26,0,.047],
   Tau:[1,.84,0,8],Stavanger:[1,.84,0,8],
   Lysefjord:[-1,.52,.19,14],
   Preikestolen:[.14, .53,1,3.1],Kjerag:[-.23,.55,-1,2.85,.15,-.12],mountain:[-.2,.62,-1,4.4,-.75,-.18],Lysebotn:[-1,.61,.28,2.3],
@@ -28,17 +30,23 @@ const angles={
   Håheller:[.35,.56,1,2.8],Oanes:[-.3,.6,1,2.4],Høllesli:[.8,.55,1,2.8],
   Fossmork:[-.65,.65,-1,3],Kallali:[.15,.68,-1,3]
 }
+// Use the visible ground span so town details arrive at comparable scales on phones.
+const detailNames=new Set(['Lyse kapell','Tjodan kraftverk','Lysebotn II','Gamle Flørli kraftstasjon',
+  'Kjerag nødbu','Songesand skule','Jørpeland kirke','Forsand kyrkje','Dirdal kyrkje','Dirdalstraen',
+  'Byrkjedalstunet','Preikestolen fjellstue','Landa','Bakken gard','Lysefjordbrua','Levik','Flørlistølen'])
 export function labels(camera,minZoom,focus){
   const layer=document.querySelector('#tags')
   const tags=Object.entries(places).map(([name,coords])=>{
     const el=document.createElement('span')
     el.textContent=name
     if(name==='Lysefjord')el.className='fjord'
+    const tier=detailNames.has(name)?3:Object.hasOwn(morePlaces,name)?2:1
+    el.dataset.tier=tier
     el.dataset.place=name
     el.tabIndex=0
     el.setAttribute('role','button')
     const point=new T.Vector3()
-    el.onclick=()=>focus(point,angles[name],name)
+    el.onclick=()=>focus(point,angles[name]||[.1,.8,1,1.6],name)
     el.onkeydown=e=>{
       if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}
     }
@@ -47,8 +55,9 @@ export function labels(camera,minZoom,focus){
       el.textContent+=' · '+(-coords[0]/1000).toFixed(1)+' km'
     }
     layer.append(el)
-    return {el,coords,point,name}
-  })
+    return {el,coords,point,name,tier}
+  }).sort((a,b)=>priority(a)-priority(b))
+  function priority(tag){return /kyrkje|kirke|kapell/.test(tag.name)?1.5:tag.tier}
   return (mesh,visible)=>{
     layer.hidden=!visible
     if(!visible)return
@@ -59,8 +68,10 @@ export function labels(camera,minZoom,focus){
     const point=new T.Vector3()
     const small=innerWidth<600
     camera.updateMatrixWorld()
-    for(const [i,{el,coords,point:anchor,name}] of tags.entries()){
+    const span=(camera.right-camera.left)/camera.zoom
+    for(const [i,{el,coords,point:anchor,name,tier}] of tags.entries()){
       el.hidden=true
+      if(tier===2&&span>(small?6:9)||tier===3&&span>(small?3.8:4.4))continue
       if(name==='Lysefjord'&&(mesh.userData.coords||camera.zoom>minZoom+1e-6))continue
       if(mesh.userData.coords&&camera.zoom>400)continue
       if(name==='Kjerag')el.textContent=camera.zoom>12?'Nesatindane':'Kjerag'
@@ -90,7 +101,7 @@ export function labels(camera,minZoom,focus){
       if(px<0||px>innerWidth||py<35||py>innerHeight)continue
       const left=beyond?Math.max(radius,Math.min(innerWidth-radius,px)):px
       if(left<radius||left>innerWidth-radius)continue
-      for(const rise of small?[24,57,90,123,156]:[35,72,109]){
+      for(const rise of tier===3?[10,23]:tier===2?[17,31]:small?[24,57,90,123,156]:[35,72,109]){
         const r={left:left-radius,right:left+radius,top:py-rise-26,bottom:py-rise+4}
         // Reserve the leader and its anchor in both collision directions.
         const stem={left:px-6,right:px+6,top:py-rise,bottom:py+6}
@@ -102,5 +113,6 @@ export function labels(camera,minZoom,focus){
         break
       }
     }
+    return occupied
   }
 }

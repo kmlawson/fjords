@@ -13,9 +13,9 @@ const photos=[
 // Only load a photo when its article is opened. Keep the originals private.
 const galleries={
   Preikestolen:[
-    [51,'Looking down Lysefjorden from the plateau','Utsikt fra platået innover Lysefjorden'],
-    [34,'Revsvatnet from the trail','Revsvatnet sett fra stien'],
-    [59,'The rocky path in low cloud','Steinstien i lavt skydekke']
+    ['pulpit3','The approach to the cliff','På vei ut mot stupet'],
+    ['pulpit0','The cliff above Lysefjorden','Preikestolen over Lysefjorden'],
+    ['pulpit5','The view along the fjord','Utsikten innover fjorden']
   ],
   Lysefjord:[
     [76,'Lysefjorden from the water','Lysefjorden fra båten'],
@@ -26,6 +26,27 @@ const galleries={
     [92,'Among the boulders in Røssdalen','Mellom steinblokkene i Røssdalen'],
     [88,'Below the valley walls','Under fjellsidene']
   ]
+}
+const credits=[
+  ['Stefan Krause, Germany','Preikestolen_Norge','by-sa/3.0'],
+  ['Svein-Magne Tunli','Preikestolen_-_Pulpit_Rock','by-sa/3.0'],
+  ['Maarten Heerlien','Preikestolen_6_(52606699320)','by/2.0']
+]
+function creditPhotos(article){
+  const box=element('div',article,nb()?'Bilder i redusert størrelse · ':'Photos resized · ')
+  box.className='photoCredits'
+  for(const [i,[author,file,license]] of credits.entries()){
+    if(i)box.append(' · ')
+    const source=element('a',box,author)
+    source.href='https://commons.wikimedia.org/wiki/File:'+file+'.jpg'
+    box.append(' ')
+    const terms=element('a',box,'CC '+license.toUpperCase().replace('/',' '))
+    terms.href='https://creativecommons.org/licenses/'+license+'/'
+    for(const link of [source,terms]){
+      link.target='_blank'
+      link.rel='noopener'
+    }
+  }
 }
 let selected,places
 function title(){
@@ -74,7 +95,7 @@ async function readPlace(){
   const article=element('article',card)
   const status=element('p',article,nb()?'Laster…':'Loading…')
   try{
-    places??=fetch('./places.json?v=2').then(r=>{
+    places??=fetch('./places.json?v=3').then(r=>{
       if(!r.ok)throw Error(r.status)
       return r.json()
     }).catch(e=>{places=null;throw e})
@@ -89,6 +110,7 @@ async function readPlace(){
         const figure=element('figure',article)
         figure.className='gallery'+gallery.length
         for(const [id,en,no] of gallery)picture(id,nb()?no:en,figure)
+        if(selected==='Preikestolen')creditPhotos(article)
       }
     }
     element('h3',article,nb()?'Kilder og videre lesning':'Sources and further reading')

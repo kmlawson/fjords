@@ -1,4 +1,4 @@
-import {pavement} from './pavement.js?v=7'
+import {pavement} from './pavement.js?v=9'
 import * as T from './vendor/three.module.min.js'
 import {origin} from './landscape.js?v=20'
 
@@ -40,16 +40,20 @@ function drape(mesh,lines,hiking){
       if(fine){split(2*x,2*dx);split(2*y,2*dy);split(2*(x+y),2*(dx+dy))}
       else {split(x,dx);split(y,dy);split(x+y,dx+dy)}
       cuts.sort((a,b)=>a-b)
+      const length=cell*Math.hypot(dx,dy)
+      const fromPortal=portals.has(points[k-2]+50000*points[k-1])
+      const toPortal=portals.has(points[k]+50000*points[k+1])
+      let previous,last
       for(let j=1;j<cuts.length;j++){
         const t=cuts[j-1],u=cuts[j],mid=(t+u)/2
         if(u-t<1e-7||x+dx*mid<0||x+dx*mid>w||y+dy*mid<0||y+dy*mid>h)continue
-        starts.push(...vertex(x+dx*t,y+dy*t))
-        ends.push(...vertex(x+dx*u,y+dy*u))
+        starts.push(...(last===t?previous:vertex(x+dx*t,y+dy*t)))
+        previous=vertex(x+dx*u,y+dy*u)
+        last=u
+        ends.push(...previous)
         feature.push(record.sourceIndex??id)
         surfaces.push(finish)
-        const length=cell*Math.hypot(dx,dy)
-        caps.push(portals.has(points[k-2]+50000*points[k-1])?t*length:100,
-                  portals.has(points[k]+50000*points[k+1])?(1-u)*length:100)
+        caps.push(fromPortal?t*length:100,toPortal?(1-u)*length:100)
         styles.push(color.r,color.g,color.b,stroke)
       }
     }
@@ -62,6 +66,81 @@ function drape(mesh,lines,hiking){
   geo.userData.feature=new Uint32Array(feature)
   geo.instanceCount=starts.length/3
   return geo
+}
+
+// Keep source order for blending and retain the complete geometry for picking.
+// A block covers consecutive segments, usually a short stretch of one route.
+function visibleSegments(source){
+  const block=64,n=source.instanceCount
+  if(n<2048)return ()=>source
+  const boxes=[],point=new T.Vector3()
+  const {startPoint,endPoint}=source.attributes
+  for(let i=0;i<n;i+=block){
+    const box=new T.Box3()
+    for(let j=i;j<Math.min(n,i+block);j++){
+      box.expandByPoint(point.fromBufferAttribute(startPoint,j))
+      box.expandByPoint(point.fromBufferAttribute(endPoint,j))
+    }
+    boxes.push(box)
+  }
+  const clip=new T.Matrix4(),previous=new T.Matrix4(),frustum=new T.Frustum()
+  const visible=new Uint8Array(boxes.length)
+  const subset=new T.InstancedBufferGeometry()
+  subset.setIndex(source.index)
+  subset.setAttribute('position',source.attributes.position)
+  source.addEventListener('dispose',()=>subset.dispose())
+  const inputs=Object.entries(source.attributes).filter(([,a])=>a.isInstancedBufferAttribute)
+  subset.instanceCount=0
+  let count=-1
+  return (camera,scale,viewport)=>{
+    clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
+    clip.scale(point.set(1,scale,1))
+    // Allow for round caps, casing and the screen-space depth bias.
+    for(let i=0;i<16;i+=4){
+      clip.elements[i]/=1+10/viewport.x
+      clip.elements[i+1]/=1+10/viewport.y
+      clip.elements[i+2]/=1.001
+    }
+    if(count>=0&&previous.equals(clip))return count>n*.6?source:subset
+    previous.copy(clip)
+    frustum.setFromProjectionMatrix(clip)
+    let changed=count<0
+    for(let i=0;i<boxes.length;i++){
+      const hit=+frustum.intersectsBox(boxes[i])
+      if(hit!==visible[i]){visible[i]=hit;changed=true}
+    }
+    if(!changed)return count>n*.6?source:subset
+    // Merge adjacent visible blocks before copying attribute ranges.
+    const ranges=[]
+    count=0
+    for(let i=0;i<visible.length;){
+      if(!visible[i]){i++;continue}
+      const start=i*block
+      while(visible[i])i++
+      const end=Math.min(i*block,n)
+      ranges.push([start,end])
+      count+=end-start
+    }
+    if(count>n*.6)return source
+    subset.instanceCount=count
+    for(const [name,input] of inputs){
+      const size=input.itemSize
+      if(!subset.attributes[name]){
+        const output=new T.InstancedBufferAttribute(new Float32Array(Math.ceil(n*.6)*size),size)
+        subset.setAttribute(name,output.setUsage(T.DynamicDrawUsage))
+      }
+      const output=subset.attributes[name]
+      let offset=0
+      for(const [start,end] of ranges){
+        output.array.set(input.array.subarray(start*size,end*size),offset)
+        offset+=(end-start)*size
+      }
+      output.clearUpdateRanges()
+      if(offset)output.addUpdateRange(0,offset)
+      output.needsUpdate=true
+    }
+    return subset
+  }
 }
 
 // Mark 4 m cells near mapped roads for the instanced tree pass.
@@ -185,8 +264,9 @@ export function roads(scene,draw,grain,enhanced,camera,controls){
     const edge=hiking?null:lineLayer(false,grain,enhanced,true)
     if(edge)scene.add(edge)
     if(edge)for(const item of [line,edge])item.material.uniforms.roadRegion=paint.uniforms.roadRegion
-    scene.add(line)
-    const state={line,edge,toggle,hiking,cache:new WeakMap()}
+    const display=line.clone()
+    scene.add(display)
+    const state={line,display,edge,toggle,hiking,cache:new WeakMap()}
     toggle.onchange=async()=>{
       if(toggle.checked&&(hiking||state.near)&&!state.data&&!state.pending){
         state.pending=true
@@ -211,8 +291,23 @@ export function roads(scene,draw,grain,enhanced,camera,controls){
     if(hiking&&toggle.checked)queueMicrotask(toggle.onchange)
     return state
   })
+  const before=scene.onBeforeRender
+  scene.onBeforeRender=function(renderer,scene,camera,...args){
+    before.call(this,renderer,scene,camera,...args)
+    for(const {line,display,edge} of layers){
+      if(camera.isPerspectiveCamera){display.visible=false;if(edge)edge.visible=false;continue}
+      display.visible=line.visible
+      if(!line.visible)continue
+      const geometry=line.geometry.userData.select(camera,line.scale.y,line.material.uniforms.viewport.value)
+      display.scale.y=line.scale.y
+      display.geometry=geometry
+      display.visible=geometry.instanceCount>0
+      if(edge)edge.geometry=geometry
+    }
+  }
   const fineTrails=new WeakMap()
   const modeled=new WeakMap()
+  let deckLines
   return {paint,layers,get lines(){return layers[0].toggle.checked?layers[0].data:null},uniforms:paint.uniforms,get cleared(){return layers[0].toggle.checked?layers[0].cleared:null},update(mesh,bridge,near){
     const road=layers[0]
     if(near&&!road.near&&road.toggle.checked&&!road.data&&!road.pending)queueMicrotask(road.toggle.onchange)
@@ -226,16 +321,17 @@ export function roads(scene,draw,grain,enhanced,camera,controls){
       const useDeck=!hiking&&(bridge||mesh.userData.corner&&enhanced.value)
       const active=useDeck?modeled:hiking&&mesh.userData.fine?fineTrails:cache
       if(!active.has(mesh)){
-        const lines=useDeck?data.flatMap((record,id)=>{
+        const lines=useDeck?(deckLines??=data.flatMap((record,id)=>{
           record.sourceIndex=id
           const p=record[3]
           // Replace the bridge and junction only up to the two merge points.
           if(p[0]===3721&&p[1]===20635)return [Object.assign([...record.slice(0,3),p.slice(-6),record[4]],{sourceIndex:id})]
           if(p.some((x,i)=>i%2===0&&((x===3799&&p[i+1]===20637)||(x===3772&&p[i+1]===20601))))return []
           return [record]
-        }):data
+        })):data
         if(useDeck)paint.prepare(lines)
         const geometry=drape(mesh,lines,hiking)
+        geometry.userData.select=visibleSegments(geometry)
         active.set(mesh,geometry)
         mesh.geometry.addEventListener('dispose',()=>geometry.dispose())
       }

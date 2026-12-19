@@ -641,7 +641,7 @@ function wildlife(region,height){
 // Chain Kartverket trail records from the car parks to the viewpoints.
 function walkers(patch,groupRoot,lines,preik,camera){
   const ids=preik?[454,342,456,453,372,371,369,370,384,383,368,366,365,379,382,364,363,361,362,360,359,358,381,356,355,354,353,352,351,349,350,348,347,380,346,345]:
-    [178,177,176,179,175,155,171,165,127]
+    [178,177,176,179,175,155,171,166,181]
   const route=[],distance=[]
   let length=0
   const [west,north]=patch.userData.corner
@@ -693,7 +693,7 @@ function walkers(patch,groupRoot,lines,preik,camera){
 
 export function summits(scene,land,camera,time,refresh,shore,trails){
   const region=group(scene,-22.5,0,-19),height=sampler(land)
-  let rocks,requested=false
+  let rocks,requested=false,mana,loadingMana=false
   const valley=new V()
   const machines=tractors.map(([x,z,angle],i)=>{
     const tractor=group(region,x,height(x,z)+.07,z)
@@ -735,7 +735,7 @@ export function summits(scene,land,camera,time,refresh,shore,trails){
     probe.set(x/1000-22.5,height(x,z)*land.scale.y/1000,z/1000-19).project(camera)
     return Math.abs(probe.x)<1+2*margin/span&&Math.abs(probe.y)<1+2*margin/span*camera.right/camera.top
   }
-  return (patch,on)=>{
+  return (patch,on,firstPerson=false)=>{
     const span=2000*camera.right/camera.zoom
     for(const machine of machines)machine.visible=span<1400
     let visible=false
@@ -750,6 +750,13 @@ export function summits(scene,land,camera,time,refresh,shore,trails){
     if(rocks)rocks.visible=visible
     region.visible=on&&!patch&&span<4800
     if(region.visible){
+      const gorge=nearby(20135,28847,270,span)
+      if(gorge&&!loadingMana){
+        loadingMana=true
+        import('./atlas/mana.js').then(m=>m.mana(land,region,height,time,refresh))
+          .then(fall=>{mana=fall;refresh()}).catch(console.warn)
+      }
+      if(mana)mana.visible=gorge
       if(span<440)animals??=wildlife(region,height)
       animals?.(nearby,span,time.value)
       for(const site of sites){
@@ -782,7 +789,7 @@ export function summits(scene,land,camera,time,refresh,shore,trails){
       walking=null
     }
     if(walking){
-      walking.g.visible=on&&patch===walking.patch
+      walking.g.visible=on&&!firstPerson&&patch===walking.patch
       if(walking.g.visible){
         walking.g.scale.set(.001,.001*patch.scale.y,.001)
         walking.update(time.value,span)
@@ -792,7 +799,7 @@ export function summits(scene,land,camera,time,refresh,shore,trails){
     if(!on||!patch)return
     const name=patch.userData.coords[0]<59?'preik':'kjerag'
     const wide=patch.userData.corner,preik=name==='preik'
-    if(wide&&trails.data&&walking?.patch!==patch){
+    if(!firstPerson&&wide&&trails.data&&walking?.patch!==patch){
       const g=group(scene)
       g.scale.set(.001,.001*patch.scale.y,.001)
       walking={patch,g,update:walkers(patch,g,trails.data,preik,camera)}

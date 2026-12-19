@@ -1,0 +1,11 @@
+import {sites as m1} from './m1.js'
+import {sites as m10} from './m10.js'
+import {sites as m2} from './m2.js'
+import {sites as m3} from './m3.js'
+import {sites as m4} from './m4.js'
+import {sites as m5} from './m5.js'
+import {sites as m6} from './m6.js'
+import {sites as m7} from './m7.js'
+import {sites as m8} from './m8.js'
+import {sites as m9} from './m9.js'
+export const sites=[...m1, ...m10, ...m2, ...m3, ...m4, ...m5, ...m6, ...m7, ...m8, ...m9]

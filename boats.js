@@ -14,11 +14,22 @@ function vessel(index,time){
   const craft=new T.Group()
   const ferry=index===1,sail=index===2
   const white=0xfff6df,teal=0x183a47
-  function part(geo,color,x,y,z){
-    const mesh=new T.Mesh(geo,new T.MeshBasicMaterial({color,side:T.DoubleSide}))
-    mesh.position.set(x,y,z)
-    craft.add(mesh)
-    return mesh
+  // All rigid parts share a single draw call. Keep the wake independent.
+  const positions=[],colors=[],indices=[]
+  const point=new T.Vector3(),tint=new T.Color()
+  function part(geo,color,x,y,z,height=1){
+    const offset=positions.length/3,vertices=geo.attributes.position
+    tint.setHex(color)
+    for(let i=0;i<vertices.count;i++){
+      point.fromBufferAttribute(vertices,i)
+      positions.push(point.x+x,point.y*height+y,point.z+z)
+      colors.push(tint.r,tint.g,tint.b)
+    }
+    if(geo.index){
+      for(const i of geo.index.array)indices.push(offset+i)
+    }else{
+      for(let i=0;i<vertices.count;i++)indices.push(offset+i)
+    }
   }
   const box=(x,y,z,w,h,d,c)=>part(new T.BoxGeometry(w,h,d),c,x,y,z)
   // Bow points along local +X. Dimensions in metres.
@@ -32,7 +43,7 @@ function vessel(index,time){
   const hull=new T.ExtrudeGeometry(shape,{depth:1,bevelEnabled:false,curveSegments:4})
   hull.rotateX(-Math.PI/2)
   part(hull,index===3?0x943c28:teal,0,0,0)
-  part(hull,white,0,.52,0).scale.set(1,.72,1)
+  part(hull,white,0,.52,0,.72)
   box(-.6,1.65,0,5,.85,2.8,white)
   box(-.6,2.25,0,4.7,.65,2.66,teal)
   box(-.6,2.67,0,5.16,.22,2.98,white)
@@ -46,6 +57,24 @@ function vessel(index,time){
     box(-1,4.1,0,1,.25,.21,white)
     box(-3.7,1.56,0,1.3,.6,2,index?0xdf683a:0x406684)
   }
+  const body=new T.BufferGeometry()
+  body.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+  body.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  body.setIndex(indices)
+  craft.add(new T.Mesh(body,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})))
+  const wake=makeWake(time)
+  if(ferry){
+    wake.scale.set(1.85,1,1.85)
+    wake.position.x=-100
+    wake.material.fragmentShader=wake.material.fragmentShader.replace('1.3+d','2.15+d')
+      .replace('exp(-side/','exp(-abs(side-2.15)/')
+  }
+  craft.add(wake)
+  craft.userData.size=ferry?2.1:sail?1.05:.9
+  return craft
+}
+
+function makeWake(time){
   const wake=new T.Mesh(new T.PlaneGeometry(88,50).rotateX(-Math.PI/2),new T.ShaderMaterial({
     transparent:true,depthWrite:false,uniforms:{time},
     vertexShader:`varying vec2 v;
@@ -60,15 +89,7 @@ function vessel(index,time){
       }`
   }))
   wake.position.set(-47,.08,0)
-  if(ferry){
-    wake.scale.set(1.85,1,1.85)
-    wake.position.x=-100
-    wake.material.fragmentShader=wake.material.fragmentShader.replace('1.3+d','2.15+d')
-      .replace('exp(-side/','exp(-abs(side-2.15)/')
-  }
-  craft.add(wake)
-  craft.userData.size=ferry?2.1:sail?1.05:.9
-  return craft
+  return wake
 }
 
 async function loadFerry(craft,name){
@@ -96,8 +117,8 @@ async function loadFerry(craft,name){
 
 // Rigid inflatable with paired seats, flotation collars and twin outboards.
 function rib(time){
-  const boat=vessel(0,time),wake=boat.children.at(-1)
-  boat.clear()
+  const boat=new T.Group(),wake=makeWake(time)
+  boat.userData.size=.9
   const ball=new T.SphereGeometry(1,10,7),cube=new T.BoxGeometry()
   const parts=[]
   function add(x,y,z,w,h,d,c,round=false){
@@ -142,13 +163,17 @@ function rib(time){
   boat.add(wake)
   boat.scale.setScalar(.001)
   const length=ribRoute.getLength()
+  const p=new T.Vector3(),v=new T.Vector3()
   let distance=0,best=Infinity
   for(let i=0;i<800;i++){
-    const p=ribRoute.getPointAt(i/800),d=Math.hypot(p.x+15325,p.z+1490)
+    ribRoute.getPointAt(i/800,p)
+    const d=Math.hypot(p.x+15325,p.z+1490)
     if(d<best){best=d;distance=i*length/800}
   }
   return {boat,move(dt){
-    const u=distance/length,p=ribRoute.getPointAt(u),v=ribRoute.getTangentAt(u)
+    const u=distance/length
+    ribRoute.getPointAt(u,p)
+    ribRoute.getTangentAt(u,v)
     const pace=T.MathUtils.smoothstep(Math.hypot(p.x+15325,p.z+1490),36,320)
     boat.position.copy(p).multiplyScalar(.001)
     boat.position.z-=1
@@ -170,7 +195,7 @@ export function fleet(scene,camera,time,done){
     for(let j=1;j<vertices.length;j++)path.add(new T.LineCurve3(vertices[j-1],vertices[j]))
     const wake=boat.children.at(-1)
     wake.position.x=-108
-    return {path,wake,distance:i?13400:850,direction:1,speed:i?7.5:5.4}
+    return {path,total:path.getLength(),wake,distance:i?13400:850,direction:1,speed:i?7.5:5.4}
   })
   const tour=rib(time)
   group.add(tour.boat)
@@ -178,6 +203,7 @@ export function fleet(scene,camera,time,done){
   for(const [id,name] of [[1,'Rygerelektra'],[4,'Ryfylke'],[5,'Sveio']])
     loadFerry(group.children[id],name).catch(error=>console.warn('Ferry model unavailable',error)).finally(done)
   const cruiseLength=cruise.getLength()
+  const point=new T.Vector3(),tangent=new T.Vector3()
   let travelled=14875
   const angles=courses.map(c=>c[6])
   const update=(visible,dt)=>{
@@ -188,10 +214,10 @@ export function fleet(scene,camera,time,done){
     group.children.forEach((boat,i)=>{
       if(boat===tour.boat)return tour.move(dt)
       if(i===1){
-        const point=cruise.getPointAt(travelled/cruiseLength)
+        cruise.getPointAt(travelled/cruiseLength,point)
         const nearFalls=Math.hypot(point.x+10605,point.z+5220)
         const speed=3.2+6.1*T.MathUtils.smoothstep(nearFalls,250,1100)
-        const tangent=cruise.getTangentAt(travelled/cruiseLength)
+        cruise.getTangentAt(travelled/cruiseLength,tangent)
         boat.position.copy(point).multiplyScalar(.001)
         boat.position.z-=1
         boat.rotation.y=-Math.atan2(tangent.z,tangent.x)
@@ -201,16 +227,15 @@ export function fleet(scene,camera,time,done){
       }
       if(i>=courses.length){
         const trip=crossings[i-courses.length]
-        const {path,direction,wake}=trip
-        const total=path.getLength()
+        const {path,total,direction,wake}=trip
         const end=direction>0?total-85:150
         const remaining=Math.abs(end-trip.distance)
         trip.distance+=direction*Math.min(remaining,dt*trip.speed*Math.min(1,.14+remaining/90))
         if(remaining<.05)trip.direction=-direction
         const t=trip.distance/total
-        const tangent=path.getPoint(t+35/total).sub(path.getPoint(t-35/total))
+        path.getPoint(t+35/total,tangent).sub(path.getPoint(t-35/total,point))
         boat.rotation.y=-Math.atan2(tangent.z,tangent.x)
-        boat.position.copy(path.getPoint(t)).multiplyScalar(.001)
+        path.getPoint(t,boat.position).multiplyScalar(.001)
         wake.position.x=-108*direction
         wake.rotation.y=direction<0?Math.PI:0
         wake.visible=remaining>30

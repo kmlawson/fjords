@@ -1,0 +1,85 @@
+// Sample the same ground along the track as the walker, including between vertices.
+export function mount(ctx){
+  const {length,at,state,nb}=ctx
+  const samples=Array.from({length:1025},(_,i)=>at(length*i/1024).y)
+  const low=Math.min(...samples),span=Math.max(1,Math.max(...samples)-low)
+  const top=y=>Math.min(39,Math.max(5,39-34*(y-low)/span))
+  const line=samples.map((y,i)=>i+' '+top(y).toFixed(2)).join(' ')
+  const km=d=>(d/1000).toFixed(2).replace('.',nb?',':'.')
+  const title=nb?'Høydeprofil':'Elevation'
+  const hint=nb?'Dra eller trykk for å flytte deg langs stien':'Drag or tap to move along the trail'
+  const panel=document.createElement('div')
+  panel.className='walkProfile'
+  panel.innerHTML=`
+    <style>
+      .walkProfile{position:absolute;bottom:82px;left:50%;transform:translateX(-50%);width:min(490px,94vw);pointer-events:auto;background:#fffef7f5;color:#193e39;box-shadow:0 3px 15px #132a2840;border-radius:16px;overflow:hidden;user-select:none}
+      .walkProfile button{display:flex;width:100%;justify-content:space-between;gap:8px;min-height:36px;padding:0 14px;border:0;border-radius:16px;background:transparent;font:600 12px system-ui;font-variant-numeric:tabular-nums}
+      .walkProfile button:hover{background:#193e3910}
+      .walkProfile :focus-visible{outline:2px solid #24594d;outline-offset:-3px}
+      .walkProfile span{margin-left:auto}
+      .walkProfile [aria-expanded=true] svg{transform:rotate(180deg)}
+      .walkProfile:has([aria-expanded=false]){width:max-content;max-width:94vw}
+      .walkProfile [role=slider]{height:44px;position:relative;margin:0 14px 2px;touch-action:none;cursor:ew-resize}
+      .walkProfile [role=slider] svg{display:block;width:100%;height:100%}
+      .walkProfile i{position:absolute;height:40px;width:2px;background:#193e39aa;top:2px;transform:translateX(-50%)}
+      .walkProfile i:after{content:"";position:absolute;top:var(--alt);left:50%;transform:translate(-50%,-50%);width:8px;height:8px;border:2px solid #193e39;background:#ffcb55;border-radius:50%}
+    </style>
+    <button type="button">${title}<span></span>
+      <svg width="12" height="8" aria-hidden="true"><path d="M1 7L6 2L11 7" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+    </button>
+    <div role="slider" tabindex="0" title="${hint}" aria-label="${nb?'Avstand fra start':'Distance from start'}" aria-valuemin="0" aria-valuemax="${Math.round(length)}">
+      <svg viewBox="0 0 1024 44" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 44 L${line} L1024 44 Z" fill="#bfd7c4"/>
+        <path d="M${line}" fill="none" stroke="#24594d" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <i></i>
+    </div>`
+  const toggle=panel.querySelector('button'),label=panel.querySelector('span')
+  const chart=panel.querySelector('[role=slider]'),marker=panel.querySelector('i')
+  function expand(open){
+    toggle.setAttribute('aria-expanded',String(open))
+    chart.hidden=!open
+  }
+  expand(innerHeight>460)
+  toggle.onclick=()=>expand(chart.hidden)
+  let previous
+  function update(){
+    const d=state.d
+    if(previous===d)return
+    const altitude=at(d).y
+    marker.style.left=100*d/length+'%'
+    marker.style.setProperty('--alt',top(altitude)-2+'px')
+    const value=km(d)+' / '+km(length)+' km · '+Math.round(altitude)+(nb?' moh.':' m')
+    if(label.textContent!==value)label.textContent=value
+    if(Math.round(previous)!==Math.round(d))chart.setAttribute('aria-valuenow',Math.round(d))
+    previous=d
+    chart.setAttribute('aria-valuetext',value)
+  }
+  function seek(d){
+    state.playing=false
+    ctx.seek(d)
+    update()
+  }
+  function scrub(e){
+    const {left,width}=chart.getBoundingClientRect()
+    seek(length*(e.clientX-left)/width)
+  }
+  chart.onpointerdown=e=>{
+    if(!e.isPrimary||e.button!==0)return
+    chart.setPointerCapture(e.pointerId)
+    scrub(e)
+  }
+  chart.onpointermove=e=>{
+    if(chart.hasPointerCapture(e.pointerId))scrub(e)
+  }
+  chart.onkeydown=e=>{
+    const d=state.d
+    const positions={Home:0,End:length,ArrowLeft:d-10,ArrowRight:d+10,ArrowUp:d+10,ArrowDown:d-10,PageUp:d+100,PageDown:d-100}
+    if(!Object.hasOwn(positions,e.key))return
+    e.preventDefault()
+    seek(positions[e.key])
+  }
+  ctx.root.append(panel)
+  update()
+  return {update,dispose(){panel.remove()}}
+}
