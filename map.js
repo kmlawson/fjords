@@ -411,7 +411,7 @@ async function start(){
     if(!interacting&&controls.enabled){
       if(width<20||patch)upgradeTextures()
       if(near&&enhancedOn&&buildingToggle.checked)once('buildings',async()=>{
-        const module=await import('./buildings.js?v=80')
+        const module=await import('./buildings.js?v=91')
         drawBuildings=module.buildings(scene,draw,roadLayer.paint)
       })
       if(enhancedOn&&(patch||width<4.8))once('scenes',async()=>{
@@ -705,7 +705,7 @@ async function start(){
     walk.disabled=true
     walk.textContent=document.documentElement.lang==='nb'?'Laster tur…':'Loading walk…'
     try{
-      const [module,lines]=await Promise.all([import('./walk/journey.js?v=88'),roadLayer.layers[1].data||fetch('./trails.json?v=3').then(r=>r.json())])
+      const [module,lines]=await Promise.all([import('./walk/journey.js?v=91'),roadLayer.layers[1].data||fetch('./trails.json?v=3').then(r=>r.json())])
       if(mesh!==patch)return
       document.body.classList.add('walking')
       following=null

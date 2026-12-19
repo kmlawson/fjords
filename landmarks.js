@@ -1,3 +1,4 @@
+import {shadedBuilding} from './building-light.js'
 import {turfHouse} from './turf-house.js?v=4'
 import {basecamp} from './basecamp.js?v=3'
 import lookout from './lookout.js'
@@ -5,7 +6,8 @@ import * as T from './vendor/three.module.min.js'
 
 // One draw call. Work in the footprint's local metre frame until emitting vertices.
 export function landmarks(data,catalogue,sample,width,height,west,north,hidden){
-  const positions=[],colors=[],color=new T.Color()
+  const glazing=new Set(['344551','50616a','47606a','314950','273b43','25373a','354f54','55757c','446166'])
+  const rooms=[],positions=[],colors=[],color=new T.Color()
   for(const [index,[id,[kind,wall,roof,h,rise,levels],ring]] of Object.entries(catalogue)){
     if(hidden?.has(+index))continue
     const [east,south,length,depth,angle]=data[index]
@@ -17,8 +19,14 @@ export function landmarks(data,catalogue,sample,width,height,west,north,hidden){
     const radius=Math.max(...ring.map(p=>Math.abs(p[1])))
     const top=z=>h+rise*(1-Math.abs(z)/radius)
     function face(tint,light,...points){
+      const pane=points.length===4&&glazing.has(tint)
+      const seed=pane?Math.abs(Math.sin(id+points[0][0]*13+points[0][1]*17+points[0][2]*7)*43758.5453)%1:0
       color.set('#'+tint).multiplyScalar(light)
       for(let j=2;j<points.length;j++)for(const [x,y,z] of [points[0],points[j-1],points[j]]){
+        if(pane){
+          const k=points.findIndex(p=>p[0]===x&&p[1]===y&&p[2]===z)
+          rooms.push(k===1||k===2?1:0,k>=2?1:0,seed)
+        }else rooms.push(0,0,0)
         positions.push(X(x,z)-width/2,(base+y)/1000,Z(x,z)-height/2)
         colors.push(color.r,color.g,color.b)
       }
@@ -352,5 +360,6 @@ export function landmarks(data,catalogue,sample,width,height,west,north,hidden){
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(positions,3))
   geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
-  return new T.Mesh(geo,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true}))
+  geo.setAttribute('room',new T.Float32BufferAttribute(rooms,3))
+  return new T.Mesh(geo,shadedBuilding(new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true}),'landmark'))
 }

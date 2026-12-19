@@ -95,10 +95,10 @@ export function mount(ctx){
     @media(max-width:600px){.throw-rock:not([hidden]){bottom:165px}}
     @media(orientation:portrait) and (max-width:600px){
       #journey .weather-actions{top:76px}
-      #journey .walk-quality{top:124px}
+      #journey .walk-tools{top:124px}
     }
     @media(orientation:portrait) and (max-width:760px){
-      .troll-health:not([hidden]){top:174px}
+      .troll-health:not([hidden]){top:220px}
       .aiming .walkStories{display:none}
     }
     @media(pointer:coarse) and (orientation:portrait){

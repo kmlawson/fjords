@@ -107,9 +107,14 @@ export function mount(ctx){
     <p style="max-width:38ch">${tr('Long climbs slow your pace. Stop to catch your breath. The speed menu also speeds up the clock and recovery.','Lange stigninger senker farten. Stopp for å hente deg inn. Fartsmenyen øker også tempoet på klokka og restitusjonen.')}</p>
     <dl style="display:grid;grid-template-columns:auto 1fr;gap:10px 18px">${shortcuts.map(([key,label])=>
       `<dt><b>${key}</b></dt><dd style="margin:0">${label}</dd>`).join('')}</dl>
-    <p style="max-width:38ch;font-size:12px">${tr('Breathing','Pust')} · <a target="_blank" rel="noopener" href="https://freesound.org/people/Speedenza/sounds/434947/">Out of breath breathing - 88 (binaural)</a> · Speedenza · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></p>
     <form method="dialog"><button>${tr('Close','Lukk')}</button></form>`
   ctx.root.append(help)
+  ctx.openWalkHelp=()=>{
+    if(state.caught||document.querySelector('dialog[open]'))return
+    clear()
+    unlock()
+    help.showModal()
+  }
   function mouse(e){
     if(help.open)return
     if(locked())look(e.movementX*.0026,-e.movementY*.0026)
@@ -130,11 +135,7 @@ export function mount(ctx){
         e.stopImmediatePropagation()
         if(e.repeat)return
         if(help.open)help.close()
-        else{
-          clear()
-          unlock()
-          help.showModal()
-        }
+        else ctx.openWalkHelp()
       }
       return
     }

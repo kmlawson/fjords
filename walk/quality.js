@@ -1,8 +1,19 @@
 import * as T from '../vendor/three.module.min.js'
 
+const key='fjords.walk.quality'
 // Register during mount. Apply once after every model and material hook exists,
 // then only when the user changes tiers, never in the frame loop.
+
 export function modelQuality(ctx){
+  // Preferences mount before the live quality control.
+  const menu=ctx.qualityMenu=document.createElement('select')
+  const labels=ctx.nb?['Lav','Middels','Høy','Ultrahøy']:['Low','Medium','High','Ultra High']
+  labels.forEach((label,i)=>menu.add(new Option(label,i)))
+  menu.value=navigator.userAgentData?.mobile||matchMedia('(pointer:coarse)').matches?'1':'3'
+  try{
+    const saved=localStorage.getItem(key)
+    if(saved&&/^[0-3]$/.test(saved))menu.value=saved
+  }catch{}
   const listeners=[]
   ctx.onQuality=fn=>{
     listeners.push(fn)
@@ -32,25 +43,43 @@ export function modelQuality(ctx){
   }
 }
 
-export function mount({root,renderer,state,nb,group,textures,applyQuality}){
-  const key='fjords.walk.quality'
+export function mount(ctx){
+  const {root,renderer,state,nb,group,textures,applyQuality,qualityMenu}=ctx
+  const tools=document.createElement('div')
+  tools.className='walk-tools'
+  const actions=document.createElement('div')
+  actions.className='walk-actions'
+  const help=document.createElement('button')
+  help.type='button'
+  help.className='walk-help'
+  help.textContent='?'
+  help.title=help.ariaLabel=nb?'Hjelp':'Help'
+  help.setAttribute('aria-keyshortcuts','?')
+  help.onclick=ctx.openWalkHelp
+  const language=document.createElement('button')
+  language.type='button'
+  language.className='walk-language'
+  language.title=language.ariaLabel=nb?'Switch to English':'Bytt til norsk'
+  language.textContent=nb?'EN':'NO'
+  language.onclick=ctx.changeLanguage
+  actions.append(help,language)
   const control=document.createElement('label')
   const title=nb?'Kvalitet':'Quality'
   control.innerHTML=`<style>
-  .walk-quality{position:absolute;right:14px;top:151px;pointer-events:auto;border-radius:18px;background:#fffef7f7;color:#193e39;box-shadow:0 4px 16px #102f3033;padding:0 10px;font:600 13px system-ui;display:flex;gap:5px;align-items:center}
+  .walk-tools{position:absolute;right:14px;top:151px;display:grid;justify-items:end;gap:7px}
+  .walk-actions{display:flex;gap:6px;pointer-events:auto}
+  .walk-actions button{cursor:pointer;min-width:40px;height:40px;border:0;background:#fffef7f7;color:#193e39;box-shadow:0 4px 16px #102f3033;font:650 16px system-ui}
+  .walk-actions .walk-language{background:#193e39;color:white;font-size:13px}
+  .walk-quality{pointer-events:auto;border-radius:18px;background:#fffef7f7;color:#193e39;box-shadow:0 4px 16px #102f3033;padding:0 10px;font:600 13px system-ui;display:flex;gap:5px;align-items:center}
   .walk-quality select{color:inherit;background:transparent;border:0;font:inherit;height:40px;cursor:pointer}
-  @media(max-width:600px),(max-height:460px){.walk-quality{top:114px}.walk-quality span{display:none}}
-  </style><span>${title}</span><select aria-label="${title}"></select>`
+  @media(max-width:600px),(max-height:460px){.walk-tools{top:114px}.walk-quality span{display:none}}
+  </style><span>${title}</span>`
   control.className='walk-quality'
-  root.append(control)
-  const menu=control.querySelector('select')
-  const labels=nb?['Lav','Middels','Høy','Ultrahøy']:['Low','Medium','High','Ultra High']
-  labels.forEach((label,i)=>menu.add(new Option(label,i)))
-  menu.value=matchMedia('(pointer:coarse)').matches?'1':'2'
-  try{
-    const saved=localStorage.getItem(key)
-    if(saved&&/^[0-3]$/.test(saved))menu.value=saved
-  }catch{}
+  tools.append(control,actions)
+  root.append(tools)
+  const menu=qualityMenu
+  menu.setAttribute('aria-label',title)
+  control.append(menu)
   const original=renderer.getPixelRatio()
   const actors=[]
   group.traverse(o=>{if(o.userData.walkPerson)actors.push(o)})
@@ -74,13 +103,16 @@ export function mount({root,renderer,state,nb,group,textures,applyQuality}){
     }
   }
   menu.onchange=()=>{
-    apply()
+    if(Number(menu.value)!==state.quality)apply()
     menu.blur()
     try{localStorage.setItem(key,menu.value)}catch{}
   }
   apply()
   window.addEventListener('resize',resize)
-  return {dispose(){
+  return {update(){
+    language.disabled=!!(state.fall||state.caught||state.web?.pull||state.airborne)
+    help.disabled=!!state.caught
+  },dispose(){
     window.removeEventListener('resize',resize)
     renderer.setPixelRatio(original)
   }}

@@ -10,12 +10,13 @@ export function mount(ctx){
   if(!photos.length)return
   const box=document.createElement('div')
   box.innerHTML=`<style>
-    .nearPhoto{position:absolute;pointer-events:auto;right:14px;top:46%;padding:8px 11px;display:flex;align-items:center;gap:7px;background:#fffef7eb;color:#193e39;box-shadow:0 3px 14px #162c3040;border-radius:24px;font:600 13px system-ui}
+    .nearPhoto{position:absolute;pointer-events:auto;right:14px;top:max(246px,46%);padding:8px 11px;display:flex;align-items:center;gap:7px;background:#fffef7eb;color:#193e39;box-shadow:0 3px 14px #162c3040;border-radius:24px;font:600 13px system-ui}
     .nearPhoto.left{right:auto;left:14px;top:max(46%,var(--story-bottom,0px))}
     .nearPhoto.left .bearing{order:-1}
     .nearPhoto .bearing{color:#bd4526}
+    @media(max-width:600px){.nearPhoto:not(.left){top:max(220px,46%)}}
     @media(orientation:landscape) and (max-height:460px){
-      .nearPhoto{top:68px;right:116px;min-height:40px}
+      .nearPhoto:not(.left){top:68px;right:116px;min-height:40px}
       .nearPhoto.left{top:max(116px,var(--story-bottom,0px))}
     }
     @media(orientation:landscape) and (max-height:365px){

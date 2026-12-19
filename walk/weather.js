@@ -1,4 +1,5 @@
-import {defaults} from './defaults.js?v=45'
+import {exterior} from '../building-light.js'
+import {defaults} from './defaults.js?v=89'
 import {stars} from './stars.js?v=23'
 import {precipitation} from './precipitation.js?v=86'
 import * as T from '../vendor/three.module.min.js'
@@ -113,14 +114,6 @@ export function mount(ctx){
     if(open){panel.scrollTop=0;ctx.clearInput();state.playing=false}
     else document.activeElement?.blur()
   }
-  const language=document.createElement('button')
-  language.type='button'
-  language.className='walk-language'
-  language.title=language.ariaLabel=nb?'Switch to English':'Bytt til norsk'
-  language.textContent=nb?'EN':'NO'
-  language.style.cssText='pointer-events:auto;cursor:pointer;background:#193e39;color:white;font:inherit;border:0;padding:6px 8px;min-width:40px'
-  language.onclick=ctx.changeLanguage
-  button.before(language)
   button.onclick=()=>toggle(panel.hidden)
   $('.close').onclick=()=>toggle(false)
   document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!ui.contains(e.target))toggle(false)},{capture:true,signal:events.signal})
@@ -294,6 +287,7 @@ export function mount(ctx){
     starlight(state.darkness*current.stars,instant)
     const tint=uniforms.walkTint.value.setRGB(.009+1.026*day+.43*gold,.017998+1.*day-.25*gold,.042+.962*day-.42*gold)
     sun.position.copy(uniforms.walkSun.value).multiplyScalar(9)
+    exterior.value.copy(tint).multiplyScalar(1-.18*cloud)
     sun.color.copy(tint)
     sun.intensity=2.5*day*(1-.84*cloud)
     hemi.color.copy(tint)
@@ -374,7 +368,6 @@ export function mount(ctx){
       for(const key in target)current[key]=T.MathUtils.lerp(from[key],target[key],t)
       paint(skyTime)
     }
-    language.disabled=!!(state.fall||state.caught||state.web?.pull||state.airborne)
     if(state.headlamp){
       if(!lamp.parent)scene.add(lamp,lamp.target)
       lamp.position.copy(camera.position)
@@ -389,6 +382,7 @@ export function mount(ctx){
     rain(current,uniforms.walkTint.value.g)
   },dispose(){
     scene.remove(lamp,lamp.target)
+    exterior.value.setRGB(1,1,1)
     lamp.dispose()
     clearTimeout(hideNotice)
     events.abort()

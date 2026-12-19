@@ -1,3 +1,4 @@
+import {shadedBuilding} from '../building-light.js'
 import * as T from '../vendor/three.module.min.js'
 import {sites} from './catalogue.js'
 
@@ -25,7 +26,7 @@ function bake(group){
   const geometry=new T.BufferGeometry()
   geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
   geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
-  const model=new T.Mesh(geometry,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}))
+  const model=new T.Mesh(geometry,shadedBuilding(new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})))
   model.scale.setScalar(.001)
   return model
 }

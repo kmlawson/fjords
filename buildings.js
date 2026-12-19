@@ -1,6 +1,7 @@
+import {shadedBuilding} from './building-light.js'
 import {buildingData} from './building-data.js'
-import {architecture,replaced} from './atlas/architecture.js'
-import {landmarks} from './landmarks.js?v=79'
+import {architecture,replaced} from './atlas/architecture.js?v=91'
+import {landmarks} from './landmarks.js?v=91'
 import * as T from './vendor/three.module.min.js'
 import {origin} from './landscape.js?v=20'
 
@@ -37,7 +38,7 @@ function shade(geo){
 
 function material(part){
   const mat=new T.MeshBasicMaterial({vertexColors:true})
-  if(part==='stack')return mat
+  if(part==='stack')return shadedBuilding(mat)
   mat.onBeforeCompile=shader=>{
     const vars='varying vec3 localPoint,dimensions; varying float seed;\n'
     shader.vertexShader=vars+shader.vertexShader.replace('#include <begin_vertex>',`
@@ -73,7 +74,7 @@ function material(part){
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.17,.22),.86*detail);`}
     `)
   }
-  return mat
+  return shadedBuilding(mat,part)
 }
 
 export function buildings(scene,draw,paint){

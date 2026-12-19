@@ -5,7 +5,7 @@ try{saved=JSON.parse(localStorage.getItem(key))}catch{}
 let first=true
 
 export function defaults(ctx,mode,audio,apply){
-  const {root,nb,resume}=ctx
+  const {root,nb,resume,qualityMenu}=ctx
   const t=(en,no)=>nb?no:en
   const dialog=document.createElement('dialog')
   dialog.className='walk-defaults'
@@ -25,12 +25,14 @@ export function defaults(ctx,mode,audio,apply){
     <h2 id="defaults-title">${t('Walk preferences','Turinnstillinger')}</h2>
     <label>${t('Nature sounds','Naturlyder')} · N<input type="checkbox"></label>
     <label>${t('Weather','Vær')}<select>${mode.innerHTML}</select></label>
+    <label>${t('Quality','Kvalitet')}<select name="quality">${qualityMenu.innerHTML}</select></label>
     <small>${t('Saved on this device. Change anytime in Time & weather.','Lagres på enheten. Endre under Tid og vær.')}</small>
     <small class="shared">${t('This shared walk keeps its original weather.','Denne delte turen beholder sitt opprinnelige vær.')}</small>
     <section><button type="button">${t('Skip','Hopp over')}</button><button type="submit">${t('Save','Lagre')}</button></section>
   </form>`
   root.append(dialog)
   const check=dialog.querySelector('input'),weather=dialog.querySelector('select')
+  const quality=dialog.querySelector('[name=quality]')
   const valid=value=>Array.from(mode.options).some(o=>o.value===value)
   if(saved&&valid(saved.weather)&&!resume)mode.value=saved.weather
   if(first&&saved?.sound&&!audio.checked)audio.click()
@@ -43,6 +45,7 @@ export function defaults(ctx,mode,audio,apply){
     ctx.clearInput()
     ctx.state.playing=false
     dialog.querySelector('.shared').hidden=!shared
+    quality.value=qualityMenu.value
     check.checked=audio.checked
     weather.value=valid(saved?.weather)?saved.weather:shared?'-1':mode.value
     dialog.showModal()
@@ -52,6 +55,8 @@ export function defaults(ctx,mode,audio,apply){
     e.preventDefault()
     saved={weather:weather.value,sound:check.checked}
     try{localStorage.setItem(key,JSON.stringify(saved))}catch{}
+    qualityMenu.value=quality.value
+    qualityMenu.dispatchEvent(new Event('change'))
     if(audio.checked!==check.checked)audio.click()
     if(!shared){mode.value=weather.value;apply()}
     dialog.close()
