@@ -9,7 +9,10 @@ export function readWalk(hash){
   if(fields.length===7){
     const date=params.get('date')
     if(!date?.endsWith('Z'))return
-    fields.push(String(Date.parse(date)/1000),String(conditions.indexOf(params.get('weather'))))
+    // A stray letter copied after the final option shouldn't discard the pose.
+    const weather=params.get('weather')||''
+    const preset=conditions.findIndex(name=>weather.startsWith(name)&&/^[a-z]?$/i.test(weather.slice(name.length)))
+    fields.push(String(Date.parse(date)/1000),String(Math.max(0,preset)))
   }
   if(!['trail','roam'].includes(mode)||fields.length!==9||fields.some(v=>!v.trim()||!Number.isFinite(+v)))return
   const [d,x,z,direction,yaw,pitch,pace,seconds,weather]=fields.map(Number)
@@ -17,7 +20,7 @@ export function readWalk(hash){
     Math.abs(yaw)>3.142||Math.abs(pitch)>1.571||![1,2,5,10,25,50].includes(pace)||
     seconds<0||seconds>253402214400||!Number.isInteger(weather)||weather<0||weather>8)return
   const zoom=Number(params.get('zoom'))
-  return {mode,d,x,z,direction,yaw,pitch,pace,seconds,weather,seasonal:weather<8&&params.get('mix')==='1',zoom:zoom>=1&&zoom<=10?zoom:1}
+  return {mode,d,x,z,direction,yaw,pitch,pace,seconds,weather,seasonal:weather<8&&/^1[a-z]?$/i.test(params.get('mix')),zoom:zoom>=1&&zoom<=10?zoom:1}
 }
 
 export function shareWalk(ctx){

@@ -1,19 +1,23 @@
 import {walking,fatigue} from './fatigue.js?v=83'
 import {buildingData} from '../building-data.js'
 import {modelQuality} from './quality.js?v=91'
-import {shareWalk} from './share.js?v=50'
+import {shareWalk} from './share.js?v=96'
 import {loadMaterials,highResolutionScans} from './materials.js?v=68'
 import {roaming} from './roam.js?v=95'
 import * as T from '../vendor/three.module.min.js'
 import {track} from '../atlas/tracks.js?v=25'
 
-export async function journey({renderer,footstep,impact,grunt,crunch,rockImpact,splashSound,webShot,volume,site,scene,patch,land,canvas,lines,nb,reduced,finish,resume,startPoint,switchLanguage}){
+export function prepareWalk(site){
   const extras=site==='kjerag'?['chains','crossings','shelter','kstart']:['boards','prestart','turf-roofs']
   const names=['camp','swim',...Array.from({length:13},(_,i)=>'w'+(i+1)),...extras,'understory','compass','floor','visual/index','photos','weather','cafe','bilberries','swimmers','encounters','climb','web','quality','hud']
-  const [textures,plans,horizon,...modules]=await Promise.all([loadMaterials(),
+  return Promise.all([
+    import(site==='kjerag'?'./w15.js?v=9':'./w14.js?v=10'),loadMaterials(),
     buildingData().catch(()=>null),
     fetch('./horizon.bin').then(r=>r.arrayBuffer()).then(b=>b.byteLength===501*497*2?new Uint16Array(b):null).catch(()=>null),...names.map(name=>import('./'+name+'.js?v=95'))])
-  const guide=await import(site==='kjerag'?'./w15.js?v=9':'./w14.js?v=10')
+}
+
+export async function journey({renderer,footstep,impact,grunt,crunch,rockImpact,splashSound,webShot,volume,site,scene,patch,land,canvas,lines,nb,reduced,finish,resume,startPoint,switchLanguage},assets){
+  const [guide,textures,plans,horizon,...modules]=await (assets||prepareWalk(site))
   const [west,north]=patch.userData.corner
   const width=Math.round(patch.geometry.parameters.width*1000)
   const height=Math.round(patch.geometry.parameters.height*1000)

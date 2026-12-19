@@ -1,3 +1,4 @@
+import {readWalk} from './walk/share.js?v=96'
 import {ambience} from './ambience.js?v=93'
 import {minorNames} from './atlas/minor.js'
 import {downloadTrack,track} from './atlas/tracks.js?v=25'
@@ -117,7 +118,33 @@ addEventListener('keydown',event=>{
 })
 $('#info').onclick=()=>$('dialog').showModal()
 
+function loadTile(site,hike,locator){
+  const path='./detail/'+site+(hike?'-hike':'')
+  return Promise.all([
+    fetch(path+'.bin?v=2').then(r=>r.arrayBuffer()),
+    new T.TextureLoader().loadAsync(path+'.webp?v=4'),
+    new T.TextureLoader().loadAsync(path+'-exposure.webp?v=2'),
+    hike?new T.TextureLoader().loadAsync(path+'-water.png'):null,
+    hike?import('./hike.js?v=4'):null,locator
+  ])
+}
+
 async function start(){
+  const params=new URLSearchParams(location.search),view=params.get('view')
+  const resume=params.get('hike')==='1'&&['preikestolen','kjerag'].includes(view)&&readWalk(location.hash)
+  let opening=!!resume
+  if(!opening)document.documentElement.classList.remove('opening-walk')
+  // Fetch the trail, its meshes and walk code alongside the regional terrain
+  // used for distant mountains. Don't draw or share either map camera first.
+  const walkModule=()=>import('./walk/journey.js?v=96')
+  let earlyTile,earlyWalk
+  if(opening){
+    earlyTile=loadTile(view,true)
+    earlyWalk=walkModule().then(module=>module.prepareWalk(view))
+    // The original promises are awaited by their normal error handlers below.
+    earlyTile.catch(()=>{})
+    earlyWalk.catch(()=>{})
+  }
   const renderer=new T.WebGLRenderer({antialias:true,alpha:true})
   document.body.append(renderer.domElement)
   dismissOnTap(renderer.domElement)
@@ -211,6 +238,10 @@ async function start(){
   grain.magFilter=T.LinearFilter
   grain.needsUpdate=true
   const roadLayer=roads(scene,draw,grain,enhanced,camera,controls)
+  if(opening){
+    $('#trails').checked=true
+    $('#trails').onchange()
+  }
   const minor=minorNames(camera,origin,places,draw)
   const drawLabels=labels(camera,controls.minZoom,(point,[east,up,south,span,offsetZ=0,offsetY=0],name)=>{
     if(!controls.enabled)return
@@ -454,7 +485,7 @@ async function start(){
   story.addEventListener('close',schedule)
   function animate(now){
     framePending=false
-    if(document.hidden||document.body.classList.contains("walking")&&!journey)return
+    if(opening||document.hidden||document.body.classList.contains("walking")&&!journey)return
     if(journey){
       schedule()
       if(now-previousFrame<1000/60-1)return
@@ -705,7 +736,7 @@ async function start(){
     walk.disabled=true
     walk.textContent=document.documentElement.lang==='nb'?'Laster tur…':'Loading walk…'
     try{
-      const [module,lines]=await Promise.all([import('./walk/journey.js?v=95'),roadLayer.layers[1].data||fetch('./trails.json?v=3').then(r=>r.json())])
+      const [module,lines]=await Promise.all([walkModule(),roadLayer.layers[1].data||fetch('./trails.json?v=3').then(r=>r.json())])
       if(mesh!==patch)return
       document.body.classList.add('walking')
       following=null
@@ -736,7 +767,7 @@ async function start(){
           switchLanguage(saved){
             translate(document.documentElement.lang!=='nb')
             startWalk(null,saved)
-          }})
+          }},earlyWalk)
         schedule()
       }catch(e){finish();throw e}
     }catch(err){
@@ -779,14 +810,8 @@ async function start(){
     trigger.textContent=before+' …'
     try{
       const preik=button.dataset.site==='preikestolen'
-      const path='./detail/'+button.dataset.site+(hike?'-hike':'')
-      const [bytes,texture,exposure,water]=await Promise.all([
-        fetch(path+'.bin?v=2').then(r=>r.arrayBuffer()),
-        new T.TextureLoader().loadAsync(path+'.webp?v=4'),
-        new T.TextureLoader().loadAsync(path+'-exposure.webp?v=2'),
-        hike?new T.TextureLoader().loadAsync(path+'-water.png'):null,
-        hike||swap||pending||initialScene?null:locate(button.dataset.site)
-      ])
+      const [bytes,texture,exposure,water,terrain]=await (earlyTile||loadTile(button.dataset.site,hike,
+        hike||swap||pending||initialScene?null:locate(button.dataset.site)))
       const heights=new Uint16Array(bytes)
       const [cols,rows]=hike?(preik?[3600,1600]:[4600,2000]):[preik?1000:1800,1000]
       if(heights.length!==(rows+1)*(cols+1))throw Error('Invalid 1 m tile')
@@ -798,7 +823,6 @@ async function start(){
       surface.computeVertexNormals()
       texture.colorSpace=T.SRGBColorSpace
       texture.anisotropy=4
-      const terrain=hike?await import('./hike.js?v=4'):null
       releasePatch()
       patch=new T.Mesh(surface,new T.MeshBasicMaterial({map:texture,side:T.DoubleSide}))
       patch.material.onBeforeCompile=shader=>{
@@ -890,7 +914,6 @@ async function start(){
     draw()
   }
   // Shared regional cameras keep the original 36 km map's centre.
-  const view=new URLSearchParams(location.search).get('view')
   let initialScene=Object.hasOwn(scenes,view)?view:null
   const saved=location.hash.startsWith('#camera=')?location.hash.slice(8).split(',').map(Number):[]
   const valid=saved.length===7&&saved.every(Number.isFinite)&&saved.slice(0,3).every(n=>Math.abs(n)<1000)&&
@@ -947,7 +970,7 @@ async function start(){
   })
   let ticket
   function share(){
-    if(ticket||!controls.enabled||pending||following)return
+    if(opening||ticket||!controls.enabled||pending||following)return
     ticket=setTimeout(()=>{
       ticket=null
       if(!controls.enabled||following)return
@@ -1014,12 +1037,18 @@ async function start(){
   if(detail){
     // Legacy camera hashes without a hike flag use summit-local coordinates.
     const mode=new URLSearchParams(location.search).get('hike')
-    const resume=!initialScene&&mode==='1'&&location.hash.startsWith('#walk=')?location.hash:null
     await loadSite(detail,!initialScene&&(mode==='1'||(mode!=='0'&&!valid)))
-    if(resume&&patch){
-      const {readWalk}=await import('./walk/share.js?v=50')
-      const view=readWalk(resume)
-      if(view&&activeSite===detail)startWalk(null,view)
+    if(opening){
+      if(patch&&activeSite===detail){
+        // These scene layers normally start on the first map frame.
+        interacting=navigating.value=false
+        updateDetail()
+        await startWalk(null,resume)
+      }
+      earlyTile=earlyWalk=null
+      opening=false
+      document.documentElement.classList.remove('opening-walk')
+      draw()
     }
   }
   else restore()

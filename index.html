@@ -2,6 +2,11 @@
 <html lang="en">
 <meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
+<script>
+  // Show a single loading screen even before the map module arrives.
+  if(location.hash.startsWith('#walk=')||new URLSearchParams(location.search).has('walk'))
+    document.documentElement.classList.add('opening-walk')
+</script>
 <title>Lysefjord · Rogaland</title>
 <link rel="icon" href="data:,">
 <style>
@@ -25,6 +30,9 @@ input{display:block;width:100%;accent-color:#24594d;margin:12px 0}
 dialog{max-width:min(450px,92vw);padding:24px;line-height:1.6}
 dialog::backdrop{background:#173d4055}
 a{color:inherit}
+.opening-walk body>*:not(#journey){visibility:hidden}
+.opening-walk body:after{content:"Loading walk…";position:fixed;inset:0;display:grid;place-items:center;color:#193e39;background:#f5f4eb;font:600 16px system-ui;z-index:25}
+.opening-walk:lang(nb) body:after{content:"Laster tur…"}
 #loading{position:fixed;bottom:24%;left:50%;transform:translateX(-50%);background:#fffef7;padding:10px 18px;border-radius:20px;pointer-events:none;white-space:nowrap;z-index:3}
 progress{accent-color:#24594d;width:105px;margin-left:10px}
 #message{position:fixed;top:16%;width:100%;text-align:center;pointer-events:none}
@@ -278,6 +286,11 @@ footer label[hidden]{display:none!important}
 {
   const url=new URL(location.href)
   const keep=(raw,keys)=>raw.split('&').filter(field=>keys.includes(field.split('=',1)[0])).join('&')
+  // A query-only walk link also works through clients that drop fragments.
+  if(!url.hash&&url.searchParams.has('walk')){
+    const fields=['walk','date','weather','mix','zoom']
+    url.hash=fields.filter(k=>url.searchParams.has(k)).map(k=>k+'='+url.searchParams.get(k)).join('&')
+  }
   url.search=keep(url.search.slice(1).split('?')[0],['view','hike'])
   const hash=url.hash.slice(1).split(/[?#]/)[0]
   if(hash.startsWith('walk='))url.hash=keep(hash,['walk','date','weather','mix','zoom'])
@@ -288,10 +301,11 @@ footer label[hidden]{display:none!important}
 window.showFallback=function(){
   const message=document.getElementById('message')
   if(!message)return
+  document.documentElement.classList.remove('opening-walk')
   document.querySelector('#loading').hidden=true
   message.innerHTML='<button onclick="location.reload()">Retry 3D · Prøv igjen</button>'
 }
 setTimeout(window.showFallback,15000)
-import('./map.js?v=139').catch(function(error){console.error(error);window.showFallback()})
+import('./map.js?v=140').catch(function(error){console.error(error);window.showFallback()})
 </script>
 </html>
