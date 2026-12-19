@@ -1,5 +1,6 @@
+import {buildingData} from './building-data.js'
 import {architecture,replaced} from './atlas/architecture.js'
-import {landmarks} from './landmarks.js?v=6'
+import {landmarks} from './landmarks.js?v=79'
 import * as T from './vendor/three.module.min.js'
 import {origin} from './landscape.js?v=20'
 
@@ -110,14 +111,16 @@ export function buildings(scene,draw,paint){
     }
     special.length=0
     if(height>1)for(const catalogue of catalogues){
-      const part=landmarks(data,catalogue,sample,width,height,west,north)
+      const part=landmarks(data,catalogue,sample,width,height,west,north,mesh.userData.walkPods)
       if(!part.geometry.attributes.position.count)continue
       special.push(part)
       scene.add(part)
     }
     for(const [index,entry] of data.entries()){
-      if(skip.has(index)||height>1&&custom[index])continue
+      if(mesh.userData.walkPods?.has(index)||skip.has(index)||height>1&&custom[index])continue
       const [east,south,l,d,angle,kind,floors,shape,cue]=entry
+      // Walk supplies a detailed stone hut at the Kjerag shelter footprint.
+      if(mesh.userData.walkShelter && east===35091.5 && south===8937.3)continue
       const x=east/1000-west,y=south/1000-north
       if(x<=0||y<=0||x>=width||y>=height)continue
       const [walls,gables,flat,hips,stacks]=batches[index]
@@ -159,7 +162,7 @@ export function buildings(scene,draw,paint){
     }
   }
   toggle.onchange=draw
-  fetch('./buildings.json?v=8').then(r=>r.json()).then(json=>{
+  buildingData().then(json=>{
     data=json.buildings
     skip=replaced(data)
     custom=json.landmarks||{}
@@ -221,7 +224,7 @@ export function buildings(scene,draw,paint){
       last=null
       return
     }
-    const key=mesh.id+':'+mesh.scale.y
+    const key=mesh.id+":"+mesh.scale.y+":"+!!mesh.userData.walkShelter+":"+!!mesh.userData.walkPods
     if(key!==last){build(mesh);last=key}
     document.querySelector('#osm').hidden=false
   }

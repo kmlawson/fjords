@@ -23,10 +23,10 @@ function drawMap(canvas,{width,height,ground,route}){
   c.lineJoin=c.lineCap='round'
   c.beginPath()
   for(const p of route)c.lineTo(p.x/dx,p.z/dz)
-  c.lineWidth=8
+  c.lineWidth=10
   c.strokeStyle='#fffef7'
   c.stroke()
-  c.lineWidth=4
+  c.lineWidth=5
   c.strokeStyle='#af4125'
   c.stroke()
   for(const p of [route[0],route.at(-1)]){
@@ -47,13 +47,15 @@ export function mount(ctx){
       .walk-map{box-sizing:border-box;position:absolute;top:14px;right:14px;width:165px;pointer-events:auto;cursor:crosshair;
         border:2px solid #fffef7;border-radius:13px;box-shadow:0 3px 15px #102f3033}
       .walk-map:focus-visible{outline:3px solid #c9751c;outline-offset:2px}
-      .walk-map canvas{width:100%;border-radius:11px}
+      .walk-map canvas{display:block;width:100%;border-radius:11px}
       .walk-map svg{position:absolute;pointer-events:none;filter:drop-shadow(0 1px 2px #102f30a0)}
-      @media(max-width:600px),(max-height:460px){.walk-map{width:102px}}
+      @media(max-width:600px){.walk-map{width:116px}}
+      @media(max-height:460px){.walk-map{width:${Math.min(116,4+Math.floor(44*width/height))}px}}
     </style>
     <canvas aria-hidden="true"></canvas>
-    <svg aria-hidden="true" width="20" height="20" viewBox="-10 -10 20 20">
-      <path d="M0 -9L7 7L0 4L-7 7Z" stroke="#fffef7" stroke-linejoin="round" stroke-width="2" fill="#103f43"/>
+    <svg aria-hidden="true" width="36" height="36" viewBox="-18 -18 36 36">
+      <path d="M0 0L-11 -13Q0 -21 11 -13Z" fill="#103f4355"/>
+      <circle r="4.5" stroke="#fffef7" stroke-width="2" fill="#103f43"/>
     </svg>`
   const canvas=box.querySelector('canvas'),marker=box.querySelector('svg')
   drawMap(canvas,ctx)
@@ -67,11 +69,21 @@ export function mount(ctx){
     const keys={ArrowLeft:d-25,ArrowDown:d-25,ArrowRight:d+25,ArrowUp:d+25,Home:0,End:length}
     if(!Object.hasOwn(keys,e.key))return
     e.preventDefault()
+    if(state.roam)ctx.toggleRoam()
     seek(keys[e.key])
   }
   box.onclick=e=>{
     const rect=canvas.getBoundingClientRect()
     const x=(e.clientX-rect.left)*width/rect.width,z=(e.clientY-rect.top)*height/rect.height
+    if(state.fall?.flying){
+      const f=state.fall
+      f.x=Math.max(1,Math.min(x,width-1))
+      f.z=Math.max(1,Math.min(z,height-1))
+      f.y=Math.max(f.y,ctx.ground(f.x,f.z)+1)
+      f.vx=f.vz=f.down=0
+      return
+    }
+    if(state.roam)return ctx.goTo(x,z)
     let best=Infinity,d=0
     for(let i=1;i<route.length;i++){
       const a=route[i-1],b=route[i],dx=b.x-a.x,dz=b.z-a.z
@@ -82,10 +94,14 @@ export function mount(ctx){
     seek(d)
   }
   root.append(box)
-  let previous,angle
+  let previous,angle,free=false
   function update(){
-    if(previous!==state.d){
-      const p=ctx.at(state.d)
+    if(state.roam||free||previous!==state.d){
+      if(free!==!!state.roam)box.title=state.roam
+        ?(nb?'Trykk på kartet for å flytte deg':'Tap the map to move freely')
+        :(nb?'Trykk på kartet for å gå til et punkt på stien':'Tap the map to jump along the trail')
+      free=!!state.roam
+      const p=state.roam||ctx.at(state.d)
       marker.style.left=100*p.x/width+'%'
       marker.style.top=100*p.z/height+'%'
       if(Math.round(previous)!==Math.round(state.d)){

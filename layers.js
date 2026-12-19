@@ -91,7 +91,10 @@ export function labels(camera,minZoom,focus){
         Math.max(0,fx+fy-1)*(z(0)-z(1)-z(w+1)+z(w+2))
       anchor.set(x-width/2,elevation*mesh.scale.y,y-height/2)
       point.copy(anchor).project(camera)
-      const px=(1+point.x)*innerWidth/2,py=(1-point.y)*innerHeight/2
+      const px=(1+point.x)*innerWidth/2
+      // Keep the click target on the lodge, but clear its projected roofline.
+      if(name==='Preikestolen fjellstue')point.copy(anchor).add(new T.Vector3(0,.012*mesh.scale.y,0)).project(camera)
+      const py=(1-point.y)*innerHeight/2
       let angle=0
       if(beyond){
         point.set(-width/2-1,elevation*mesh.scale.y,y-height/2).project(camera)

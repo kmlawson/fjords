@@ -1,17 +1,18 @@
+import {ambience} from './ambience.js?v=86'
 import {minorNames} from './atlas/minor.js'
-import {downloadTrack,track} from './atlas/tracks.js'
-import {explore} from './atlas/explore.js'
-import {language,selectPlace,pins} from './guide.js?v=3'
+import {downloadTrack,track} from './atlas/tracks.js?v=25'
+import {explore} from './atlas/explore.js?v=25'
+import {language,selectPlace,pins} from './guide.js?v=7'
 import {sections,sectionMode} from './terrain-sections.js'
 import {traffic} from './traffic.js?v=3'
 import {structures} from './structures.js?v=9'
-import {roads} from './roads.js?v=20'
+import {roads} from './roads.js?v=26'
 import {fleet} from './boats.js?v=7'
-import {inspectMap} from './inspect.js?v=6'
-import {labels,places} from './layers.js?v=14'
-import {surfaceGLSL,scenery,origin} from './landscape.js?v=20'
+import {inspectMap} from './inspect.js?v=7'
+import {labels,places} from './layers.js?v=15'
+import {surfaceGLSL,scenery,origin} from './landscape.js?v=21'
 import {contours,contourLabels} from './contours.js?v=5'
-import {sunlight} from './sunlight.js?v=2'
+import {sunlight} from './sunlight.js?v=4'
 import {keyboard} from './navigation.js?v=5'
 import * as T from './vendor/three.module.min.js'
 import {OrbitControls} from './vendor/OrbitControls.js?v=2'
@@ -31,6 +32,9 @@ function translate(nb){
     contourLabel:['Contours','Høydekurver'],
     plainLabel:['No Enhancement','Uten forbedring'],
     buildingLabel:['Buildings · estimated heights','Bygninger · anslåtte høyder'],
+    streamLabel:['Rivers and streams · NVE','Elver og bekker · NVE'],
+    windLabel:['Coastal breeze','Kystbris'],
+    audioLabel:['Nature sounds','Naturlyder'],
     roadLabel:['Roads','Veier'],
     minorLabel:['Local names up close','Lokale navn ved innzooming'],placeLabel:['Place names','Stedsnavn'],trailLabel:['Walking paths','Turstier'],
     motionLabel:['Water, boats, traffic and visitors','Vann, båter, trafikk og besøkende'],
@@ -407,11 +411,11 @@ async function start(){
     if(!interacting&&controls.enabled){
       if(width<20||patch)upgradeTextures()
       if(near&&enhancedOn&&buildingToggle.checked)once('buildings',async()=>{
-        const module=await import('./buildings.js?v=11')
+        const module=await import('./buildings.js?v=80')
         drawBuildings=module.buildings(scene,draw,roadLayer.paint)
       })
       if(enhancedOn&&(patch||width<4.8))once('scenes',async()=>{
-        const module=await import('./summit.js?v=12')
+        const module=await import('./summit.js?v=19')
         summit=module.summits(scene,land,camera,clockWater,draw,shore,roadLayer.layers[1])
         draw()
       })
@@ -441,6 +445,11 @@ async function start(){
     },180)
   }
   let following,previousFrame=0,journey
+  const {footstep,impact,grunt,crunch,rockImpact,splashSound,webShot,volume}=ambience(h,()=>{
+    const [west,north]=origin(patch||land)
+    const {width,height}=(patch||land).geometry.parameters
+    return {walk:journey,span:span(),x:(west+width/2+controls.target.x)*20,z:(north+height/2+controls.target.z)*20}
+  })
   document.addEventListener('visibilitychange',draw)
   story.addEventListener('close',schedule)
   function animate(now){
@@ -455,7 +464,7 @@ async function start(){
       if(!journey)return
       if(moving())clockWater.value+=dt
       drawBuildings?.(patch,enhanced.value,true)
-      summit?.(patch,journey.length-journey.state.d<160,true)
+      summit?.(patch,journey.length-journey.state.d<160,true,journey.state.clearSky,journey.state.quality===3)
       renderer.render(scene,journey.camera)
       return
     }
@@ -518,7 +527,7 @@ async function start(){
     measure.project()
     const occupied=drawLabels(mesh,controls.enabled&&$("#labels").checked)
     minor(mesh,controls.enabled,occupied||[])
-    pins(patch,camera,width)
+    pins(patch,camera,width,h,land.scale.y)
     drawHeights(mesh,controls.enabled)
   }
   $('#trees').onchange=()=>{wooded.value=$('#trees').checked;draw()}
@@ -613,6 +622,25 @@ async function start(){
   keyboard(camera,controls,anchor)
   let hintTimer
   const hint=$('#keyhint')
+  // Safari exposes trackpad pinches as scale gestures. Chromium and Firefox
+  // already deliver control-wheel events to OrbitControls on the canvas.
+  const surface=renderer.domElement
+  let pinchScale=0
+  function onGesture(event){
+    if(event.type==='gesturestart'){
+      if(event.target!==surface||(!controls.enabled&&!journey))return
+      pinchScale=event.scale||1
+    }
+    if(!pinchScale)return
+    event.preventDefault()
+    if(event.type==='gestureend'){pinchScale=0;return}
+    if(!(event.scale>0)||event.scale===pinchScale)return
+    const deltaY=100*Math.log(event.scale/pinchScale)/Math.log(.95)
+    pinchScale=event.scale
+    surface.dispatchEvent(new WheelEvent('wheel',{deltaY,clientX:event.clientX,clientY:event.clientY,bubbles:true,cancelable:true}))
+  }
+  for(const name of ['gesturestart','gesturechange','gestureend'])
+    window.addEventListener(name,onGesture,{capture:true,passive:false})
   function zoomInput(){
     if(!controls.enabled||compact.matches||panel.open||document.querySelector('dialog[open]'))return
     hint.classList.add('active')
@@ -624,7 +652,7 @@ async function start(){
   addEventListener('keydown',e=>{if(e.defaultPrevented&&['+','=','-','−','_'].includes(e.key))zoomInput()})
   panel.addEventListener('toggle',()=>hint.classList.remove('active'))
   const measure=inspectMap(renderer.domElement,camera,controls,()=>patch||land,roadLayer,shore,quay,places,origin)
-  const light=sunlight(()=>patch||land,draw)
+  const light=sunlight(()=>patch||land,draw,h)
   const buttons=[...document.querySelectorAll('[data-site]')]
   function releasePatch(){
     selectPlace()
@@ -669,15 +697,15 @@ async function start(){
   const walk=$('#walk')
   walk.addEventListener('drop-in',e=>startWalk(e.detail))
   walk.onclick=()=>startWalk()
-  async function startWalk(startPoint){
+  async function startWalk(startPoint,resume){
     if(journey||!patch?.userData.corner||!controls.enabled)return
     const mesh=patch,site=activeSite.dataset.site
     const savedScale=patch.scale.y
     const label=walk.textContent
     walk.disabled=true
-    walk.textContent='…'
+    walk.textContent=document.documentElement.lang==='nb'?'Laster tur…':'Loading walk…'
     try{
-      const [module,lines]=await Promise.all([import('./walk/journey.js?v=3'),roadLayer.layers[1].data||fetch('./trails.json?v=3').then(r=>r.json())])
+      const [module,lines]=await Promise.all([import('./walk/journey.js?v=88'),roadLayer.layers[1].data||fetch('./trails.json?v=3').then(r=>r.json())])
       if(mesh!==patch)return
       document.body.classList.add('walking')
       following=null
@@ -692,18 +720,23 @@ async function start(){
       }
       renderScenery?.(patch,false,false,roadLayer.cleared,null)
       summit?.(patch,false)
-      renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))
+
       function finish(){
         journey=null
         document.body.classList.remove('walking')
         controls.enabled=true
         mesh.scale.y=savedScale
         mesh.children[0].visible=true
+        history.replaceState(history.state,'',shareURL())
         draw()
       }
       try{
-        journey=await module.journey({startPoint,site,scene,patch,land,canvas:renderer.domElement,lines,
-          nb:document.documentElement.lang==='nb',reduced:!moving(),finish})
+        journey=await module.journey({renderer,footstep,impact,grunt,crunch,rockImpact,splashSound,webShot,volume,resume,startPoint,site,scene,patch,land,canvas:renderer.domElement,lines,
+          nb:document.documentElement.lang==='nb',reduced:!moving(),finish,
+          switchLanguage(saved){
+            translate(document.documentElement.lang!=='nb')
+            startWalk(null,saved)
+          }})
         schedule()
       }catch(e){finish();throw e}
     }catch(err){
@@ -728,7 +761,10 @@ async function start(){
   $('#peak').onclick=()=>loadSite(activeSite,false)
   let activeSite
   $('#home').onclick=()=>{overview();setScale(1)}
-  for(const button of buttons)button.onclick=()=>loadSite(button,new URLSearchParams(location.search).get('hike')==='1')
+  for(const button of buttons){
+    button.onclick=()=>loadSite(button,true)
+    button.disabled=false
+  }
   async function loadSite(button,hike){
     const swap=!!patch
     const trigger=swap?$(hike?'#hike':'#peak'):button
@@ -762,7 +798,7 @@ async function start(){
       surface.computeVertexNormals()
       texture.colorSpace=T.SRGBColorSpace
       texture.anisotropy=4
-      const terrain=hike?await import('./hike.js?v=3'):null
+      const terrain=hike?await import('./hike.js?v=4'):null
       releasePatch()
       patch=new T.Mesh(surface,new T.MeshBasicMaterial({map:texture,side:T.DoubleSide}))
       patch.material.onBeforeCompile=shader=>{
@@ -789,8 +825,7 @@ async function start(){
       $('#peak').textContent='← '+label
       $('#back').hidden=false
       const url=new URL(location.href)
-      if(hike)url.searchParams.set('hike','1')
-      else url.searchParams.delete('hike')
+      url.searchParams.set('hike',hike?'1':'0')
       url.searchParams.set('view',button.dataset.site)
       history.replaceState(null,'',url)
       $('#hike').hidden=hike
@@ -976,7 +1011,17 @@ async function start(){
   }
   const tile=initialScene?(['picnic','rim'].includes(initialScene)?'preikestolen':'kjerag'):view
   const detail=buttons.find(button=>button.dataset.site===tile)
-  if(detail)detail.click()
+  if(detail){
+    // Legacy camera hashes without a hike flag use summit-local coordinates.
+    const mode=new URLSearchParams(location.search).get('hike')
+    const resume=!initialScene&&mode==='1'&&location.hash.startsWith('#walk=')?location.hash:null
+    await loadSite(detail,!initialScene&&(mode==='1'||(mode!=='0'&&!valid)))
+    if(resume&&patch){
+      const {readWalk}=await import('./walk/share.js?v=50')
+      const view=readWalk(resume)
+      if(view&&activeSite===detail)startWalk(null,view)
+    }
+  }
   else restore()
   for(const [id,factor] of [['plus',1.5],['minus',1/1.5]]){
     $('#'+id).onclick=()=>{

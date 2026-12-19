@@ -4,7 +4,21 @@ import {origin} from './landscape.js?v=20'
 
 // Subdivide the source centrelines at every grid and triangle boundary.
 // Adjacent vertices then lie on one terrain plane, even on a steep incline.
-function drape(mesh,lines,hiking){
+// Round bends without moving confluences or cutting more than two metres
+// off a surveyed line. Preserve short straight reaches.
+function roundedChannel(points){
+  const path=points.slice(0,2)
+  for(let i=2;i<points.length-2;i+=2){
+    const x=points[i],z=points[i+1]
+    const ax=points[i-2]-x,az=points[i-1]-z,bx=points[i+2]-x,bz=points[i+3]-z
+    const f=Math.min(.22,4/Math.max(1,Math.hypot(ax+bx,az+bz)))
+    if(Math.hypot(ax+bx,az+bz)*f<.8)path.push(x,z)
+    else path.push(x+ax*f,z+az*f,x+bx*f,z+bz*f)
+  }
+  return path.concat(points.slice(-2))
+}
+
+function drape(mesh,lines,hiking,stream){
   const {width,height,widthSegments:w,heightSegments:h}=mesh.geometry.parameters
   const [west,north]=origin(mesh)
   const fine=mesh.userData.fine
@@ -24,11 +38,11 @@ function drape(mesh,lines,hiking){
   }
   const feature=[]
   for(const [id,record] of lines.entries()){
-    const [kind,surface,,points]=hiking?['path','',false,record]:record
+    const [kind,surface,,points]=stream?['stream','',false,record.channel??=roundedChannel(record[2])]:hiking?['path','',false,record]:record
     const finish=hiking?0:({asphalt:1,paved:1,concrete:2,'concrete:plates':2,gravel:3,fine_gravel:3,
       compacted:3,pebblestone:3,unpaved:4,sand:4,ground:4,grass:4,bare_rock:4,wood:4})[surface]||(kind==='track'?4:0)
-    const stroke=hiking?1.05:({primary:1.65,secondary:1.5,tertiary:1.4,track:1.1,service:1.15})[kind]||1.3
-    const color=hiking?new T.Color('#ffae48'):new T.Color(['#a69e90','#777777','#bcb7a9','#b7a383','#9f875f'][finish])
+    const stroke=stream?Math.min(6,Math.max(1,record[0])):hiking?1.05:({primary:1.65,secondary:1.5,tertiary:1.4,track:1.1,service:1.15})[kind]||1.3
+    const color=stream?new T.Color(record[0]>2?'#327e92':'#73b9c9'):hiking?new T.Color('#ffae48'):new T.Color(['#a69e90','#777777','#bcb7a9','#b7a383','#9f875f'][finish])
     for(let k=2;k<points.length;k+=2){
       const x=(points[k-2]-west*1000)/cell,y=(points[k-1]-north*1000)/cell
       const dx=(points[k]-points[k-2])/cell,dy=(points[k+1]-points[k-1])/cell
@@ -166,9 +180,9 @@ function clearance(lines){
   }
   return cleared
 }
-function lineLayer(hiking,grain,enhanced,casing=false){
+function lineLayer(hiking,grain,enhanced,casing=false,stream=false){
   const material=new T.ShaderMaterial({
-    defines:{IS_TRAIL:hiking?1:0,CASING:casing?1:0},
+    defines:{CHANNEL:stream?1:0,IS_TRAIL:hiking?1:0,CASING:casing?1:0},
     transparent:true,depthWrite:false,side:T.DoubleSide,
     uniforms:{enhanced,grain:{value:grain},viewport:{value:new T.Vector2()},centre:{value:new T.Vector2()},},
     vertexShader:`
@@ -193,6 +207,12 @@ function lineLayer(hiking,grain,enhanced,casing=false){
 
       trim=enhanced?cap*pixelsPerMetre:vec2(1000.);
       style=styleInfo;
+      #if CHANNEL
+        // Illustrative width by Strahler order. Retain a thin map symbol at distance.
+        float metres=.63*pow(1.85,style.w-1.);
+        style.w=max(.7+.28*style.w,min(32.,metres*pixelsPerMetre));
+        style.rgb=mix(style.rgb,vec3(.022,.147,.164),smoothstep(1.,6.,style.w));
+      #endif
       // Only the terrain texture supplies metre-scale width. The fallback
       // stays thin, including when a cliff occludes the centre of the view.
       float pad=style.w*.5+.7+float(CASING)*.55;
@@ -227,6 +247,15 @@ function lineLayer(hiking,grain,enhanced,casing=false){
       #if CASING
         ink=vec3(.054,.048,.038);
         alpha*=.82;
+      #elif CHANNEL
+        float reach=clamp(distancePx.x/max(.001,lengthPx),0.,1.);
+        vec2 p=sampleAt.xy+roadVector*reach;
+        float ripple=.5+.25*sin(p.x*2.+p.y)+.25*sin(p.y*3.7-p.x*.62);
+        float detail=smoothstep(1.,4.,style.w);
+        float bank=smoothstep(.55,1.,d/radius);
+        ink*=1.-.48*bank*detail;
+        ink+=vec3(.24,.37,.38)*detail*pow(ripple,5.)*(1.-bank);
+        alpha*=.83+.14*detail;
       #elif IS_TRAIL
         alpha*=.93;
       #else
@@ -257,16 +286,17 @@ function lineLayer(hiking,grain,enhanced,casing=false){
 
 export function roads(scene,draw,grain,enhanced,camera,controls){
   const paint=pavement(camera,controls)
-  const layers=['roads','trails'].map(id=>{
-    const toggle=document.querySelector('#'+id),hiking=id==='trails'
-    const line=lineLayer(hiking,grain,enhanced)
+  const layers=['roads','trails','streams'].map(id=>{
+    const toggle=document.querySelector('#'+id),stream=id==='streams',hiking=id!=='roads'
+    const line=lineLayer(hiking,grain,enhanced,false,stream)
     // Draw all outlines first, so no cap can cover the neighbouring pavement.
     const edge=hiking?null:lineLayer(false,grain,enhanced,true)
     if(edge)scene.add(edge)
     if(edge)for(const item of [line,edge])item.material.uniforms.roadRegion=paint.uniforms.roadRegion
+    if(stream)line.renderOrder=1
     const display=line.clone()
     scene.add(display)
-    const state={line,display,edge,toggle,hiking,cache:new WeakMap()}
+    const state={line,display,edge,toggle,hiking,stream,fine:new WeakMap(),cache:new WeakMap()}
     toggle.onchange=async()=>{
       if(toggle.checked&&(hiking||state.near)&&!state.data&&!state.pending){
         state.pending=true
@@ -274,7 +304,7 @@ export function roads(scene,draw,grain,enhanced,camera,controls){
           const response=await fetch('./'+id+'.json?v=3')
           if(!response.ok)throw Error(response.status)
           const data=await response.json()
-          if(hiking){
+          if(id==='trails'){
             const valley=await fetch('./ross-paths.json')
             if(valley.ok)data.push(...await valley.json())
           }
@@ -305,7 +335,7 @@ export function roads(scene,draw,grain,enhanced,camera,controls){
       if(edge)edge.geometry=geometry
     }
   }
-  const fineTrails=new WeakMap()
+
   const modeled=new WeakMap()
   let deckLines
   return {paint,layers,get lines(){return layers[0].toggle.checked?layers[0].data:null},uniforms:paint.uniforms,get cleared(){return layers[0].toggle.checked?layers[0].cleared:null},update(mesh,bridge,near){
@@ -313,13 +343,13 @@ export function roads(scene,draw,grain,enhanced,camera,controls){
     if(near&&!road.near&&road.toggle.checked&&!road.data&&!road.pending)queueMicrotask(road.toggle.onchange)
     road.near=near
     paint.uniforms.roadRegion.value.w=0
-    for(const {line,edge,toggle,hiking,data,cache} of layers){
+    for(const {line,edge,toggle,hiking,stream,fine,data,cache} of layers){
       line.visible=!!data&&toggle.checked&&(hiking||near)
-      document.querySelector('#osm').hidden=!layers.some(l=>l.toggle.checked&&l.data&&(l.hiking||near))
+      document.querySelector('#osm').hidden=!layers.some(l=>!l.stream&&l.toggle.checked&&l.data&&(l.hiking||near))
       if(edge)edge.visible=line.visible&&enhanced.value
       if(!line.visible)continue
       const useDeck=!hiking&&(bridge||mesh.userData.corner&&enhanced.value)
-      const active=useDeck?modeled:hiking&&mesh.userData.fine?fineTrails:cache
+      const active=useDeck?modeled:hiking&&mesh.userData.fine?fine:cache
       if(!active.has(mesh)){
         const lines=useDeck?(deckLines??=data.flatMap((record,id)=>{
           record.sourceIndex=id
@@ -330,7 +360,7 @@ export function roads(scene,draw,grain,enhanced,camera,controls){
           return [record]
         })):data
         if(useDeck)paint.prepare(lines)
-        const geometry=drape(mesh,lines,hiking)
+        const geometry=drape(mesh,lines,hiking,stream)
         geometry.userData.select=visibleSegments(geometry)
         active.set(mesh,geometry)
         mesh.geometry.addEventListener('dispose',()=>geometry.dispose())

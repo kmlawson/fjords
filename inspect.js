@@ -1,3 +1,4 @@
+import {cells,depthIndex,footprint} from './atlas/bathymetry.js'
 import {coordinates,downloadTrack} from './atlas/tracks.js'
 import {ruler} from './atlas/ruler.js'
 import * as T from './vendor/three.module.min.js'
@@ -6,6 +7,7 @@ const cache=new Map()
 function load(name){
   if(!cache.has(name))cache.set(name,fetch('./'+name).then(async r=>{
     if(!r.ok)throw Error(name)
+    if(name==='depth-source.bin')return new Uint8Array(await r.arrayBuffer())
     return name.endsWith('.bin')?new Uint16Array(await r.arrayBuffer()):r.json()
   }).catch(err=>{cache.delete(name);throw err}))
   return cache.get(name)
@@ -190,11 +192,12 @@ export function inspectMap(canvas,camera,controls,active,roads,shore,quay,places
     if(name&&places[name][0]<0){
       rows.push(t("Outside the terrain model","Utenfor terrengmodellen"))
     }else if(water){
-      const i=Math.floor((lon-6)*960),j=Math.floor((59.16041666666666-lat)*960)
+      const index=depthIndex(lon,lat)
       let metres=0,source=''
-      if(elevation<2&&i>=0&&j>=0&&i<826&&j<365){
-        metres=(await load('depth.bin').catch(()=>[]))[j*826+i]
-        source='EMODnet'
+      if(elevation<2&&index>=0){
+        const [depth,flags]=await Promise.all(['depth.bin','depth-source.bin'].map(path=>load(path).catch(()=>[])))
+        if(depth.length===cells)metres=depth[index]
+        source='EMODnet · '+footprint(flags.length===cells?flags[index]:undefined,t)
       }else{
         for(const [name,left,top,grid] of await load('lake-depths.json').catch(()=>[])){
           metres=grid[Math.floor((y-top)/10)]?.[Math.floor((x-left)/10)]

@@ -1,11 +1,13 @@
-import {basecamp} from './basecamp.js'
+import {turfHouse} from './turf-house.js?v=4'
+import {basecamp} from './basecamp.js?v=3'
 import lookout from './lookout.js'
 import * as T from './vendor/three.module.min.js'
 
 // One draw call. Work in the footprint's local metre frame until emitting vertices.
-export function landmarks(data,catalogue,sample,width,height,west,north){
+export function landmarks(data,catalogue,sample,width,height,west,north,hidden){
   const positions=[],colors=[],color=new T.Color()
   for(const [index,[id,[kind,wall,roof,h,rise,levels],ring]] of Object.entries(catalogue)){
+    if(hidden?.has(+index))continue
     const [east,south,length,depth,angle]=data[index]
     if(east/1000<west||south/1000<north||east/1000>west+width||south/1000>north+height)continue
     const c=Math.cos(angle),s=Math.sin(angle)
@@ -27,6 +29,10 @@ export function landmarks(data,catalogue,sample,width,height,west,north){
       const upper=[[x-a,y+b,z-r],[x+a,y+b,z-r],[x+a,y+b,z+r],[x-a,y+b,z+r]]
       lower.forEach((p,i)=>face(tint,[.55,.76,.91,.63][i],p,lower[(i+1)%4],upper[(i+1)%4],upper[i]))
       face(tint,1,...upper)
+    }
+    if([199822617,199822618,199822620].includes(id)){
+      turfHouse(id,face,block)
+      continue
     }
     if(kind==='church'){
       const concrete='c4bfb3',glass='43515a',slate='505961'

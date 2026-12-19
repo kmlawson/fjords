@@ -20,47 +20,74 @@ export function basecamp(face,block){
         p[2]+=lift
         return p
       }
-      const n=i===0||i===3?56:22
+      const long=i===0||i===3
+      const n=long?112:44
+      const boards=['b2b2ae','999b99','bdbbb7','a8a8a6','a2a4a2','aaa9a7','959696']
       for(let j=0;j<n;j++){
         const t=j/n,w=(j+1)/n
-        panel(roof(t,0),roof(w,0),roof(w,1),roof(t,1),['aaadb0','949797','a5a4a1'][j%3],front?1:.62)
+        panel(roof(t,0),roof(w,0),roof(w,1),roof(t,1),boards[(j*5+Math.floor(j/4))%7],front?1:.62)
       }
-      if(front&&(i===0||i===3)){
-        for(const row of i===0?[.08,.57]:[.38]){
-          const count=i===0?(row<.5?7:5):3
+      if(front&&i!==1){
+        // The two lights nearest the entrance follow the shorter folded slope.
+        for(const row of i===0?[.08,.57]:[.34]){
+          const count=i===0?(row<.5?7:5):i===2?2:3
           for(let j=0;j<count;j++){
-            const mid=(j+.5)/count
-            for(const [pad,col,y] of [[.007,'444945',.09],[0,'77a2b4',.14]]){
-              const left=mid-.026-pad,right=mid+.026+pad
-              panel(roof(left,row-pad,y),roof(right,row-pad,y),roof(right,row+.22+pad,y),roof(left,row+.22+pad,y),col,1)
+            const mid=i===2?.46+.35*j:(j+.5)/count
+            const half=long?.026:.056,end=row+(i===3?.31:.24)
+            function pane(l,r,b,t,y,col){
+              panel(roof(l,b,y),roof(r,b,y),roof(r,t,y),roof(l,t,y),col,1)
             }
+            const l=mid-half,r=mid+half,bar=row+(end-row)*.36
+            pane(l-.006,r+.006,row-.012,end+.012,.065,'696f6b')
+            pane(l,r,row,end,.115,'273c3c')
+            pane(l+.004,r-.004,row+.012,bar-.006,.14,'85a7ae')
+            pane(l+.004,r-.004,bar+.006,end-.012,.14,j%3?'426770':'608792')
+            pane(l,r,row,row+.009,.16,'c6ceca')
           }
         }
       }
       const glass=front&&i===2
-      const bays=glass?4:Math.round(n/8)
-      function wall(t,y){
-        const p=mix(u,v,t)
-        return [p[0],p[1],y??p[2]]
+      const bays=glass?4:long?7:3
+      const length=Math.hypot(v[0]-u[0],v[1]-u[1])
+      // Offset the joinery along each facet's outward normal to keep it
+      // separate from the glazing even at the oblique entrance.
+      function wall(t,y,depth=0){
+        const [x,z,top]=mix(u,v,t),k=(front?depth:-depth)/length
+        return [x+k*(v[1]-u[1]),z-k*(v[0]-u[0]),y??top]
       }
-      panel(wall(0,-12),wall(1,-12),wall(1,0),wall(0,0),'69675e',.8)
+      function strip(l,r,b,t,depth,col,light=1){
+        panel(wall(l,b,depth),wall(r,b,depth),wall(r,t,depth),wall(l,t,depth),col,light)
+      }
+      strip(0,1,-12,0,0,'69675e',.8)
       for(let j=0;j<bays;j++){
         const l=j/bays,h=(j+1)/bays
         const windows=front&&(glass||i===3||(i===0&&j>2))
-        panel(wall(l,0),wall(h,0),wall(h),wall(l),windows?(glass?'225373':'324450'):'886e54',front?1:.71)
-        panel(wall(l,0),wall(l+.012,0),wall(l+.012),wall(l),'b39776',1)
-        if(front&&!windows){
-          for(let n=1;n<9;n++){
-            const t=l+(h-l)*n/9
-            panel(wall(t,0),wall(t+.003,0),wall(t+.003),wall(t),'654f3c',1)
+        if(windows){
+          const half=(l+h)/2
+          strip(l,half,0,null,0,j%2?'314950':'273b43')
+          strip(half,h,0,null,0,j%2?'25373a':'354f54')
+          strip(l,h,2.77,null,.025,glass?'55757c':'446166')
+          strip(l,h,2.66,2.79,.065,'45332a')
+          strip(half-.03/length,half+.03/length,0,null,.05,'6e4938')
+          if(i===0&&j<6){
+            strip(l,h,0,.79,.055,'ae442b')
+            strip(l,h,.76,.84,.08,'603f31')
+          }else{
+            strip(l,h,0,.15,.055,'91877c')
+          }
+          if(glass&&wall(h)[2]>5.7)strip(l,h,5.48,5.61,.065,'513a2c')
+        }else{
+          const count=Math.ceil((h-l)*length/.16)
+          for(let k=0;k<count;k++){
+            const t=l+(h-l)*k/count
+            strip(t,l+(h-l)*(k+1)/count,0,null,0,['756458','89786a','76685b','8d7a67','807266'][k%5],front?1:.71)
           }
         }
-        if(windows){
-          const y=glass?3:.79
-          const sill=t=>{const p=wall(t,y);p[1]-=.07;return p}
-          panel(sill(l),sill(h),[sill(h)[0],sill(h)[1],glass?y-.16:0],[sill(l)[0],sill(l)[1],glass?y-.16:0],glass?'49362d':'a03f2f',1)
-        }
+        strip(l,l+.15/length,0,null,.105,windows?'895c43':'554b42')
       }
+      const edge=t=>{const p=wall(t,null,.14);p[2]-=.19;return p}
+      panel(edge(0),edge(1),wall(1,null,.14),wall(0,null,.14),'383b36',1)
+      panel(wall(0),wall(1),wall(1,null,.14),wall(0,null,.14),'797a76',1)
     }
   }
   for(const [a,b,c] of [sections[0],sections[4]]){

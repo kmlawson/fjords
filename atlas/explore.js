@@ -2,7 +2,9 @@ const tools=[
   ['Saved views','Lagrede utsikter'],['Terrain profile','Terrengprofil'],
   ['Photo trail','Fototur'],['Compass & scale','Kompass og målestokk'],
   ['Fjord history','Fjordhistorie'],['Read the landscape','Les landskapet'],
-  ['Choose a hike','Velg en tur'],['My fjord day','Min dag ved fjorden']
+  ['Choose a hike','Velg en tur'],['My fjord day','Min dag ved fjorden'],
+  ['Fill a lake · Espedalsvatnet','Fyll Espedalsvatnet'],['Tide at Forsand quay','Tidevann ved Forsand kai'],
+  ['Where water flows','Hvor vannet renner'],['Kjerag snowline','Snøgrensen på Kjerag']
 ]
 export function explore(api){
   const dialog=document.getElementById('atlas'),launch=document.getElementById('explore')
@@ -36,7 +38,7 @@ export function explore(api){
     dialog.scrollTop=0
     if(tool>=0){
       root.textContent=no?'Laster…':'Loading…'
-      import('./f'+(tool+1)+'.js').then(async m=>{
+      import('./f'+(tool+1)+'.js?v=25').then(async m=>{
         if(id!==session)return
         root.replaceChildren()
         const fn=await m.render(root,{...api,nb:no,close})
@@ -80,5 +82,5 @@ export function explore(api){
     document.querySelector('footer details').open=false
     show()
   }
-  dialog.onclose=reset
+  dialog.onclose=()=>{if(!dialog.open)reset()}
 }

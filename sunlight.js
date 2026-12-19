@@ -2,7 +2,7 @@ import './vendor/suncalc.js'
 import * as T from './vendor/three.module.min.js'
 
 const clock=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Oslo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})
-function oslo(date,time){
+export function oslo(date,time){
   // Test summer time first for the repeated hour when clocks go back.
   for(const hours of [2,1]){
     const instant=new Date(date+'T'+time+'+0'+hours+':00')
@@ -52,7 +52,47 @@ export function illuminate(mesh,altitude,azimuth){
   g.attributes.color.needsUpdate=true
 }
 
-export function sunlight(active,draw){
+// Metres east and south of the regional grid origin, observer elevation,
+// latitude and longitude. Use surveyed cliff heights where the 50 m grid
+// averages a ledge with the drop. The quay is the ferry route terminus.
+const sites=[
+  ['Lysebotn quay','Lysebotn kai',35947,7478,3,59.05469,6.64526],
+  ['Kjerag summit','Kjerag-toppen',33150,11750,1139,59.01546,6.59921],
+  ['Kjerag · Nesatindane','Kjerag · Nesatindane',32837,9430,986,59.03617,6.59231],
+  ['Preikestolen','Preikestolen',9436,14063,606,58.98641,6.18844],
+  ['Flørli','Flørli',23212,11553,33,59.01391,6.42620]
+]
+export function directSun(h,date,site){
+  const [,,x,y,z,lat,lon]=sites[site]
+  const noon=oslo(date,'12:00')
+  if(!noon)return
+  const convergence=(lon-9)*Math.sin(lat*Math.PI/180)*Math.PI/180
+  let first,last
+  // Scan both sides of local noon on the UTC timeline. Even on the
+  // solstice the sun is below the horizon at both ends of this range.
+  for(let t=+noon-11*3600000;t<=+noon+12*3600000;t+=60000){
+    const sun=SunCalc.getPosition(new Date(t),lat,lon)
+    if(sun.altitude<=0)continue
+    const az=sun.azimuth+Math.PI-convergence
+    const dx=Math.sin(az)/50,dy=-Math.cos(az)/50,rise=Math.tan(sun.altitude)
+    // Bilinear heights at half-cell intervals along the sun ray.
+    let blocked=false
+    for(let d=25;z+d*rise<=1800;d+=25){
+      const a=x/50+d*dx,b=y/50+d*dy
+      if(a<0||a>=900||b<0||b>=760)break
+      const i=Math.floor(a),j=Math.floor(b),k=j*901+i,u=a-i,v=b-j
+      const terrain=(1-v)*((1-u)*h[k]+u*h[k+1])+v*((1-u)*h[k+901]+u*h[k+902])
+      if(terrain>z+d*rise){blocked=true;break}
+    }
+    if(!blocked){
+      first??=new Date(t)
+      last=new Date(t)
+    }
+  }
+  return [first,last]
+}
+
+export function sunlight(active,draw,h){
   const $=s=>document.querySelector(s)
   const toggle=$('#sun'),date=$('#day'),time=$('#hour'),status=$('#sunStatus')
   date.value=clock.format(new Date()).slice(0,10)
@@ -60,6 +100,32 @@ export function sunlight(active,draw){
   let enabled=false,timer,frame,instant,events,eventKey
   const nb=()=>document.documentElement.lang==='nb'
   const local=d=>clock.format(d).slice(-5)
+  const panel=document.createElement('div')
+  panel.style.cssText='margin-top:10px;border-top:1px solid #193e3926;padding-top:10px'
+  panel.innerHTML='<label><b></b><select style="width:100%;font:inherit;color:inherit;padding:5px;margin:6px 0"></select></label><div class="timeRow"><button style="flex:1"></button><button style="flex:1"></button></div><small role="status" style="display:block;margin-top:5px"></small>'
+  fields.append(panel)
+  const place=panel.querySelector('select'),buttons=panel.querySelectorAll('button')
+  let directKey
+  place.onchange=update
+  function showDirect(){
+    const lang=nb()?1:0
+    const site=Number(place.value),key=[site,date.value,lang].join('/')
+    if(!enabled||key===directKey||!h)return
+    directKey=key
+    panel.querySelector('b').textContent=lang?'Direkte sollys':'Direct sunlight'
+    place.replaceChildren(...sites.map((s,i)=>new Option(s[lang],i)))
+    place.value=site
+    const times=directSun(h,date.value,site)
+    buttons.forEach((button,i)=>{
+      const value=times?.[i]
+      button.disabled=!value
+      button.textContent=(lang?['Første','Siste']:['First','Last'])[i]+(value?' '+local(value):' —')
+      button.onclick=()=>{pause();setTime(value)}
+    })
+    panel.querySelector('small').textContent=!times?(lang?'Velg dato':'Choose a date'):
+      !times[0]?(lang?'Ingen direkte sol denne dagen.':'No direct sun on this date.'):
+      lang?'Anslag fra 50 m terrengdata. Fjell kan skygge i mellomtiden.':'Estimated from 50 m terrain. Ridges may block the sun in between.'
+  }
   function showPlay(){
     play.textContent=timer?'Ⅱ Pause':nb()?'▶ Spill':'▶ Play'
     play.setAttribute('aria-pressed',String(!!timer))
@@ -93,6 +159,7 @@ export function sunlight(active,draw){
       $('#'+id).textContent=label+(valid?' '+local(value):'')
     }
     showPlay()
+    showDirect()
     play.disabled=!instant
     const lit=enabled&&!!instant
     if(mesh.material.vertexColors!==lit){

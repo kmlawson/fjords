@@ -1,11 +1,12 @@
-import {mount as sheep} from './walk/w6.js?v=3'
+import {track} from './atlas/tracks.js?v=25'
+import {mount as sheep} from './walk/w6.js?v=24'
 import tractors from './fields.js'
 import * as T from './vendor/three.module.min.js'
 
 const V=T.Vector3
 const smooth=(t,a,b)=>T.MathUtils.smoothstep(t,a,b)
 const palette=new Map()
-const sphere=new T.SphereGeometry(1,12,9),cube=new T.BoxGeometry()
+const sphere=new T.SphereGeometry(1,18,14),cube=new T.BoxGeometry()
 function group(parent,x=0,y=0,z=0){
   const g=new T.Group()
   parent.add(g)
@@ -29,17 +30,46 @@ function rod(parent,color,a,b,r){
 }
 
 // Stylised visitors, in metres. The feet are the origin of the standing pose.
-function visitor(parent,jacket,pose='stand',skin=0xc9926b){
+function visitor(parent,jacket,pose='stand',skin){
   const root=group(parent)
   const seated=pose==='sit',jump=pose==='jump'
   const hip=seated?.18:.87
+  const id=parent.userData.nextVisitor??0
+  parent.userData.nextVisitor=id+1
+  const child=seated&&parent.userData.picnic&&parent.userData.picnic%3===1&&id===1
+  const style=parent.userData.picnic?parent.userData.picnic*2+id:id
+  const hair=[0x30211a,0xc5c2ba,0x854529,0x201919,0xc49a57,0x503226,0xe0dcd8][style%7]
+  const long=!jump&&style%3===1
+  const build=[1,.89,1.23,1.08,.96][style%5]
+  skin??=[0xcf9267,0x78412b,0xedbd96,0x9c6041,0xf2c7ad,0xb77e55][style%6]
+  if(child)root.scale.setScalar(.68)
+  else if(!jump)root.scale.x=build
   const pants=0x24303d,boot=0x382e28
   part(root,pants,0,hip,0,.19,.14,.136)
-  part(root,jacket,0,hip+.275,0,.233,.37,.157)
+  part(root,jacket,0,hip+.275,0,.233,.37,.157*build)
+  if(long){
+    part(root,jacket,0,hip+.093,0,.217,.14,.16)
+    part(root,hair,0,hip+.58,-.118,.114,.209,.076)
+    for(const side of [-1,1])part(root,hair,side*.112,hip+.62,-.024,.039,.175,.083)
+  }
   part(root,skin,0,hip+.695,.012,.121,.153,.124)
-  part(root,0x362820,0,hip+.77,-.018,.134,.112,.13)
-  part(root,jump?jacket:0x233746,0,hip+.818,-.005,.143,.089,.142)
-  if(!jump)part(root,0x233746,0,hip+.79,.115,.137,.018,.094)
+  part(root,hair,0,hip+.77,-.018,.134,.112,.13)
+  if(jump||style%4===0){
+    part(root,jump?jacket:0x233746,0,hip+.818,-.005,.143,.089,.142)
+    if(!jump)part(root,0x233746,0,hip+.79,.115,.137,.018,.094)
+  }
+  if(!jump){
+    for(const side of [-1,1])part(root,0x352724,side*.046,hip+.713,.127,.011,.011,.008)
+    if(style%3===0){
+      const shades=group(root,0,hip+.711,.136)
+      shades.userData.shades=true
+      box(shades,0x161e24,0,0,0,.19,.012,.008)
+      for(const side of [-1,1]){
+        part(shades,0x142531,side*.052,0,0,.048,.032,.012)
+        box(shades,0x171e25,side*.102,0,-.064,.01,.012,.145)
+      }
+    }
+  }
   part(root,skin,0,hip+.689,.13,.023,.026,.025)
   part(root,0x283541,0,hip+.27,-.15,.184,.27,.095)
   const legs=[],arms=[]
@@ -58,7 +88,45 @@ function visitor(parent,jacket,pose='stand',skin=0xc9926b){
     part(arm,skin,...hand,.055,.073,.056)
     legs.push(leg);arms.push(arm)
   }
+  if(!jump)root.userData.outfit={hip,jacket,skin,hair}
   return {root,legs,arms}
+}
+
+// Keep the small rigid details in one draw per animated visitor.
+const trimSphere=new T.SphereGeometry(1,10,8)
+const trimMaterial=new T.MeshStandardMaterial({roughness:.87})
+function outfit(root){
+  const {hip,jacket,skin,hair}=root.userData.outfit
+  const parts=group(root)
+  const webbing=0x202a31
+  for(const side of [-1,1]){
+    part(parts,skin,side*.119,.684,.003,.019,.034,.023)
+    part(parts,hair,side*.046,.737,.123,.028,.006,.006).rotation.z=side*-.12
+    // Pack straps curve over the shoulders and meet the waist belt.
+    part(parts,webbing,side*.146,.47,0,.035,.106,.146)
+    rod(parts,webbing,[side*.146,.48,.102],[side*.122,.23,.145],.023)
+    part(parts,0x939692,side*.13,.32,.143,.025,.013,.014)
+    part(parts,webbing,side*.163,.205,-.172,.048,.094,.055)
+    part(parts,0x819eaa,side*.171,.307,-.17,.032,.05,.032)
+    part(parts,webbing,side*.171,.349,-.17,.022,.014,.022)
+  }
+  part(parts,0x884c41,0,.645,.129,.028,.005,.006)
+  part(parts,jacket,0,.545,0,.152,.065,.144)
+  part(parts,webbing,0,.134,0,.226,.032,.178)
+  part(parts,0xa4aaa8,0,.134,.176,.035,.023,.009)
+  part(parts,jacket,0,.268,-.226,.146,.159,.047)
+  part(parts,webbing,0,.398,-.218,.153,.021,.037)
+  part(parts,0xd8d6b6,0,.28,-.272,.055,.009,.005)
+  const mesh=new T.InstancedMesh(trimSphere,trimMaterial,parts.children.length)
+  parts.children.forEach((piece,i)=>{
+    piece.updateMatrix()
+    mesh.setMatrixAt(i,piece.matrix)
+    mesh.setColorAt(i,piece.material.color)
+  })
+  root.remove(parts)
+  mesh.position.y=hip
+  root.add(mesh)
+  return mesh
 }
 
 // Rounded, asymmetric granite blocks. Keep the grain in metre coordinates.
@@ -180,9 +248,24 @@ function bolt(parent,sample,rug){
   // west and a stepped, higher lip to the east.
   granite(g,-5.49,-14.7,-.8,4.47,15.02,4.35,3)
   granite(g,-4.62,-1.16,-.58,3.66,1.46,3.05,13)
-  granite(g,6.62,-16.4,-.6,5.62,18.15,5.4,6)
-  granite(g,4.55,-.73,-.35,3.56,2.33,3.1,9)
-  granite(g,6.14,1.25,-1.81,2.64,2.02,2.14,8)
+  // The east wall breaks into inclined planes above the wedged stone.
+  function eastWall(x,y,z,rx,ry,rz,seed){
+    const geo=granite(g,x,y,z,rx,ry,rz,seed).geometry
+    const p=geo.attributes.position
+    for(let i=0;i<p.count;i++){
+      const a=p.getX(i)/rx,b=p.getY(i)/ry,c=p.getZ(i)/rz
+      // Square off the shoulders, then clip diagonal faces along the joints.
+      const scale=(Math.hypot(a*a,b*b,c*c)**.5/Math.max(.01,Math.abs(a),Math.abs(b),Math.abs(c)))**.68
+      const u=a*scale,w=c*scale
+      const top=Math.min(b*scale, .93+.14*u-.08*w, 1.39+.42*u-.32*w)
+      p.setXYZ(i,rx*u,ry*top,rz*Math.min(w,1.18+.52*u-.18*top))
+    }
+    p.needsUpdate=true
+    geo.computeVertexNormals()
+  }
+  eastWall(6.62,-16.4,-.6,5.62,18.15,5.4,6)
+  eastWall(4.55,-.73,-.35,3.56,2.33,3.1,9)
+  eastWall(6.14,1.07,-1.81,2.64,2.02,2.14,8)
   granite(g,-.04,-1.42,.02,1.32,1.45,1.02,1)
   // Each visitor has a permanent seat. Their 36-second excursions never overlap.
   const guests=[0xd63c23,0x167f92].map((coat,index)=>{
@@ -241,15 +324,59 @@ function bolt(parent,sample,rug){
     })
   })
 }
-// Visitors at the southern lip. Feet hang from separate knee pivots.
+// Visitors on the southern shelf.
+// Shoulders stay fixed. Solve both elbows from grips in device space,
+// so short seated arms and standing arms follow the same camera motion.
+function photoGrip(person,seated){
+  const {root,arms}=person
+  const device=group(root),hip=seated?.18:.87
+  box(device,0x1a2022,0,0,0,.164,.083,.012)
+  box(device,0x739aab,0,0,-.007,.152,.072,.003)
+  box(device,0x283d34,0,-.019,-.009,.151,.028,.002)
+  for(const x of [-.057,-.037]){
+    part(device,0x67777d,x,.021,.007,.011,.011,.004)
+    part(device,0x09101a,x,.021,.011,.008,.008,.003)
+  }
+  const joints=arms.map((arm,i)=>{
+    const side=i?1:-1
+    const [upper,lower,hand]=arm.children
+    const grip=group(device,side*.083,-.006,0)
+    const skin=hand.material.color
+    for(let j=0;j<3;j++)part(grip,skin,-side*.007,.018-j*.015,.013,.018,.008,.007)
+    part(grip,skin,-side*.015,-.014,-.013,.023,.011,.008)
+    const elbow=part(arm,upper.material.color,0,0,0,.074,.075,.074)
+    return {arm,side,upper,lower,hand,elbow}
+  })
+  const axis=new V(0,1,0),delta=new V()
+  function sleeve(mesh,a,b){
+    delta.subVectors(b,a)
+    mesh.position.lerpVectors(a,b,.5)
+    mesh.scale.y=delta.length()*.5+.035
+    mesh.quaternion.setFromUnitVectors(axis,delta.normalize())
+  }
+  const zero=new V()
+  return lift=>{
+    device.visible=lift>.06
+    device.position.set(0,hip+(seated?.32:.105)+lift*(seated?.34:.555),.31+.087*lift)
+    device.rotation.x=-.64*(1-lift)
+    for(const {arm,side,upper,lower,hand,elbow} of joints){
+      const wrist=hand.position
+      wrist.set(side*.096,-.018,0).applyQuaternion(device.quaternion).add(device.position).sub(arm.position)
+      hand.scale.set(.036,.046,.038)
+      const bend=Math.sqrt(Math.max(.001,.277**2-wrist.lengthSq()*.25))
+      const pole=delta.set(side*.59,-1,.05)
+      pole.addScaledVector(wrist,-pole.dot(wrist)/wrist.lengthSq()).normalize()
+      elbow.position.copy(wrist).multiplyScalar(.5).addScaledVector(pole,bend)
+      sleeve(upper,zero,elbow.position)
+      sleeve(lower,elbow.position,wrist)
+    }
+  }
+}
+
 function cliffVisitors(g,sample,update){
   function cameraPose(person,seed,seated){
-    const {root,arms}=person
-    const device=group(root)
-    box(device,0x21272b,0,0,0,.21,.113,.022)
-    box(device,0x6892af,0,0,-.013,.19,.09,.005)
-    part(device,0x0f161d,-.067,.023,.013,.022,.022,.008)
-    const hip=seated?.18:.87
+    const pose=photoGrip(person,seated)
+    pose(0)
     const period=13+seed*2.1
     update.push(t=>{
       const clock=t+seed*3.17
@@ -257,32 +384,37 @@ function cliffVisitors(g,sample,update){
       const random=.5+.5*Math.sin(472*seed+round*141.35)
       const s=clock%period-(period-5.2)*random
       const lift=smooth(s,0,.85)-smooth(s,3.1+random,4.1+random)
-      const pitch=-1.96*lift
-      device.visible=lift>.13
-      device.position.set(0,hip+.44-.525*Math.cos(pitch)-.109*Math.sin(pitch),-.525*Math.sin(pitch)+.109*Math.cos(pitch))
-      arms.forEach((arm,i)=>{
-        arm.rotation.order='YXZ'
-        arm.rotation.x=pitch
-        arm.rotation.y=(i?-1:1)*.37*lift
-      })
+      pose(lift)
     })
   }
+  // Check a full metre of rock around the seat, including the boots.
+  // Use the local slope under the legs instead of hanging them over a lip.
+  const occupied=[]
   for(const [i,[x,z,yaw,color]] of [
-    [534,473,-.63,0x366991],[540,477,-.22,0xdf762e],
-    [542,478,-.07,0x2e8884],[543,478,.15,0xa34062]
+    [534,470,-.63,0x366991],[540,474,-.22,0xdf762e],
+    [542,475,-.07,0x2e8884],[544,475,.15,0xa34062]
   ].entries()){
+    let seat
+    for(let back=0;back<=4;back+=.25){
+      const row=z-back,y=sample(x,row)
+      if(occupied.some(p=>Math.hypot(x-p.x,row-p.row)<1.55))continue
+      let stable=true
+      for(let a=-1.25;a<=1.25;a+=.25)for(let b=-1.25;b<=1.25;b+=.25){
+        if(Math.abs(sample(x+a,row+b)-y)>.59)stable=false
+      }
+      if(stable){seat={x,row,y};break}
+    }
+    if(!seat)continue
+    occupied.push(seat)
     const person=visitor(g,color,'sit',i%2?0xca936b:0xe9b287)
     const {root,legs}=person
-    root.position.set(x,sample(x,z)-.054,z)
+    root.position.set(x,seat.y-.039,seat.row)
     root.rotation.y=yaw
-    legs.forEach((leg,j)=>{
-      leg.clear()
-      rod(leg,0x263446,[0,0,0],[0,0,.41],.093)
-      const shin=group(leg,0,0,.41)
-      rod(shin,0x263446,[0,0,0],[0,-.435,.012],.075)
-      part(shin,0x392e25,0,-.45,.062,.085,.067,.145)
-      update.push(t=>{shin.rotation.x=-.13+.16*Math.sin(t*(1.8+i*.19)+i*4+j*Math.PI)})
-    })
+    for(const leg of legs){
+      const u=leg.position.x*root.scale.x
+      const toe=sample(x+u*Math.cos(yaw)+.73*Math.sin(yaw),seat.row-u*Math.sin(yaw)+.73*Math.cos(yaw))
+      leg.rotation.x=-Math.atan2(toe-seat.y+.04,.73)
+    }
     if(i!==2)cameraPose(person,i+1,true)
   }
   for(const [i,[x,z,yaw,color]] of [[535,456,.25,0xbe4533],[544,470,-.2,0x447958],[534,466,.74,0xc79a31]].entries()){
@@ -296,6 +428,8 @@ function cliffVisitors(g,sample,update){
 function picnic(g,sample,x,z,angle,color,occupied=true){
   const y=sample(x,z)
   const rug=group(g,x,y+.046,z)
+  g.userData.rugs=(g.userData.rugs||0)+1
+  rug.userData.picnic=g.userData.rugs
   rug.rotation.order='YXZ'
   rug.rotation.y=angle
   const slope=(u,v)=>sample(x+u*Math.cos(angle)+v*Math.sin(angle),z-u*Math.sin(angle)+v*Math.cos(angle))
@@ -640,23 +774,16 @@ function wildlife(region,height){
 
 // Chain Kartverket trail records from the car parks to the viewpoints.
 function walkers(patch,groupRoot,lines,preik,camera){
-  const ids=preik?[454,342,456,453,372,371,369,370,384,383,368,366,365,379,382,364,363,361,362,360,359,358,381,356,355,354,353,352,351,349,350,348,347,380,346,345]:
-    [178,177,176,179,175,155,171,166,181]
   const route=[],distance=[]
   let length=0
   const [west,north]=patch.userData.corner
   const {width,height}=patch.geometry.parameters
-  for(const id of ids){
-    const line=lines[id],points=[]
-    for(let i=0;i<line.length;i+=2)points.push(new V(line[i]-west*1000,0,line[i+1]-north*1000))
-    const end=route.at(-1)
-    if(end?end.distanceTo(points.at(-1))<end.distanceTo(points[0]):preik)points.reverse()
-    for(const p of points){
-      const d=route.length?p.distanceTo(route.at(-1)):0
-      if(!d&&route.length)continue
-      length+=d
-      distance.push(length);route.push(p)
-    }
+  for(const [x,z] of track(preik?'preikestolen':'kjerag',lines)){
+    const point=new V(x-west*1000,0,z-north*1000)
+    const d=route.length?point.distanceTo(route.at(-1)):0
+    if(!d&&route.length)continue
+    length+=d
+    distance.push(length);route.push(point)
   }
   const colors=[0xcc4934,0x2466ac,0x268471,0xf7bc39,0x6e467a,0xd76027]
   const pool=[],p=new V(),clip=new V()
@@ -746,7 +873,7 @@ export function summits(scene,land,camera,time,refresh,shore,trails){
     probe.set(x/1000-22.5,height(x,z)*land.scale.y/1000,z/1000-19).project(camera)
     return Math.abs(probe.x)<1+2*margin/span&&Math.abs(probe.y)<1+2*margin/span*camera.right/camera.top
   }
-  return (patch,on,firstPerson=false)=>{
+  return (patch,on,firstPerson=false,clearSky=false,ultra=false)=>{
     const span=2000*camera.right/camera.zoom
     for(const machine of machines)machine.visible=span<1400
     let visible=false
@@ -831,8 +958,7 @@ export function summits(scene,land,camera,time,refresh,shore,trails){
         const photographer=visitor(g,0xcb9a32)
         photographer.root.position.set(484.2,sample(484.2,411.45),411.45)
         photographer.root.rotation.y=Math.PI+1.065
-        photographer.arms.forEach(arm=>arm.rotation.x=-1.9)
-        box(photographer.root,0x262b2e,0,1.53,.44,.25,.16,.14)
+        photoGrip(photographer,false)(1)
         for(const [x,z,t,col] of [[250,403,1.2,0xff5028],[255,406,7.6,0x23bdd2],[260,411,19,0xeebd23]])
           update.push(jumper(g,x,sample(x,z),z,t,col,t===7.6))
         cascade(g,sample,[[-56,326],[-54,313],[-51,300],[-48,292],[-43,282],[-40,273],[-37,256],[-35,238],[-28,225],...runout],2.35,time)
@@ -841,28 +967,49 @@ export function summits(scene,land,camera,time,refresh,shore,trails){
         picnic(g,sample,541,466,-.61,0x326789)
         picnic(g,sample,530,463,-.22,0x375d88)
         picnic(g,sample,539,457,.2,0xc08a45)
-        for(const [x,z,angle,color] of [[538,473,.16,0x277796],[541,473,-.25,0xd9862e],[532,468,-.65,0x68639c]]){
+        for(const [x,z,angle,color] of [[538,473,.16,0x277796],[536,472,-.08,0xd9862e],[532,468,-.65,0x68639c]]){
+          // Walk a ray out from the plateau until the rock falls away.
+          const dx=Math.sin(angle),dz=Math.cos(angle)
+          const height=d=>sample(x+dx*d,z+dz*d)
+          let lip=0
+          while(lip<9&&height(lip)-height(lip+.1)<.45)lip+=.025
+          if(lip>=9)continue
           const prone=visitor(g,color)
-          const [dx,dz]=[Math.sin(angle),Math.cos(angle)]
-          prone.root.position.set(x,sample(x,z)+.25,z)
-          prone.root.rotation.order='YXZ'
-          prone.root.rotation.y=angle
-          prone.root.rotation.x=Math.PI/2-Math.atan((sample(x+dx*1.6,z+dz*1.6)-sample(x,z))/1.6)
-          prone.arms.forEach((arm,i)=>arm.rotation.z=(i?1:-1)*2.62)
+          const feet=lip-1.39
+          const tilt=Math.atan((height(lip-.18)-height(feet))/1.21)
+          const floor=Math.max(...[0,.45,.88,1.23].map(d=>height(feet+d)-d*Math.tan(tilt)))
+          prone.root.position.set(x+dx*feet,floor+.164,z+dz*feet)
+          prone.root.rotation.set(Math.PI/2-tilt,angle,0,'YXZ')
+          prone.arms.forEach((arm,i)=>arm.rotation.z=(i?1:-1)*2.83)
         }
         cliffVisitors(g,sample,update)
       }
-      cache[key]={g,update}
+      const glasses=[]
+      g.traverse(o=>{if(o.userData.shades)glasses.push(o)})
+      const details=[]
+      cache[key]={g,update,glasses,details}
       patch.geometry.addEventListener('dispose',()=>{
         scene.remove(g)
         delete cache[key]
+        for(const mesh of details)mesh.dispose()
         g.traverse(obj=>{
-          if(obj.geometry!==cube&&obj.geometry!==sphere)obj.geometry?.dispose()
+          if(obj.geometry!==cube&&obj.geometry!==sphere&&obj.geometry!==trimSphere)obj.geometry?.dispose()
           if(obj.material?.isShaderMaterial)obj.material.dispose()
         })
       })
     }
-    const {g,update}=cache[key]
+    const {g,update,glasses,details}=cache[key]
+    if(firstPerson&&ultra&&!details.length){
+      const visitors=[]
+      g.traverse(o=>{if(o.userData.outfit)visitors.push(o)})
+      for(const root of visitors)details.push(outfit(root))
+    }
+    for(const mesh of details)mesh.visible=firstPerson&&ultra
+    // The walk supplies rotating picnic groups on this part of the shelf.
+    if(preik)for(const child of g.children){
+      if(child.userData.picnic===2)child.visible=!firstPerson
+    }
+    for(const pair of glasses)pair.visible=clearSky
     g.visible=true
     patch.userData.flyer=g.userData.flyer
     g.scale.set(.001,.001*patch.scale.y,.001)

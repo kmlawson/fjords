@@ -39,7 +39,8 @@ function granite() {
     pixels[4*i] = T.MathUtils.clamp(tone+6,12,255)
     pixels[4*i+1] = T.MathUtils.clamp(tone+lichen*10,12,255)
     pixels[4*i+2] = T.MathUtils.clamp(tone-5-lichen*34,12,255)
-    pixels[4*i+3] = 255
+    // Reuse the spare channel for a seamless weathering field.
+    pixels[4*i+3] = T.MathUtils.clamp(128+v*156,0,255)
   }
   const map = new T.DataTexture(pixels, size, size)
   map.wrapS = map.wrapT = T.RepeatWrapping
@@ -56,14 +57,20 @@ export function mount(ctx) {
   const high = ctx.site === 'kjerag'
   const map = granite()
   const material = new T.MeshLambertMaterial({map, vertexColors:true})
+  material.defines ??= {}
   // Blend three projections in metres. The texture wraps the chamfers
   // continuously and mineral grains stay the same size on vertical faces.
   material.onBeforeCompile = shader => {
-    const vars = 'varying vec3 granitePoint, graniteNormal;\n'
+    const vars = 'varying vec3 granitePoint, graniteNormal;\n#ifdef GRANITE_ULTRA\nvarying float damp, bedding;\n#endif\n'
     shader.vertexShader = vars+shader.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
       granitePoint = position;
-      graniteNormal = normal;`)
+      graniteNormal = normal;
+      #ifdef GRANITE_ULTRA
+        damp = uv.y;
+        bedding = uv.x;
+      #endif
+      `)
     shader.fragmentShader = vars+shader.fragmentShader.replace('#include <map_fragment>',`
       vec3 w = abs(graniteNormal);
       w *= w;
@@ -73,13 +80,53 @@ export function mount(ctx) {
       vec3 stone = texture2D(map,q.xz).rgb*w.y + texture2D(map,q.xy).rgb*w.z
         + texture2D(map,q.zy).rgb*w.x;
       float fleck = texture2D(map,vec2(q.x+.49*q.y,q.z-.71*q.y)*5.71).r;
+      #ifdef GRANITE_ULTRA
+        // Fold the joint plane through all three faces without projection seams.
+        vec2 plane = vec2(q.x+.49*q.y,q.z-.71*q.y);
+        float wash = texture2D(map,plane*.67).a;
+        float pits = texture2D(map,plane.yx*3.2).a;
+        float bed = bedding+.17*(wash-.5)+.032*(pits-.5);
+        // Alternating feldspar and mica bands peter out in pale inclusions.
+        float band = abs(fract(3.*bed+.4*pits)-.5);
+        float mica = (1.-smoothstep(.02,.19,band))*smoothstep(.29,.66,wash)
+          *(1.-smoothstep(.04,.29,fwidth(bed)*3.));
+        stone *= mix(vec3(1.),vec3(.58,.64,.71),mica);
+        float inclusion = smoothstep(.71,.87,pits+.16*(fleck-.5));
+        stone = mix(stone,vec3(.86,.79,.72),inclusion*.46);
+        float cut = abs(fract(bed)-.5);
+        float aa = min(.1,fwidth(bed));
+        float fissure = 1.-smoothstep(.003,.014+aa,cut);
+        float silica = 1.-smoothstep(.002,.012+aa,abs(cut-.028));
+        // Height in metres. Quartz stands proud while joints and mica erode.
+        float relief = .0021*(pits-.5)+.00055*(fleck-.5)
+          +(.0012*silica-.0036*fissure-.0008*mica)*(1.-smoothstep(.01,.08,aa));
+        stone *= 1.+(.31*silica-.78*fissure)*(1.-smoothstep(.01,.08,aa));
+        // Rust leaches below the seam. Moss favours pockets and shaded feet.
+        stone *= mix(vec3(1.),vec3(1.08,.83,.67),wash*(1.-smoothstep(.02,.14,cut)));
+        float cover = smoothstep(.88,1.04,wash+.29*pits+.13*fleck+.41*damp);
+        stone = mix(stone,vec3(.32,.39,.135)*(.52+pits),cover*.87);
+        relief += .002*cover;
+      #endif
       diffuseColor.rgb *= stone*(.51+.79*fleck);`)
+    // Recover the surface gradient in view space from the existing samples.
+    shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>',`
+      #include <normal_fragment_maps>
+      #ifdef GRANITE_ULTRA
+        vec3 rockDx = -dFdx(vViewPosition), rockDy = -dFdy(vViewPosition);
+        vec3 rockU = cross(rockDy,normal), rockV = cross(normal,rockDx);
+        float area = dot(rockDx,rockU);
+        vec3 slope = (rockU*dFdx(relief)+rockV*dFdy(relief))*sign(area)/max(abs(area),1e-10);
+        normal = normalize(normal-slope*min(1.,.55/max(length(slope),.0001)));
+      #endif`)
   }
   const palette = [0xb4b1ac, 0x99989a, 0xa5a39c, 0x888885, 0xb9ada0].map(c => new T.Color(c))
   const span = 64, batches = new Map()
+  let ultra = false
 
   function build(k) {
     const rand = generator(Math.imul(k+1, 2654435761) ^ (high ? 64883 : 3175))
+    // Weathering must never advance the placement or ground fracture sequence.
+    const weather = generator(Math.imul(k+1, 1597334677))
     const positions = [], colors = [], uv = [], indices = []
     function rock(x,z,r,angle,slab) {
       const y = ground(x,z), h = r * (slab ? .13 + .16*rand() : .39 + .63*rand())
@@ -91,32 +138,71 @@ export function mount(ctx) {
       const tilt = (rand()-.5)*(slab?.89:.38)
       const cos = Math.cos(angle), sin = Math.sin(angle)
       const start = positions.length/3, n = r < .15 ? 5 : r < .48 ? 9 : 16
+      // Bedding follows each detached block in local space. Reuse the
+      // first UV component so the batch size and texture budget stay fixed.
+      const strata = ultra ? generator(Math.floor((x*71+z*113)*8192)) : null
+      const phase = ultra ? strata() : 0
+      const pitch = ultra ? (strata()-.5)*(slab ? .38 : 1.48) : 0
+      const frequency = ultra ? 1.1+strata()*2.4 : 0
       function vertex(a,b,e,light,base = false) {
         const X = cos*a - sin*b, Z = sin*a + cos*b
         const slope = (dx*X + dz*Z)*.82
         if (base) e = Math.min(e,ground(x+X,z+Z)-y-slope-.1*r)
         positions.push(x+X,y+slope+e,z+Z)
         colors.push(c.r*light,c.g*light,c.b*light)
-        uv.push(x+X,z+Z)
+        uv.push(ultra ? phase+frequency*(e+pitch*b+.11*a) : x+X,ultra ? Math.max(0,1-light) : z+Z)
       }
       // A chipped block with a slightly pitched crown and a dark foot.
       // Rounded corners share normals, planar shoulders stay broad.
       const power = slab ? .59 : .62+rand()*.36
       const edge = t=>Math.sign(t)*Math.abs(t)**power
-      const rings = r<.15 ? 2 : 4
+      const detailed = ultra && r >= .15
+      const split = detailed && r >= .48 && weather() < .54
+      const rings = r<.15 ? (ultra ? 3 : 2) : split ? 8 : detailed ? 6 : 4
+      const strike = detailed ? weather()*Math.PI*2 : 0
+      const cut = detailed ? .49+.32*weather() : 1
+      const dip = detailed ? .24*(weather()-.5) : 0
+      const crossCut = detailed && strata()<.65 ? .46+.36*strata() : 2
+      const along = Math.cos(strike), across = Math.sin(strike)
       vertex(0,0,h,1.06)
       for (let i = 0; i < n; i++) {
         const theta = (i+.28*rand())*2*Math.PI/n
-        const radius = r*(.78+.18*rand()+.11*Math.cos(3*theta+angle))
+        let radius = r*(.78+.18*rand()+.11*Math.cos(3*theta+angle))
+        // Clip one flank along a joint plane, leaving an asymmetric block.
+        if(detailed){
+          const u = edge(Math.cos(theta)), v = edge(Math.sin(theta))
+          const normal = u*along+v*across
+          const transverse = v*along-u*across
+          if(transverse>crossCut)radius=Math.min(radius,r*crossCut/transverse)
+          if(normal>cut)radius=Math.min(radius,r*cut/normal)
+        }
         const b = edge(Math.sin(theta))*radius*aspect
         const a = edge(Math.cos(theta))*radius*.91+skew*b
         const inset = slab ? .69+.13*Math.cos(2*theta+angle) : .55+.15*rand()
         const crown = h*(.88+.18*rand()+tilt*a/r)
-        if(rings===4){
+        if(detailed){
+          const lip = inset+(.92-inset)*(.48+.31*weather())
+          const topLight = .97+.11*rand()
+          const shoulder = Math.max(.39*h,crown*(slab?.78:.61)+h*(rand()-.5)*.18)
+          const top = crown*(slab?.97:.88)
+          vertex(a*inset,b*inset,top,topLight)
+          vertex(a*lip,b*lip,top*.77+shoulder*.23,.94+.07*weather())
+          vertex(a*.92,b*.92,shoulder,.81+.16*rand())
+          // A dipping seam opens unevenly between two weathered lips.
+          const level = Math.min(shoulder-.06*h,h*(.39+dip*b/r))
+          if(split){
+            const recess = .97-.09*weather()
+            vertex(a*.98,b*.98,level+.055*h,.75)
+            vertex(a*recess,b*recess,level,.29)
+          }
+          vertex(a*.99,b*.99,level-.045*h,.66+.08*weather())
+        }else if(rings===3){
+          vertex(a*inset,b*inset,crown*.77,.91)
+        }else if(rings===4){
           vertex(a*inset,b*inset,crown*(slab?.97:.88),.97+.11*rand())
           vertex(a*.92,b*.92,crown*(slab?.78:.61)+h*(rand()-.5)*.18,.81+.16*rand())
         }
-        vertex(a,b,h*(.08+.22*rand()),.38+.28*rand())
+        vertex(a,b,h*(.08+(detailed ? .13 : .22)*rand()),.38+.28*rand())
         vertex(a*.92,b*.92,-.18*r,.14,true)
         const p = start+1+rings*i, q = start+1+rings*((i+1)%n)
         indices.push(start,q,p)
@@ -139,7 +225,7 @@ export function mount(ctx) {
           positions.push(X,ground(X,Z)+.009,Z)
           const tone=side===0?.095:side>0?.49:.31
           colors.push(tone,tone*.94,tone*.88)
-          uv.push(X,Z)
+          uv.push(ultra ? .21 : X,ultra ? 0 : Z)
         }
         if(i)for(const j of [base-3,base-2])indices.push(j,j+1,j+3,j+1,j+4,j+3)
         x+=dx*.122
@@ -196,6 +282,10 @@ export function mount(ctx) {
     geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
     geometry.setIndex(indices)
     geometry.computeVertexNormals()
+    return geometry
+  }
+  function createBatch(k) {
+    const geometry = build(k)
     const mesh = new T.Mesh(geometry,material)
     mesh.name = 'Trailside granite'
     group.add(mesh)
@@ -213,9 +303,20 @@ export function mount(ctx) {
       batches.delete(i)
     }
     for (let i = Math.max(0,k-2); i <= k+2 && i*span < length; i++) {
-      if (!batches.has(i)) batches.set(i,build(i))
+      if (!batches.has(i)) batches.set(i,createBatch(i))
     }
   }
   update()
+  ctx.onQuality(tier=>{
+    if(ultra === (tier===3))return
+    ultra = tier===3
+    if(ultra)material.defines.GRANITE_ULTRA = 1
+    else delete material.defines.GRANITE_ULTRA
+    material.needsUpdate = true
+    for(const [i,mesh] of batches){
+      mesh.geometry.dispose()
+      mesh.geometry=build(i)
+    }
+  })
   return {update,dispose(){ map.dispose() }}
 }

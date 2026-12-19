@@ -1,3 +1,5 @@
+import {depthIndex,cells,footprint} from './bathymetry.js'
+import {coordinates} from './tracks.js'
 // North–south profiles on the regional 50 m terrain grid.
 export function render(root,{nb,land}){
   const t=(en,no)=>nb?no:en
@@ -19,6 +21,8 @@ export function render(root,{nb,land}){
   <div>${t('Move the line along the fjord. Compare the narrow channel near Lysebotn with the basin west of Flørli.','Flytt linjen langs fjorden. Sammenlign det smale løpet ved Lysebotn med bassenget vest for Flørli.')}</div>
   <canvas width="1320" height="780" style="touch-action:pan-y;cursor:crosshair" aria-label="${t('Depth map, north up','Dybdekart med nord opp')}"></canvas>
   <div class="key">0 m <i></i> 450 m</div>
+  <label><span>${t('Show only indexed survey areas','Vis bare registrerte måleområder')}</span><input type="checkbox" disabled></label>
+  <small>${t('Grey marks missing or filtered cells. Survey boundaries indicate source coverage. Individual values may be interpolated.','Grått viser manglende eller filtrerte data. Måleområdene viser kildedekning. Enkeltverdier kan være interpolert.')}</small>
   <label for="f6cut">${t('Section location','Plassering av snitt')} <output></output></label>
   <input id="f6cut" type="range" min="80" max="710" value="300" disabled>
   <canvas width="1200" height="500" role="img"></canvas>
@@ -27,17 +31,18 @@ export function render(root,{nb,land}){
   <input id="f6level" type="range" min="-450" max="0" step="5" value="0" disabled>
   <small>${t('Lower the water to expose the seabed. Each section spans 4 km from north to south. Dashed line at sea level. Blank strips mark missing depths. The simulation ignores connections between basins.','Senk vannstanden for å se fjordbunnen. Hvert snitt viser 4 km fra nord til sør. Den stiplede linjen viser havnivået. Blanke felt mangler dybdedata. Simuleringen ser bort fra forbindelser mellom bassengene.')}</small>
   <small><a target="_blank" rel="noopener noreferrer" href="https://emodnet.ec.europa.eu/en/bathymetry">EMODnet Bathymetry ↗</a> · ${t('Estimated depths on a coarse grid. Unsuitable for navigation.','Anslåtte dybder fra et grovt rutenett. Uegnet til navigasjon.')}</small>`
-  const [map,chart]=box.querySelectorAll('canvas'),[cut,level]=box.querySelectorAll('input')
+  const [map,chart]=box.querySelectorAll('canvas'),[survey,cut,level]=box.querySelectorAll('input')
   const [position,water]=box.querySelectorAll('output'),summary=box.querySelectorAll('strong')[1]
   const abort=new AbortController()
   const read=async path=>{
     const r=await fetch(path,{signal:abort.signal})
     if(!r.ok)throw Error(path)
+    if(path==='depth-source.bin')return new Uint8Array(await r.arrayBuffer())
     return path.endsWith('bin')?new Uint16Array(await r.arrayBuffer()):r.json()
   }
-  Promise.all([read('depth.bin'),read('locations.json?v=2')]).then(([depth,{grid}])=>{
+  Promise.all([read('depth.bin'),read('locations.json?v=2'),read('depth-source.bin').catch(()=>[])]).then(([depth,{grid},flags])=>{
     if(abort.signal.aborted)return
-    if(depth.length!==826*365)throw Error('depth grid')
+    if(depth.length!==cells)throw Error('depth grid')
     const heights=land.geometry.attributes.position
     const base=document.createElement('canvas')
     base.width=660;base.height=390
@@ -48,26 +53,27 @@ export function render(root,{nb,land}){
       const a=f<1?[132,228,210]:[22,143,179],z=f<1?[22,143,179]:[16,45,97]
       return 'rgb('+a.map((n,i)=>Math.round(n+(z[i]-n)*(f<1?f:f-1))).join(',')+')'
     }
-    // Match the coordinate interpolation and EMODnet cell lookup in inspect.js.
-    for(let y=100;y<490;y++)for(let x=70;x<730;x++){
-      let h=Math.round(1000*heights.getY(y*901+x))
-      if(h<2){
-        const j=Math.floor(y/40),k=Math.floor(x/40),u=x/40-k,v=y/40-j
-        const coord=n=>{
-          const row=r=>grid[r][k][n]*(1-u)+grid[r][k+1][n]*u
-          return row(j)*(1-v)+row(j+1)*v
+    const source=new Uint8Array(profile.length)
+    const basin=new Uint8Array(profile.length)
+    function rebuild(){
+      for(let y=100;y<490;y++)for(let x=70;x<730;x++){
+        let h=Math.round(1000*heights.getY(y*901+x))
+        if(h<2){
+          const index=depthIndex(...coordinates(grid,x*50,y*50))
+          const flag=flags.length===cells?flags[index]:255
+          basin[(y-100)*660+x-70]=depth[index]>0
+          source[(y-100)*660+x-70]=flag
+          h=survey.checked&&!(flag&2)?NaN:-depth[index]||NaN
         }
-        const col=Math.floor((coord(0)-6)*960),row=Math.floor((59.16041666666666-coord(1))*960)
-        h=-depth[row*826+col]||NaN
+        profile[(y-100)*660+x-70]=h
+        b.fillStyle=isNaN(h)?'#a6b5b4':h<0?colour(-h):'hsl(151 13% '+(25+Math.round(h/32))+'%)'
+        b.fillRect(x-70,y-100,1,1)
       }
-      profile[(y-100)*660+x-70]=h
-      b.fillStyle=isNaN(h)?'#a6b5b4':h<0?colour(-h):'hsl(151 13% '+(25+Math.round(h/32))+'%)'
-      b.fillRect(x-70,y-100,1,1)
     }
     function paint(){
       const x=+cut.value,surface=+level.value
       let first,last
-      for(let y=0;y<390;y++)if(profile[y*660+x-70]<0){first??=y;last=y}
+      for(let y=0;y<390;y++)if(basin[y*660+x-70]){first??=y;last=y}
       const mid=Math.max(40,Math.min(350,Math.round((first+last)/2)||170))
       const line=(x-70)*2+1
       m.imageSmoothingEnabled=false
@@ -86,11 +92,11 @@ export function render(root,{nb,land}){
       const py=h=>370-h*.21
       const ramp=c.createLinearGradient(0,py(surface),0,py(surface-450))
       ramp.addColorStop(0,colour(0));ramp.addColorStop(.5,colour(225));ramp.addColorStop(1,colour(450))
-      let deepest=0
+      let deepest=0,kind
       for(let i=0;i<80;i++){
         const h=profile[(mid-40+i)*660+x-70],px=120+i*13
         if(isNaN(h))continue
-        deepest=Math.max(deepest,-h)
+        if(-h>deepest){deepest=-h;kind=source[(mid-40+i)*660+x-70]}
         c.fillStyle=h<0?'#906c4c':'#405d51'
         c.fillRect(px,py(h),13,500-py(h))
         if(h<surface){c.fillStyle=ramp;c.fillRect(px,py(surface),13,py(h)-py(surface))}
@@ -101,8 +107,12 @@ export function render(root,{nb,land}){
       for(const h of [1500,1000,500,0,-500])c.fillText(h+' m',110,py(h)+10)
       c.fillText('N',155,38);c.fillText('S',1155,38)
       summary.textContent=deepest?t('Deepest sample ≈ ','Største anslåtte dybde ≈ ')+deepest+' m · '+t('Remaining depth ≈ ','Gjenværende dybde ≈ ')+Math.max(0,deepest+surface)+' m':t('No depth estimates','Ingen dybdeanslag')
+      if(deepest)summary.textContent+=' · '+footprint(kind,t)
       chart.setAttribute('aria-label',position.value+' · '+summary.textContent)
     }
+    survey.disabled=flags.length!==cells
+    survey.onchange=()=>{rebuild();paint()}
+    rebuild()
     level.disabled=cut.disabled=false
     cut.oninput=level.oninput=paint
     map.onpointerdown=e=>{map.setPointerCapture(e.pointerId);move(e)}

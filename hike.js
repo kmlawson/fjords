@@ -32,7 +32,7 @@ export function hikeTerrain(mesh,heights,camera){
     return {base:tile.geometry,g,x,z}
   }
   geom.addEventListener('dispose',()=>{for(const {g,base} of cache.values()){g.dispose();base.dispose()}})
-  mesh.userData.refine=(span,eye=camera)=>{
+  mesh.userData.refine=(span,eye=camera,reach=.16)=>{
     fine=span<.85
     mesh.userData.fine=fine
     eye.updateMatrixWorld()
@@ -42,7 +42,7 @@ export function hikeTerrain(mesh,heights,camera){
     for(const tile of tiles){
       let entry=cache.get(tile)
       const bounds=(entry?.base||tile.geometry).boundingSphere
-      if(!fine||(eye.isPerspectiveCamera?bounds.center.distanceTo(eye.position)>bounds.radius+.16:frustum.planes.some(p=>p.distanceToPoint(bounds.center)<-bounds.radius-.025))){
+      if(!fine||(eye.isPerspectiveCamera?bounds.center.distanceTo(eye.position)>bounds.radius+reach:frustum.planes.some(p=>p.distanceToPoint(bounds.center)<-bounds.radius-.025))){
         if(entry){tile.geometry=entry.base;entry.g.dispose();cache.delete(tile)}
         continue
       }

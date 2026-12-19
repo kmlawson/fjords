@@ -1,19 +1,26 @@
 // Ordered Kartverket Turrutebasen records. Coordinates in metres from map NW.
+// Local metre coordinates pin both ends even if the source rows are reordered.
+const endpoints={
+  preikestolen:[[6486,13315],[9448,14059]],
+  kjerag:[[36258,8471],[32880,9711]]
+}
 const ids={
   preikestolen:[454,342,456,453,372,371,369,370,384,383,368,366,365,379,382,364,363,361,362,360,359,358,381,356,355,354,353,352,351,349,350,348,347,380,346,345],
   kjerag:[178,177,176,179,175,155,171,166,181]
 }
 export function track(site,lines){
-  const out=[]
+  const [start,finish]=endpoints[site],out=[]
   for(const id of ids[site]){
     const line=lines[id],part=[]
     for(let j=0;j<line.length;j+=2)part.push([line[j],line[j+1]])
-    const end=out.at(-1)
+    const end=out.at(-1)??start
     const gap=p=>Math.hypot(end[0]-p[0],end[1]-p[1])
-    if(end?gap(part.at(-1))<gap(part[0]):site==='preikestolen')part.reverse()
-    if(end&&gap(part[0])===0)part.shift()
+    if(gap(part.at(-1))<gap(part[0]))part.reverse()
+    if(gap(part[0])!==0)throw Error('Disconnected '+site+' segment '+id)
+    if(out.length)part.shift()
     out.push(...part)
   }
+  if(out.at(-1).some((v,i)=>v!==finish[i]))throw Error('Unexpected destination for '+site)
   return out
 }
 // Bilinear interpolation of a 2 km grid transformed from ETRS89 / UTM 32N.

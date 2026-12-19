@@ -98,6 +98,17 @@ vec3 landscape(vec3 base,vec3 p,float water,vec2 uv,float faceUp){
   slab*=luminosity*(1.+.23*layers-.26*joint+.18*cracks);
   land=mix(land,slab,bare*.56);
   float ledge=smoothstep(.32,.73,growth)*smoothstep(.08,.54,up);
+  // Long split columns and darker seams on the fjord face, seen in 6928 and 6931.
+  float pulpit=cliff*(1.-smoothstep(180.,580.,distance(pos,vec2(9435.,14075.))));
+  if(pulpit>0.){
+    vec2 drift=vec2(height*.08+fold*4.+layers*.35,0.);
+    float columns=mix(field((eastWall+drift)/vec2(12.,62.)),
+                      field((northWall+drift)/vec2(12.,62.)),blend);
+    float seam=1.-smoothstep(.004,.035,abs(columns+.035*fissure));
+    vec3 stone=mix(granite,granite.bgr,.39);
+    granite=mix(granite,stone*(1.+.57*columns-.37*seam+.14*cracks),pulpit);
+    ledge+=pulpit*(1.-ledge)*smoothstep(.14,.38,up)*smoothstep(.12,.42,broad+strata);
+  }
   granite=mix(granite,land*.79,ledge*.73);
   land=mix(land,granite,cliff*.98);
   if(wooded){

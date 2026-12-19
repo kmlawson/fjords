@@ -16,15 +16,24 @@ export function mount(ctx){
       .walkProfile button{display:flex;width:100%;justify-content:space-between;gap:8px;min-height:36px;padding:0 14px;border:0;border-radius:16px;background:transparent;font:600 12px system-ui;font-variant-numeric:tabular-nums}
       .walkProfile button:hover{background:#193e3910}
       .walkProfile :focus-visible{outline:2px solid #24594d;outline-offset:-3px}
-      .walkProfile span{margin-left:auto}
+      .walkProfile span{margin-left:auto;text-align:right}
+      .walkProfile button small{display:block;font:500 11px system-ui;color:#40635b;text-transform:none;letter-spacing:normal}
+      .walkProfile button{padding-block:5px;white-space:normal}
       .walkProfile [aria-expanded=true] svg{transform:rotate(180deg)}
       .walkProfile:has([aria-expanded=false]){width:max-content;max-width:94vw}
       .walkProfile [role=slider]{height:44px;position:relative;margin:0 14px 2px;touch-action:none;cursor:ew-resize}
       .walkProfile [role=slider] svg{display:block;width:100%;height:100%}
       .walkProfile i{position:absolute;height:40px;width:2px;background:#193e39aa;top:2px;transform:translateX(-50%)}
       .walkProfile i:after{content:"";position:absolute;top:var(--alt);left:50%;transform:translate(-50%,-50%);width:8px;height:8px;border:2px solid #193e39;background:#ffcb55;border-radius:50%}
+      @media(pointer:coarse) and (orientation:landscape){
+        .walkProfile,.walkProfile:has([aria-expanded=false]){max-width:calc(100vw - 176px - env(safe-area-inset-left) - env(safe-area-inset-right))}
+      }
+      @media(orientation:portrait) and (max-width:370px){
+        .walkProfile button{padding-inline:8px;gap:4px;font-size:11px}
+        .walkProfile button small{font-size:10px}
+      }
     </style>
-    <button type="button">${title}<span></span>
+    <button type="button">${title}<span><b></b><small></small></span>
       <svg width="12" height="8" aria-hidden="true"><path d="M1 7L6 2L11 7" stroke="currentColor" stroke-width="2" fill="none"/></svg>
     </button>
     <div role="slider" tabindex="0" title="${hint}" aria-label="${nb?'Avstand fra start':'Distance from start'}" aria-valuemin="0" aria-valuemax="${Math.round(length)}">
@@ -34,17 +43,28 @@ export function mount(ctx){
       </svg>
       <i></i>
     </div>`
-  const toggle=panel.querySelector('button'),label=panel.querySelector('span')
+  const toggle=panel.querySelector('button'),label=panel.querySelector('b'),clock=panel.querySelector('small')
   const chart=panel.querySelector('[role=slider]'),marker=panel.querySelector('i')
   function expand(open){
     toggle.setAttribute('aria-expanded',String(open))
     chart.hidden=!open
   }
-  expand(innerHeight>460)
-  toggle.onclick=()=>expand(chart.hidden)
-  let previous
+  let preferred=innerHeight>460,arrived=false,dragging=false,previous
+  expand(preferred)
+  toggle.onclick=()=>{
+    preferred=chart.hidden
+    expand(preferred)
+  }
   function update(){
     const d=state.d
+    // Keep the slider available throughout a drag, even beyond the last sample.
+    const atEnd=!state.roam&&!dragging&&(state.direction>0?d>=length:d<=0)
+    if(atEnd!==arrived){
+      arrived=atEnd
+      if(arrived&&document.activeElement===chart)toggle.focus({preventScroll:true})
+      expand(!arrived&&preferred)
+    }
+    if(state.daylight&&clock.textContent!==state.daylight)clock.textContent=state.daylight
     if(previous===d)return
     const altitude=at(d).y
     marker.style.left=100*d/length+'%'
@@ -67,8 +87,10 @@ export function mount(ctx){
   chart.onpointerdown=e=>{
     if(!e.isPrimary||e.button!==0)return
     chart.setPointerCapture(e.pointerId)
+    dragging=true
     scrub(e)
   }
+  chart.onlostpointercapture=()=>{dragging=false;update()}
   chart.onpointermove=e=>{
     if(chart.hasPointerCapture(e.pointerId))scrub(e)
   }

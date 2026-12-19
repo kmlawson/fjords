@@ -53,13 +53,8 @@ for f in json.load(open(cached('towns.json','https://kart.ssb.no/api/ogc/v1/tett
 x,y=np.meshgrid(np.arange(24)*2000,np.arange(20)*2000)
 ll=np.array(transform(25832,4326,329000+x.ravel(),6556000-y.ravel())).T.reshape(20,24,2)
 save('locations.json',dict(towns=towns,grid=ll.round(8).tolist()))
-# Negative seabed values only. No interpolation over land or missing cells.
-src=cached('depth/mean.tif','https://ows.emodnet-bathymetry.eu/wcs?service=WCS&request=GetCoverage&version=2.0.1&coverageId=emodnet__mean&subset=Long(6,6.86)&subset=Lat(58.78,59.16)&format=image/tiff')
-with rasterio.open(src) as f:
-    depth=-f.read(1)
-    depth[(depth<=0)|(depth>1000)]=0
-    np.rint(depth).astype('<u2').tofile('depth.bin')
-    print(f.transform,f.shape)
+from bathymetry import build as build_depths
+build_depths()
 
 # Clip interpolated depths to NVE's lake polygons at the survey date.
 from scipy.interpolate import LinearNDInterpolator
