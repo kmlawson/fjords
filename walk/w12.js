@@ -76,7 +76,7 @@ export function mount(ctx){
   const {group,scene,camera,state}=ctx
   const terrain=backdrop(ctx)
   const previousFog=scene.fog,previousBackground=scene.background
-  const haze=new T.Color(0xc6deed)
+  const haze=new T.Color(0xd2dae1)
   const data=new Uint8Array(128*128)
   let seed=122
   for(let i=0;i<data.length;i++){
@@ -114,18 +114,25 @@ export function mount(ctx){
         vec3 d=normalize(ray);
         float h=max(0.,d.y);
         float light=max(0.,dot(d,normalize(vec3(4.,7.,3.))));
-        vec3 blue=mix(haze,vec3(.054,.23,.52),1.-exp(-3.6*h));
-        vec2 p=d.xz*vec2(.028,.042)/max(h,.045)+vec2(drift,.37);
-        float w=cloud(p);
-        vec3 white=mix(vec3(.62,.72,.81),vec3(1.,.985,.96),smoothstep(.51,.76,w));
-        vec3 sky=mix(blue,white,smoothstep(.535,.69,w)*smoothstep(.04,.32,h)*.91);
-        sky+=vec3(1.,.91,.71)*(.38*pow(light,14.)+.52*pow(light,400.)+smoothstep(.99993,.99999,light));
+        // Long high streaks above broken, darker banks, as in IMG_6877.
+        vec3 blue=mix(haze,vec3(.095,.235,.41),1.-exp(-3.1*h));
+        vec2 plane=d.xz/max(h,.055);
+        vec2 p=plane*vec2(.008,.013)+vec2(drift,.37);
+        float veil=cloud(plane*vec2(.006,.039)+vec2(.28,drift*.36));
+        blue=mix(blue,vec3(.79,.825,.86),smoothstep(.31,.76,veil)*.55);
+        float w=cloud(p+.003*vec2(veil,veil-.5));
+        float bank=smoothstep(.34,.55,w);
+        float thickness=smoothstep(.43,.77,w);
+        vec3 base=mix(vec3(.87,.89,.92),vec3(.21,.249,.297),thickness);
+        float glow=pow(light,9.)*(1.-.79*thickness);
+        vec3 sky=mix(blue,base,bank)+vec3(1.,.94,.85)*(.42*glow+.47*pow(light,250.)*(1.-bank));
+        sky=mix(haze,sky,smoothstep(.0,.205,h));
         gl_FragColor=vec4(sky,1.);
         #include <colorspace_fragment>
       }`
   }))
   sky.renderOrder=1000
-  scene.fog=new T.FogExp2(haze,.29)
+  scene.fog=new T.FogExp2(haze,.34)
   scene.background=haze
   group.add(terrain,sky)
   return {

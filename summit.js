@@ -1,4 +1,4 @@
-import {mount as sheep} from './walk/w6.js?v=2'
+import {mount as sheep} from './walk/w6.js?v=3'
 import tractors from './fields.js'
 import * as T from './vendor/three.module.min.js'
 

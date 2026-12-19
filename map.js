@@ -411,7 +411,7 @@ async function start(){
         drawBuildings=module.buildings(scene,draw,roadLayer.paint)
       })
       if(enhancedOn&&(patch||width<4.8))once('scenes',async()=>{
-        const module=await import('./summit.js?v=11')
+        const module=await import('./summit.js?v=12')
         summit=module.summits(scene,land,camera,clockWater,draw,shore,roadLayer.layers[1])
         draw()
       })
@@ -677,7 +677,7 @@ async function start(){
     walk.disabled=true
     walk.textContent='…'
     try{
-      const [module,lines]=await Promise.all([import('./walk/journey.js?v=2'),roadLayer.layers[1].data||fetch('./trails.json?v=3').then(r=>r.json())])
+      const [module,lines]=await Promise.all([import('./walk/journey.js?v=3'),roadLayer.layers[1].data||fetch('./trails.json?v=3').then(r=>r.json())])
       if(mesh!==patch)return
       document.body.classList.add('walking')
       following=null
@@ -798,15 +798,15 @@ async function start(){
       controls.target.set(0,(preik ? .34 : .53)*patch.scale.y,0)
       camera.position.copy(controls.target).add(preik?new T.Vector3(45,75,50):new T.Vector3(-45,85,-45))
       if(hike){
-        controls.target.set(0,(preik?.5379693:.792)*patch.scale.y,preik?.0356345:0)
-        camera.position.setFromSphericalCoords(100,1.0546146,.321102).add(controls.target)
+        if(!preik)setScale(1)
+        controls.target.set(preik?0:.0887803,preik?.5379693*patch.scale.y:.9516359,preik?.0356345:.2669179)
+        camera.position.setFromSphericalCoords(100,preik?1.0546146:1.0372577,preik?.321102:2.8595436).add(controls.target)
         if(!$('#trails').checked){$('#trails').checked=true;$('#trails').onchange()}
       }
       controls.maxZoom=15000
       camera.zoom=(camera.right-camera.left)/Math.max(preik?1.65:2.08,(2.04+.65*(patch.scale.y-1))*innerWidth/innerHeight)
       if(hike){
-        const width=preik?4.32:5.45
-        camera.zoom=Math.min(13.6560975,camera.right*2/Math.max(width,(preik?1.88:2.3)*innerWidth/innerHeight))
+        camera.zoom=preik?Math.min(13.6560975,camera.right*2/Math.max(4.32,1.88*innerWidth/innerHeight)):10.8256881
       }
       camera.updateProjectionMatrix()
       controls.update()

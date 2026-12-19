@@ -5,67 +5,100 @@ function random(seed){
   return ()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296
 }
 
-// Unit-height templates with baked light variation across leaves and shoots.
-function plant(kind){
-  const positions=[],colors=[],r=random(732+kind)
-  function face(a,b,c,tint,light){
-    positions.push(...a,...b,...c)
-    const color=new T.Color(tint).multiplyScalar(light)
-    for(let i=0;i<3;i++)colors.push(color.r,color.g,color.b)
+// One seeded, alpha-tested branch texture per species, shared across the
+// corridor. Midribs begin at bottom centre so boughs meet their trunks.
+function bough(pine){
+  const c=document.createElement('canvas'),g=c.getContext('2d'),r=random(pine?724:113)
+  c.width=c.height=256
+  g.lineCap='round'
+  function line(x,y,a,b,w,color){
+    g.strokeStyle=color
+    g.lineWidth=w
+    g.beginPath()
+    g.moveTo(x,y)
+    g.lineTo(a,b)
+    g.stroke()
   }
-  function ring(x,y,z,w,n,offset,jitter){
-    return Array.from({length:n},(_,i)=>{
-      const a=i*tau/n+offset,d=w*(1-jitter*r())
-      return [x+Math.cos(a)*d,y+w*jitter*(r()-.5),z+Math.sin(a)*d]
-    })
-  }
-  function crown(x,y,z,w,h,n,color,spire=false){
-    const edge=ring(x,y,z,w,n,r()*tau,.38)
-    for(let i=0;i<n;i++){
-      const a=edge[i],b=edge[(i+1)%n]
-      face(a,b,[x,y+h,z],color,.74+r()*.52)
-      face(b,a,[x,y-h*(spire?.14:.72),z],color,.48+r()*.21)
+  const bark=pine?'#685640':'#726453'
+  line(128,256,128,13,4,bark)
+  for(let i=0;i<31;i++){
+    const q=i/31,y=249-q*223,sign=i%2?1:-1
+    const d=sign*(.55+r()*.45)*(pine?115*(1-q)**.63:95*Math.sin(.5+q*2.4))
+    const h=Math.min(16+r()*50,y-16)
+    line(128,y,128+d,y-h,1.6,bark)
+    for(let k=0;k<21;k++){
+      const t=r(),x=128+t*d,z=y-t*h
+      const l=(.45+.55*r())*(.65+t*.35)*(.7+.3*q)
+      if(pine){
+        const a=x+sign*(9+r()*14),b=z-19+r()*28
+        line(x,z,a,b,2,'#2b4126')
+        for(let j=0;j<5;j++){
+          const u=r()
+          line(x+(a-x)*u,z+(b-z)*u,a+sign*r()*9,b-13+r()*24,1.45,
+            'rgb('+[115*l,151*l,98*l].join(',')+')')
+        }
+      }else{
+        const a=x-19+38*r(),b=z-r()*24
+        line(x,z,a,b,1,bark)
+        g.fillStyle='rgb('+[158*l,186*l,103*l].join(',')+')'
+        g.beginPath()
+        g.ellipse(a,b,3+r()*3,5+r()*4,tau*r(),0,tau)
+        g.fill()
+      }
     }
+  }
+  g.fillStyle='white'
+  g.fillRect(0,248,8,8)
+  const texture=new T.CanvasTexture(c)
+  texture.colorSpace=T.SRGBColorSpace
+  return texture
+}
+
+function plant(kind){
+  const positions=[],colors=[],uv=[],r=random(732+kind),pine=kind===0,shrub=kind>=2
+  function point(x,y,z,u,v,color){
+    positions.push(x,y,z)
+    uv.push(u,v)
+    colors.push(color.r,color.g,color.b)
   }
   function stem(x,y,z,w,color){
-    const base=ring(0,-.09,0,w,5,0,.13),tip=ring(x,y,z,w*.24,5,0,0)
-    for(let i=0;i<5;i++){
-      const j=(i+1)%5
-      face(base[i],base[j],tip[i],color,.64+i*.09)
-      face(tip[i],base[j],tip[j],color,.64+i*.09)
+    const n=6
+    for(let i=0;i<n;i++){
+      const tint=new T.Color(color).multiplyScalar(.56+r()*.49)
+      for(const j of [0,1,2,1,3,2]){
+        const a=(i+(j%2))*tau/n,top=j>1,k=w*(top?.19:1)
+        point(k*Math.cos(a)+(top?x:0),top?y:-.09,k*Math.sin(a)+(top?z:0),.015,.015,tint)
+      }
     }
   }
-  if(kind===0){
-    stem(0,.94,0,.019,0x695243)
-    for(let i=0;i<7;i++){
-      const y=.23+i*.106,w=(1-i*.116)*.235
-      crown(0,y,0,w,.22-i*.014,11,[0x294333,0x32503d,0x416049][i%3],true)
-    }
-  }else if(kind===1){
-    stem(.048,.88,0,.021,0xbbb298)
-    stem(-.115,.62,.05,.012,0x9e9784)
-    for(let i=0;i<12;i++){
-      const a=i*2.4,y=.41+i*.043,d=.17*(1-i/14)
-      const x=.035+d*Math.cos(a),z=d*Math.sin(a)
-      face([0,y-.21,0],[.026,y-.21,.013],[x,y,z],0x776f55,1)
-      crown(x,y,z,.125+r()*.074,.15,6,[0x62743a,0x748447,0x82914c][i%3])
-    }
-  }else if(kind===2){
-    for(let i=0;i<6;i++){
-      const x=r()-.5,z=r()-.5,y=.29+r()*.31
-      crown(x,y,z,.47,.48,4,i%2?0x646631:0x50532b)
-      if(i%2) crown(x,y+.35,z,.16,.26,3,0xad6881)
-    }
-  }else{
-    for(let i=0;i<16;i++){
-      const x=r()-.5,z=r()-.5
-      face([x-.067,-.24,z],[x+.067,-.24,z+.06],[1.65*x,.36+r()*.69,z*1.68],
-        i%3?0x959447:0xb7a365,.6+r()*.6)
+  if(pine)stem(0,.99,0,.015,0x695243)
+  else if(!shrub){
+    stem(.048,.87,0,.015,0xbbb298)
+    stem(-.115,.62,.05,.011,0x9e9784)
+  }
+  const count=shrub?13:pine?72:41
+  for(let i=0;i<count;i++){
+    const t=i/count,a=i*2.4+r()*.45,dx=Math.cos(a),dz=Math.sin(a)
+    const y=shrub?-.05:pine?.16+t*.81:.19+t*.59
+    const d=(.72+r()*.47)*(shrub?.99-t*.77:pine?.25*(1-t)**.69:.26*(1-.54*t))
+    const rise=shrub?.4+t*.6:pine?(t-.39)*.13+.12*(r()-.5):.16+r()*.12
+    const w=shrub?.41:pine?.45*d:.119
+    const alt=!pine&&!shrub&&i%3===1&&y<.62
+    const x=shrub||pine?0:alt?-.115*y/.62:.048*y/.87,z=alt?.05*y/.62:0
+    const tint=new T.Color(kind===2?0xdbad91:0xffffff).multiplyScalar((.8+r()*.77)*(.67+.73*t))
+    for(const angle of [r()*.8-.4,1.05+r()*.65]){
+      for(const j of [0,1,2,1,3,2]){
+        const u=j%2,v=j>1?1:0,side=(2*u-1)*w*(v?1:.72)
+        const f=d*v-(pine?0:side*Math.sin(angle)*.72)
+        point(x+dx*f-dz*side*Math.cos(angle),y+rise*v+side*Math.sin(angle)*(pine?1:.62),
+          z+dz*f+dx*side*Math.cos(angle),.04+.92*u,v,tint)
+      }
     }
   }
   const geometry=new T.BufferGeometry()
   geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3))
   geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   geometry.computeVertexNormals()
   return geometry
 }
@@ -94,11 +127,16 @@ function corridor(route){
   }
 }
 
-export function mount({group,patch,route,ground,state,at,width,height,site}){
+export function mount(ctx){
+  const {group,patch,route,ground,state,at,width,height,site}=ctx
   const close=corridor(route),matrix=new T.Matrix4(),color=new T.Color()
-  const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
-  const batches=[600,600,450,2100].map((size,i)=>{
+  const maps=site==='preikestolen'?[bough(true),bough(false)]:[null,bough(false)]
+  const pulpit=site==='preikestolen'
+  const batches=[600,600,450,...(pulpit?[560]:[])].map((size,i)=>{
+    const map=maps[i===0?0:1]
+    const material=new T.MeshLambertMaterial({map,alphaTest:.44,vertexColors:true,side:T.DoubleSide})
     const mesh=new T.InstancedMesh(plant(i),material,size)
+    mesh.userData.crown=i<2
     mesh.count=0
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
     group.add(mesh)
@@ -121,6 +159,7 @@ export function mount({group,patch,route,ground,state,at,width,height,site}){
   }
   const water=raster(patch.userData.water.image,false,2)
   let last=-Infinity,green=()=>.42,forest=()=>0
+  ctx.plantSite={close,water,green:(x,z)=>green(x,z)}
   const images=['habitat.png','vegetation.webp'].map((file,i)=>{
     const img=new Image()
     img.onload=()=>{
@@ -141,21 +180,30 @@ export function mount({group,patch,route,ground,state,at,width,height,site}){
       if(distance>radius*radius)continue
       const growth=green(x,z),y=ground(x,z)
       if(y<4||growth<.22)continue
+      // IMG_3339 (x 1997) has low birch and scrub. By IMG_6877 (x 2196)
+      // the granite opens up. By x 2684 only sheltered pockets stay green.
+      const upland=pulpit?T.MathUtils.smoothstep(x,1850,2250):0
+      const slab=pulpit?T.MathUtils.smoothstep(x,2260,2700):0
+      const patchiness=pulpit?(Math.sin(x*.43+z*.24)+Math.sin(z*.85-x*.15)+2)*.25:1
       let kind,h
       if(trees){
-        if(y>655||rand()>forest(x,z)*Math.min(1,(growth-.2)*3))continue
+        const cover=Math.max(forest(x,z),.32*patchiness)
+        if(y>655||rand()>cover*Math.min(1,(growth-.2)*3)*(1-.72*upland)*(1-slab))continue
         kind=y>480||rand()<.36?1:0
-        h=(4+rand()*6)*(kind?.78:1)*T.MathUtils.clamp((705-y)/260,.28,1)
+        h=(4+rand()*6)*(kind?.78:1)*(1-.46*upland)*T.MathUtils.clamp((705-y)/260,.28,1)
       }else{
-        if(rand()>(growth-.19)*1.42)continue
-        kind=rand()<.145?2:3
-        h=(kind===2?.22:.095)*(1+rand()*1.4)*(y>760?.66:1)
+        const density=pulpit?(1-.96*slab)*(.28+1.85*patchiness):1
+        if(rand()>(growth-.19)*1.42*density)continue
+        kind=rand()<.145?2:-1
+        if(pulpit&&patchiness>.44&&rand()<.42)kind=3
+        if(kind===-1)continue
+        h=(kind===3?.31:kind===2?.22:.095)*(1+rand()*1.4)*(y>760?.66:1)
       }
       const mesh=batches[kind]
       if(mesh.count>=mesh.instanceMatrix.count||close(x,z,trees?1.55+h*.21:1.02+h))continue
       const slope=Math.hypot(ground(x+.5,z)-ground(x-.5,z),ground(x,z+.5)-ground(x,z-.5))
       if(slope>(trees?.82:.94))continue
-      const w=h*(.77+.4*rand())
+      const w=h*(.71+.56*rand())*(kind===3?1.3:1)
       matrix.makeRotationY(tau*rand()).scale(new T.Vector3(w,h,w)).setPosition(x,y-.025,z)
       mesh.setMatrixAt(mesh.count,matrix)
       mesh.setColorAt(mesh.count++,color.setScalar(.72+.48*rand()))
@@ -166,7 +214,7 @@ export function mount({group,patch,route,ground,state,at,width,height,site}){
     last=state.d
     const center=at(last)
     for(const mesh of batches)mesh.count=0
-    if(site==='preikestolen')scatter(center,4.6,73,3951,true)
+    if(pulpit&&center.x<2773)scatter(center,4.6,73,3951,true)
     scatter(center,.69,21,9134,false)
     for(const mesh of batches){
       mesh.visible=mesh.count>0
@@ -176,6 +224,7 @@ export function mount({group,patch,route,ground,state,at,width,height,site}){
     }
   }
   return {update,dispose(){
+    for(const map of maps)map?.dispose()
     for(const img of images)img.onload=null
     for(const mesh of batches)mesh.dispose()
   }}

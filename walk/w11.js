@@ -19,7 +19,7 @@ function grit(){
     }
   }
   for(let i=0;i<n*n;i++){
-    const tone=T.MathUtils.clamp(191+field[i]*39+(r()-.5)*81+(r()<.045?52:0),48,255)
+    const tone=T.MathUtils.clamp(188+field[i]*41+(r()-.5)*70+(r()<.047?54:r()<.036?-66:0)+23*Math.exp(-Math.abs(field[i]-.51)*29),48,255)
     pixels[4*i]=pixels[4*i+1]=pixels[4*i+2]=tone
     pixels[4*i+3]=255
   }
@@ -42,6 +42,24 @@ export function mount({group,at,ground,length,state,site}){
   const path=new T.Mesh(new T.BufferGeometry(),surface),rocks=new T.Mesh(new T.BufferGeometry(),stones)
   group.add(path,rocks)
   const width=d=>(kjerag?.73:.91)+.12*Math.sin(d*.39)+.065*Math.sin(d*1.63)
+  // Approximate plan metres from the trailheads, matched to the two
+  // 2025 visitor strategies and the elevation profile. Grade alone cannot
+  // distinguish a constructed flight from a steep stretch of bare granite.
+  const flights=kjerag?
+    [[30,47],[147,166],[373,396],[824,865],[895,923],[962,1000],
+     [1206,1229],[1280,1310],[1422,1453],[1530,1552],[1915,1936],
+     [1962,1992],[2106,2120],[2391,2407],[2540,2554]]:
+    [[303,321],[437,460],[1098,1125],[1220,1253],[1280,1304],
+     [1900,1984],[1992,2090],[2098,2195],[2611,2628],[2640,2656],[3180,3193]]
+  const inFlight=d=>flights.some(([lo,hi])=>d>=lo&&d<=hi)
+  const blend=(d,lo,hi,r)=>T.MathUtils.smoothstep(Math.min(d-lo,hi-d),-r,r)
+  function finish(d){
+    const mud=kjerag?Math.max(blend(d,1010,1194,32),blend(d,1995,2090,24)):
+      Math.max(blend(d,1410,1875,32),blend(d,3240,3340,20))
+    const soil=kjerag?Math.max(blend(d,-50,140,30),blend(d,790,1680,90),blend(d,1780,2140,60)):
+      Math.max(blend(d,-50,2510,100),blend(d,2800,3010,26)*.47)
+    return {mud,wear:Math.max(mud,soil,inFlight(d)?.55:0)}
+  }
   function rebuild(center){
     const start=Math.max(0,center-64),end=Math.min(length,center+64)
     let xyz=[],rgba=[],uv=[],idx=[]
@@ -98,7 +116,9 @@ export function mount({group,at,ground,length,state,site}){
       v.index=xyz.length/3
       xyz.push(x,ground(x,z)+.006,z)
       uv.push(x*.45,z*.45)
-      rgba.push(light,light*(kjerag?.88:.78),light*(kjerag?.73:.56),fade*(1-edge)*.97)
+      const {mud,wear}=finish(v.d)
+      const tone=light*(.8-mud*(.46+.07*Math.sin(x*3+z*5)))
+      rgba.push(tone,tone*(.98-.24*wear),tone*(.94-.43*wear),fade*(1-edge)*(.045+.93*wear))
     }
     for(const [key,v] of grid){
       const right=grid.get(key+1),down=grid.get(key+stride)
@@ -116,19 +136,23 @@ export function mount({group,at,ground,length,state,site}){
       const top=y+(step?.13+r()*.045:w*(.33+r()*.5))
       const shade=.44+r()*.48,base=xyz.length/3,count=step?8:5
       const tilt=(r()-.5)*.12
+      const warmth=r()-.45,skew=(r()-.5)*(step?.23:.6)
+      const corners=step?1.19+r()*.45:1
       function point(a,b,Y,c){
         xyz.push(a,Y,b)
-        rgba.push(c,c*.95,c*.86)
+        rgba.push(c*(.97+.13*warmth),c*.952,c*(.903-.19*warmth))
       }
       point(x,z,top+(step?.009:w*.15),shade)
       for(let i=0;i<count;i++){
         const t=(i+.5)*2*Math.PI/count
-        const shape=a=>step?T.MathUtils.clamp(a*1.37,-1,1):a
-        const u=w*shape(Math.cos(t))*(.8+.22*r()),v=h*shape(Math.sin(t))*(.88+.15*r())
+        const shape=a=>step?T.MathUtils.clamp(a*corners,-1,1):a
+        const u=w*shape(Math.cos(t))*(.8+.22*r()),v=h*shape(Math.sin(t))*(.82+.24*r())+skew*u
         const a=x-dz*u+dx*v,b=z+dx*u+dz*v
         const Y=top+tilt*u-r()*(step?.018:w*.37)
-        point(x+(a-x)*.9,z+(b-z)*.9,Y,shade)
-        point(a,b,Y-(step?.042:w*.24),shade*.75)
+        const lip=step?.82+.16*r():.68+.28*r()
+        const stain=shade*(.69+.3*r())
+        point(x+(a-x)*lip,z+(b-z)*lip,Y,stain)
+        point(a,b,Y-(step?.019+.046*r():w*.24),stain*.72)
         point(a,b,Math.min(Y-(step?.2:w),ground(a,b)-.04),shade*.22)
         const l=base+1+i*3,m=base+1+((i+1)%count)*3
         idx.push(base,l,m)
@@ -140,9 +164,22 @@ export function mount({group,at,ground,length,state,site}){
       const span=Math.hypot(b.x-a.x,b.z-a.z)
       if(span<.5)continue
       const dx=(b.x-a.x)/span,dz=(b.z-a.z)/span,slope=Math.abs(b.y-a.y)/span
-      const step=slope>.29&&slope<.92&&Math.abs(ground(p.x-dz*.45,p.z+dx*.45)-ground(p.x+dz*.45,p.z-dx*.45))<.45
-      if(step)stone(p,dx,dz,(r()-.5)*.13,width(d)*(.62+.21*r()),.244,r,true)
-      for(let i=0;i<6;i++){
+      const step=inFlight(d)&&slope>.135&&slope<.92&&Math.abs(ground(p.x-dz*.45,p.z+dx*.45)-ground(p.x+dz*.45,p.z-dx*.45))<.45
+      if(step){
+        // Offset individual courses and occasionally fit two narrower
+        // stones together, keeping the same centreline and flight limits.
+        const tread=at(d+(r()-.5)*.095),off=(r()-.5)*.2
+        const half=width(d)*(.54+.35*r()),depth=.222+.074*r()
+        if(r()<.31){
+          const split=half*(r()-.5)*.68
+          const left=(half+split)/2,right=half-left
+          stone(tread,dx,dz,off-right,left,depth,r,true)
+          stone(tread,dx,dz,off+left,right,depth*.94,r,true)
+        }else stone(tread,dx,dz,off,half,depth,r,true)
+      }
+      const {mud,wear}=finish(d)
+      const chips=Math.round(6*wear*(1-.72*mud))
+      for(let i=0;i<chips;i++){
         const f=(r()-.5)*2.45,w=.012+r()**3*(.026+.09*Math.abs(f))
         if(step&&Math.abs(f)<.85)continue
         stone(at(d+.43*r()),dx,dz,width(d)*f,w,w*(.6+.7*r()),r,false)
