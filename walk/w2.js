@@ -30,6 +30,9 @@ export function mount(ctx){
   canvas.addEventListener('wheel',e=>{
     e.preventDefault()
     e.stopImmediatePropagation()
+    // Safari can also send a scale gesture (translated to wheel by map.js)
+    // for the very same fingers. Only pointer events own touchscreen zoom.
+    for(const p of pointers.values())if(p.touch)return
     const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?100:1)
     zoomBy(Math.pow(.95,pixels*(e.ctrlKey ? .1 : .01)))
   },{...options,passive:false})
@@ -88,7 +91,7 @@ export function mount(ctx){
     ['W / S · ↑ / ↓',tr('Walk forward or back','Gå frem eller tilbake')],
     ['Shift',tr('Hold for triple speed','Hold for tredobbel fart')],
     ['A / D',tr('Turn on trail · sidestep in free roam','Snu på stien · gå sidelengs i fri gange')],
-    [tr('Pinch / scroll','Knip / rull'),tr('Binoculars · zoom out or press R to exit','Kikkert · zoom ut eller trykk R for å avslutte')],
+    [tr('Pinch on one side / scroll','Knip på én side / rull'),tr('Binoculars · zoom out or press R to exit','Kikkert · zoom ut eller trykk R for å avslutte')],
     ['F',tr('Fly or drop · Space rises, Shift descends','Fly eller slipp · Mellomrom opp, Shift ned')],
     ['C',tr('Capture or release the mouse','Lås eller frigjør musepekeren')],
     ['Q / E',tr('Turn · sidestep with mouse captured in free roam','Snu · gå sidelengs i fri gange med låst mus')],
@@ -256,19 +259,21 @@ export function mount(ctx){
     if(document.activeElement?.closest?.('#journey'))document.activeElement.blur()
     canvas.setPointerCapture(e.pointerId)
     const {left,width}=canvas.getBoundingClientRect()
-    const mode=e.pointerType==='touch'&&e.clientX<left+width/2?'pending':'look'
-    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,mode,click:e.pointerType==='mouse',walk:0,side:0})
-    if(e.pointerType==='touch'&&pointers.size===2){
+    const touch=e.pointerType==='touch',leftHalf=e.clientX<left+width/2
+    const mode=touch&&leftHalf?'pending':'look'
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,mode,touch,leftHalf,click:e.pointerType==='mouse',walk:0,side:0})
+    if(touch&&pointers.size===2){
       const [a,b]=pointers.values()
-      // Preserve separate thumb controls once movement has begun.
-      if(a.mode!=='walk'&&Math.abs(a.x-b.x)<width*.58){
+      // Use the starting halves, even when a thumb crosses the centre.
+      if(a.touch&&a.leftHalf===b.leftHalf&&a.mode!=='walk'){
         a.mode=b.mode='pinch'
         gap=Math.hypot(a.x-b.x,a.y-b.y)
+        zooming=false
       }
     }
     canvas.style.cursor='grabbing'
   }
-  let gap=0
+  let gap=0,zooming=false
   const sideDeadZone=16
   function drag(e){
     const p=pointers.get(e.pointerId)
@@ -277,7 +282,11 @@ export function mount(ctx){
     if(p.mode==='pinch'){
       p.x=e.clientX;p.y=e.clientY
       if(pointers.size===2){
-        const [a,b]=pointers.values(),distance=Math.hypot(a.x-b.x,a.y-b.y)
+        const [a,b]=pointers.values()
+        if(a.mode!=='pinch'||b.mode!=='pinch')return
+        const distance=Math.hypot(a.x-b.x,a.y-b.y)
+        if(!zooming&&Math.abs(distance-gap)<8)return
+        zooming=true
         if(gap>4&&distance>4)zoomBy(distance/gap)
         gap=distance
       }
@@ -307,9 +316,12 @@ export function mount(ctx){
     }
   }
   function end(e){
-    const tap=pointers.get(e.pointerId)?.click
+    const ended=pointers.get(e.pointerId)
     if(!pointers.delete(e.pointerId))return
-    if(tap&&!state.fall&&e.type==='pointerup'&&canvas.requestPointerLock){
+    if(ended.mode==='pinch'){
+      for(const p of pointers.values())if(p.mode==='pinch')p.mode=p.leftHalf?'pending':'look'
+    }
+    if(ended.click&&!state.fall&&e.type==='pointerup'&&canvas.requestPointerLock){
       capture()
     }
     e.stopImmediatePropagation()

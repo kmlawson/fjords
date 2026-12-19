@@ -705,7 +705,7 @@ async function start(){
     walk.disabled=true
     walk.textContent=document.documentElement.lang==='nb'?'Laster tur…':'Loading walk…'
     try{
-      const [module,lines]=await Promise.all([import('./walk/journey.js?v=93'),roadLayer.layers[1].data||fetch('./trails.json?v=3').then(r=>r.json())])
+      const [module,lines]=await Promise.all([import('./walk/journey.js?v=94'),roadLayer.layers[1].data||fetch('./trails.json?v=3').then(r=>r.json())])
       if(mesh!==patch)return
       document.body.classList.add('walking')
       following=null

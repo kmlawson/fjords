@@ -273,6 +273,18 @@ footer label[hidden]{display:none!important}
 <form method="dialog"><button id="closeGuide"></button></form>
 </dialog>
 <script>
+// Sharing services can append tracking fields even after the fragment.
+// Clean before the camera parser and the walk link length check run.
+{
+  const url=new URL(location.href)
+  const keep=(raw,keys)=>raw.split('&').filter(field=>keys.includes(field.split('=',1)[0])).join('&')
+  url.search=keep(url.search.slice(1).split('?')[0],['view','hike'])
+  const hash=url.hash.slice(1).split(/[?#]/)[0]
+  if(hash.startsWith('walk='))url.hash=keep(hash,['walk','date','weather','mix','zoom'])
+  else if(hash.startsWith('camera='))url.hash=hash.split('&')[0]
+  else if(hash.includes('='))url.hash=''
+  if(url.href!==location.href)history.replaceState(history.state,'',url)
+}
 window.showFallback=function(){
   const message=document.getElementById('message')
   if(!message)return
@@ -280,6 +292,6 @@ window.showFallback=function(){
   message.innerHTML='<button onclick="location.reload()">Retry 3D · Prøv igjen</button>'
 }
 setTimeout(window.showFallback,15000)
-import('./map.js?v=137').catch(function(error){console.error(error);window.showFallback()})
+import('./map.js?v=138').catch(function(error){console.error(error);window.showFallback()})
 </script>
 </html>

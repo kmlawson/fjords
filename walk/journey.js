@@ -12,7 +12,7 @@ export async function journey({renderer,footstep,impact,grunt,crunch,rockImpact,
   const names=['camp','swim',...Array.from({length:13},(_,i)=>'w'+(i+1)),...extras,'understory','compass','floor','visual/index','photos','weather','cafe','bilberries','swimmers','encounters','climb','web','quality']
   const [textures,plans,horizon,...modules]=await Promise.all([loadMaterials(),
     buildingData().catch(()=>null),
-    fetch('./horizon.bin').then(r=>r.arrayBuffer()).then(b=>b.byteLength===501*497*2?new Uint16Array(b):null).catch(()=>null),...names.map(name=>import('./'+name+'.js?v=93'))])
+    fetch('./horizon.bin').then(r=>r.arrayBuffer()).then(b=>b.byteLength===501*497*2?new Uint16Array(b):null).catch(()=>null),...names.map(name=>import('./'+name+'.js?v=94'))])
   const guide=await import(site==='kjerag'?'./w15.js?v=9':'./w14.js?v=10')
   const [west,north]=patch.userData.corner
   const width=Math.round(patch.geometry.parameters.width*1000)
